@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import CollectionProgress from '../components/CollectionProgress';
+import PenguinPet from '../components/PenguinPet';
 import { useMilestoneCheck } from '../components/CelebrationProvider';
 import { DEFAULT_SETTINGS, db } from '../db/db';
 import { formatCn, todayStr, weekdayCn } from '../lib/date';
@@ -156,6 +157,8 @@ export default function Today() {
           已掌握 = 间隔超过 60 天仍能背出。数字不必每天涨，复习不塌才重要。
         </p>
       </section>
+
+      <PenguinPet />
     </div>
   );
 }
