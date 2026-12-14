@@ -1,11 +1,12 @@
-import type { Poem } from './types';
+import type { Poem, PoemSeed } from './types';
 import { remainingPoems } from './remainingPoems';
+import { poemMeta } from './poemMeta';
 
 /**
  * 首批诗库：部编版小学一上至三下教材内古诗（44 首）。
  * 已背的诗建议通过「家长页 → 导入诗库」批量标记为已掌握，而不是改这里。
  */
-const lowerGradePoems: Poem[] = [
+const lowerGradePoems: PoemSeed[] = [
   {
     id: 'yonge',
     title: '咏鹅',
@@ -580,5 +581,9 @@ const lowerGradePoems: Poem[] = [
   },
 ];
 
-/** 完整小学诗库：一上至六下（共 109 首） */
-export const seedPoems: Poem[] = [...lowerGradePoems, ...remainingPoems];
+/** 完整小学诗库：一上至六下（共 109 首），合并时注入 season/genre 标签 */
+export const seedPoems: Poem[] = [...lowerGradePoems, ...remainingPoems].map((p) => ({
+  ...p,
+  season: poemMeta[p.id]?.season ?? null,
+  genre: poemMeta[p.id]?.genre ?? '山水田园',
+}));

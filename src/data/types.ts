@@ -2,6 +2,23 @@ export type Level = 1 | 2 | 3 | 4 | 5;
 
 export type PoemSource = '课内' | '拓展';
 
+/** 季节维度：诗中描绘的季节，无明确季节为 null */
+export type Season = '春' | '夏' | '秋' | '冬';
+
+/** 题材维度：按内容主旨划分（参考高考语文古诗题材八分法，结合小学实际调整为 8 类） */
+export type Genre =
+  | '山水田园'
+  | '边塞征战'
+  | '咏物言志'
+  | '羁旅思乡'
+  | '赠友送别'
+  | '节日民俗'
+  | '童趣生活'
+  | '哲理励志';
+
+/** 原始种子诗的字面量类型：season/genre 由 poemMeta 在合并时注入 */
+export type PoemSeed = Omit<Poem, 'season' | 'genre'>;
+
 export interface Poem {
   id: string;
   title: string;
@@ -13,6 +30,10 @@ export interface Poem {
   /** 部编版册次，如「二上」；拓展诗可留空 */
   grade: string;
   themes: string[];
+  /** 季节维度，无明确季节为 null */
+  season: Season | null;
+  /** 题材维度 */
+  genre: Genre;
   /** 逐句原文，含标点 */
   lines: string[];
   /** 一句白话 */
