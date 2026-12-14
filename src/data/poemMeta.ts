@@ -5,6 +5,9 @@ import type { Season, Genre } from './types';
  * 由 seedPoems 合并时注入到每首诗上，集中维护方便调整。
  * season: 诗中描绘的季节，无明确季节为 null
  * genre:  题材（山水田园/边塞征战/咏物言志/羁旅思乡/赠友送别/节日民俗/童趣生活/哲理励志）
+ *
+ * 强制规则：后续所有录入或新增的诗，都必须在此补齐 season 与 genre；
+ * 缺失或非法的 genre 会被 npm run validate 报错拦住。详见 README「录入新诗的标签规范（强制）」。
  */
 export const poemMeta: Record<string, { season: Season | null; genre: Genre }> = {
   yonge: { season: null, genre: '咏物言志' },
