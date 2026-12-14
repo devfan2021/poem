@@ -1,0 +1,24 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import Learn from './pages/Learn';
+import Library from './pages/Library';
+import Parent from './pages/Parent';
+import Review from './pages/Review';
+import Today from './pages/Today';
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Today />} />
+          <Route path="/learn/:id" element={<Learn />} />
+          <Route path="/review" element={<Review />} />
+          <Route path="/library" element={<Library />} />
+          <Route path="/parent" element={<Parent />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}

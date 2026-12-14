@@ -1,0 +1,395 @@
+import { useEffect, useState, type ChangeEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
+import type { Settings } from '../data/types';
+import { addDaysStr, todayStr } from '../lib/date';
+import { isMastered } from '../lib/srs';
+import { importPoems, parsePoemCsv } from '../lib/csv';
+import { backupFilename, downloadBlob, exportBackup, restoreBackup } from '../lib/backup';
+import { hashPin } from '../lib/pin';
+
+export default function Parent() {
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const [unlocked, setUnlocked] = useState(false);
+
+  if (!settings) {
+    return <p className="py-24 text-center text-sm text-muted">正在打开…</p>;
+  }
+
+  if (!settings.pinHash) {
+    return <PinSetup settings={settings} onDone={() => setUnlocked(true)} />;
+  }
+
+  if (!unlocked) {
+    return <PinGate settings={settings} onUnlock={() => setUnlocked(true)} />;
+  }
+
+  return <ParentPanel settings={settings} onLock={() => setUnlocked(false)} />;
+}
+
+function PinSetup({ settings, onDone }: { settings: Settings; onDone: () => void }) {
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState('');
+
+  async function submit() {
+    if (!/^\d{4}$/.test(pin)) {
+      setError('请输入 4 位数字');
+      return;
+    }
+    await db.settings.put({ ...settings, pinHash: await hashPin(pin) });
+    onDone();
+  }
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <p className="text-sm text-muted">家长页</p>
+        <h1 className="mt-1 font-poem text-3xl">设置家长密码</h1>
+      </header>
+      <section className="card p-5">
+        <p className="text-sm leading-relaxed text-muted">
+          第一次进入，先设一个 4 位数字密码。密码只保存在本机，用来挡住孩子误改设置。
+        </p>
+        <input
+          type="password"
+          inputMode="numeric"
+          maxLength={4}
+          value={pin}
+          onChange={(e) => {
+            setPin(e.target.value.replace(/\D/g, ''));
+            setError('');
+          }}
+          placeholder="4 位数字"
+          className="mt-4 w-full text-center text-lg tracking-[0.5em]"
+        />
+        {error && <p className="mt-2 text-xs text-cinnabar">{error}</p>}
+        <button type="button" className="btn btn-primary mt-4 w-full" onClick={submit}>
+          设置并进入
+        </button>
+      </section>
+      <Link to="/" className="btn btn-ghost w-full">
+        先回今日页
+      </Link>
+    </div>
+  );
+}
+
+function PinGate({ settings, onUnlock }: { settings: Settings; onUnlock: () => void }) {
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState('');
+
+  async function submit() {
+    if ((await hashPin(pin)) === settings.pinHash) {
+      onUnlock();
+    } else {
+      setError('密码不对，再试一次');
+      setPin('');
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <p className="text-sm text-muted">家长页</p>
+        <h1 className="mt-1 font-poem text-3xl">输入密码</h1>
+      </header>
+      <section className="card p-5">
+        <input
+          type="password"
+          inputMode="numeric"
+          maxLength={4}
+          value={pin}
+          onChange={(e) => {
+            setPin(e.target.value.replace(/\D/g, ''));
+            setError('');
+          }}
+          placeholder="4 位数字"
+          className="w-full text-center text-lg tracking-[0.5em]"
+        />
+        {error && <p className="mt-2 text-xs text-cinnabar">{error}</p>}
+        <button type="button" className="btn btn-primary mt-4 w-full" onClick={submit}>
+          进入
+        </button>
+      </section>
+      <Link to="/" className="btn btn-ghost w-full">
+        回今日页
+      </Link>
+    </div>
+  );
+}
+
+function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => void }) {
+  const poems = useLiveQuery(() => db.poems.toArray(), []) ?? [];
+  const reviews = useLiveQuery(() => db.reviews.toArray(), []) ?? [];
+  const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
+
+  const [newPerDay, setNewPerDay] = useState(settings.newPerDay);
+  const [reviewPerDay, setReviewPerDay] = useState(settings.reviewPerDay);
+  const [csvText, setCsvText] = useState('');
+  const [markMastered, setMarkMastered] = useState(true);
+  const [spreadDays, setSpreadDays] = useState(30);
+  const [newPin, setNewPin] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setNewPerDay(settings.newPerDay);
+    setReviewPerDay(settings.reviewPerDay);
+  }, [settings.newPerDay, settings.reviewPerDay]);
+
+  const today = todayStr();
+  const weekStart = addDaysStr(-6);
+  const dueToday = reviews.filter((r) => r.dueDate <= today).length;
+  const mastered = reviews.filter(isMastered).length;
+  const weekCount = sessions.filter((s) => s.date >= weekStart).length;
+
+  async function saveSettings() {
+    const nextNew = Math.min(Math.max(Math.round(newPerDay) || 1, 1), 5);
+    const nextReview = Math.min(Math.max(Math.round(reviewPerDay) || 10, 5), 60);
+    await db.settings.put({ ...settings, newPerDay: nextNew, reviewPerDay: nextReview });
+    setNewPerDay(nextNew);
+    setReviewPerDay(nextReview);
+    setMessage('每日计划已保存');
+  }
+
+  async function handleCsvFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setCsvText(await file.text());
+  }
+
+  async function handleImport() {
+    setBusy(true);
+    setMessage('');
+    try {
+      const { poems: parsed, errors } = parsePoemCsv(csvText);
+      if (parsed.length === 0) {
+        setMessage(errors[0] ?? '没有读到可以导入的诗');
+        return;
+      }
+      const result = await importPoems(parsed, { markMastered, spreadDays });
+      setMessage(
+        `导入完成：新增 ${result.added} 首，更新 ${result.updated} 首，标记已掌握 ${result.mastered} 首` +
+          (errors.length > 0 ? `；${errors[0]}` : ''),
+      );
+      setCsvText('');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : '导入失败');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleExport() {
+    downloadBlob(await exportBackup(), backupFilename());
+    setMessage('备份文件已生成，建议存到网盘或发给自己');
+  }
+
+  async function handleRestore(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const result = await restoreBackup(await file.text());
+      setMessage(
+        `恢复完成：诗 ${result.poems} 首，复习记录 ${result.reviews} 条，练习记录 ${result.sessions} 条`,
+      );
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : '恢复失败');
+    }
+  }
+
+  async function changePin() {
+    if (!/^\d{4}$/.test(newPin)) {
+      setMessage('新密码需要 4 位数字');
+      return;
+    }
+    await db.settings.put({ ...settings, pinHash: await hashPin(newPin) });
+    setNewPin('');
+    setMessage('家长密码已更新');
+  }
+
+  async function resetAll() {
+    if (!window.confirm('会清空诗库、复习记录和录音，且无法恢复。建议先导出备份。确定继续吗？')) return;
+    await db.delete();
+    window.location.hash = '#/';
+    window.location.reload();
+  }
+
+  const templateHref = `${import.meta.env.BASE_URL}poem-import-template.csv`;
+
+  return (
+    <div className="space-y-6">
+      <header className="flex items-end justify-between">
+        <div>
+          <p className="text-sm text-muted">家长页</p>
+          <h1 className="mt-1 font-poem text-3xl">学习报告</h1>
+        </div>
+        <button type="button" className="chip" onClick={onLock}>
+          锁定
+        </button>
+      </header>
+
+      {message && (
+        <p className="rounded-xl border border-jade/30 bg-jade-soft px-4 py-2.5 text-xs leading-relaxed text-jade">
+          {message}
+        </p>
+      )}
+
+      <section className="grid grid-cols-2 gap-2.5">
+        <div className="card px-4 py-3.5">
+          <p className="text-2xl font-semibold tabular-nums">{poems.length}</p>
+          <p className="mt-1 text-xs text-muted">诗库总数</p>
+        </div>
+        <div className="card px-4 py-3.5">
+          <p className="text-2xl font-semibold tabular-nums">{reviews.length}</p>
+          <p className="mt-1 text-xs text-muted">已学</p>
+        </div>
+        <div className="card px-4 py-3.5">
+          <p className="text-2xl font-semibold tabular-nums text-jade">{mastered}</p>
+          <p className="mt-1 text-xs text-muted">已掌握（60 天以上）</p>
+        </div>
+        <div className="card px-4 py-3.5">
+          <p className="text-2xl font-semibold tabular-nums">{dueToday}</p>
+          <p className="mt-1 text-xs text-muted">今日待复习</p>
+        </div>
+      </section>
+      <p className="-mt-3 text-xs text-muted">近 7 天共练习 {weekCount} 次。</p>
+
+      <section>
+        <h2 className="section-title mb-2.5">每日计划</h2>
+        <div className="card divide-y divide-line px-4">
+          <label className="flex items-center justify-between gap-4 py-3">
+            <span className="text-sm">每日新诗</span>
+            <span className="flex items-center gap-2">
+              <input
+                type="number"
+                min={1}
+                max={5}
+                value={newPerDay}
+                onChange={(e) => setNewPerDay(Number(e.target.value))}
+                className="w-16 text-center"
+              />
+              <span className="text-xs text-muted">首</span>
+            </span>
+          </label>
+          <label className="flex items-center justify-between gap-4 py-3">
+            <span className="text-sm">每日复习上限</span>
+            <span className="flex items-center gap-2">
+              <input
+                type="number"
+                min={5}
+                max={60}
+                value={reviewPerDay}
+                onChange={(e) => setReviewPerDay(Number(e.target.value))}
+                className="w-16 text-center"
+              />
+              <span className="text-xs text-muted">首</span>
+            </span>
+          </label>
+        </div>
+        <button type="button" className="btn btn-ghost mt-2.5 w-full" onClick={saveSettings}>
+          保存每日计划
+        </button>
+      </section>
+
+      <section>
+        <h2 className="section-title mb-2.5">导入诗库</h2>
+        <div className="card space-y-3 p-4">
+          <p className="text-xs leading-relaxed text-muted">
+            第一次使用：把已经会背的诗整理成 CSV 导入，并勾选「标记为已掌握」，系统会把复习日期平摊到
+            30 天里，不会第一天空出一大堆。正文一栏用 <code className="rounded bg-paper px-1">|</code> 分隔句子。
+          </p>
+          <a href={templateHref} download className="btn btn-ghost w-full">
+            下载 CSV 模板
+          </a>
+          <input type="file" accept=".csv,text/csv" onChange={handleCsvFile} className="w-full text-sm" />
+          <textarea
+            rows={4}
+            value={csvText}
+            onChange={(e) => setCsvText(e.target.value)}
+            placeholder="也可以直接粘贴 CSV 内容"
+            className="w-full text-sm"
+          />
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={markMastered}
+              onChange={(e) => setMarkMastered(e.target.checked)}
+              className="h-4 w-4 accent-[#B5462F]"
+            />
+            这些诗已经会背，标记为已掌握
+          </label>
+          <label className="flex items-center justify-between gap-4 text-sm">
+            <span>复习日期摊到</span>
+            <span className="flex items-center gap-2">
+              <input
+                type="number"
+                min={7}
+                max={90}
+                value={spreadDays}
+                onChange={(e) => setSpreadDays(Number(e.target.value))}
+                className="w-16 text-center"
+              />
+              <span className="text-xs text-muted">天</span>
+            </span>
+          </label>
+          <button
+            type="button"
+            className="btn btn-primary w-full"
+            disabled={busy || csvText.trim().length === 0}
+            onClick={handleImport}
+          >
+            {busy ? '正在导入…' : '导入'}
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="section-title mb-2.5">备份与恢复</h2>
+        <div className="card space-y-2.5 p-4">
+          <p className="text-xs leading-relaxed text-muted">
+            录音只在本机，备份文件不包含录音。建议每周导出一次，存到网盘。
+          </p>
+          <button type="button" className="btn btn-ghost w-full" onClick={handleExport}>
+            导出备份（JSON）
+          </button>
+          <label className="btn btn-ghost w-full cursor-pointer">
+            从备份恢复
+            <input type="file" accept="application/json,.json" onChange={handleRestore} className="hidden" />
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="section-title mb-2.5">安全</h2>
+        <div className="card space-y-3 p-4">
+          <div className="flex gap-2.5">
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              value={newPin}
+              onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
+              placeholder="新的 4 位密码"
+              className="flex-1 text-center tracking-[0.3em]"
+            />
+            <button type="button" className="btn btn-ghost px-4" onClick={changePin}>
+              修改
+            </button>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted">
+            清空数据会同时删除诗库、复习记录和录音，操作不可恢复。
+          </p>
+          <button
+            type="button"
+            className="btn w-full border border-cinnabar/30 bg-cinnabar-soft text-cinnabar"
+            onClick={resetAll}
+          >
+            清空全部数据
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

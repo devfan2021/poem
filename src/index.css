@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper text-ink antialiased;
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+      system-ui, sans-serif;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  textarea,
+  select {
+    @apply rounded-xl border border-line bg-card px-3 py-2 text-base text-ink outline-none;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    @apply border-cinnabar;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-card;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 text-base font-medium transition active:scale-[0.99] disabled:opacity-40;
+  }
+
+  .btn-primary {
+    @apply bg-cinnabar text-white;
+  }
+
+  .btn-jade {
+    @apply bg-jade text-white;
+  }
+
+  .btn-ghost {
+    @apply border border-line bg-card text-ink;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-line px-3 py-1 text-xs text-muted;
+  }
+
+  .chip-active {
+    @apply border-cinnabar bg-cinnabar-soft text-cinnabar;
+  }
+
+  .section-title {
+    @apply text-xs font-semibold tracking-[0.18em] text-muted;
+  }
+}
+
+.poem-text {
+  font-family: 'STKaiti', 'KaiTi', 'Songti SC', 'SimSun', serif;
+}
+
+.poem-text .poem-line {
+  white-space: nowrap;
+}
+
+.poem-text ruby {
+  ruby-align: center;
+  ruby-position: over;
+}
+
+.poem-text rt {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  font-size: 0.42em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #9a8f80;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up {
+    animation: none;
+  }
+}
