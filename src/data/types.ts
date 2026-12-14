@@ -1,0 +1,64 @@
+export type Level = 1 | 2 | 3 | 4 | 5;
+
+export type PoemSource = '课内' | '拓展';
+
+export interface Poem {
+  id: string;
+  title: string;
+  author: string;
+  dynasty: string;
+  /** 1 五绝 / 2 七绝 / 3 律诗词 / 4 长篇节选 / 5 整篇长诗 */
+  level: Level;
+  source: PoemSource;
+  /** 部编版册次，如「二上」；拓展诗可留空 */
+  grade: string;
+  themes: string[];
+  /** 逐句原文，含标点 */
+  lines: string[];
+  /** 一句白话 */
+  translation: string;
+  /** 一句画面提示，帮助记忆 */
+  hint: string;
+}
+
+export type Rating = 'easy' | 'ok' | 'hard';
+
+export interface ReviewState {
+  poemId: string;
+  /** 0..6，对应 1/3/7/15/30/60/120 天 */
+  stage: number;
+  /** YYYY-MM-DD，本地日期 */
+  dueDate: string;
+  learnedAt: number;
+  lastReviewedAt?: number;
+  lapses: number;
+  lastRating?: Rating;
+}
+
+export interface SessionLog {
+  id?: number;
+  poemId: string;
+  mode: 'learn' | 'review';
+  rating: Rating;
+  /** YYYY-MM-DD */
+  date: string;
+  createdAt: number;
+}
+
+export interface Recording {
+  id?: number;
+  poemId: string;
+  blob: Blob;
+  mime: string;
+  createdAt: number;
+}
+
+export interface Settings {
+  key: string;
+  newPerDay: number;
+  reviewPerDay: number;
+  showPinyin: boolean;
+  pinHash?: string;
+  /** 内置诗库版本，用于增量补充新诗 */
+  seedVersion?: number;
+}

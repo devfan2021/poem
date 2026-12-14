@@ -1,0 +1,131 @@
+import { Link } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { DEFAULT_SETTINGS, db } from '../db/db';
+import { formatCn, todayStr, weekdayCn } from '../lib/date';
+import { buildTodayPlan } from '../lib/plan';
+import { isMastered } from '../lib/srs';
+
+export default function Today() {
+  const poems = useLiveQuery(() => db.poems.toArray(), []);
+  const reviews = useLiveQuery(() => db.reviews.toArray(), []);
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const today = todayStr();
+  const sessions = useLiveQuery(() => db.sessions.where('date').equals(today).toArray(), [today]);
+
+  if (!poems || !reviews || !sessions) {
+    return <p className="py-24 text-center text-sm text-muted">正在打开诗库…</p>;
+  }
+
+  const activeSettings = settings ?? DEFAULT_SETTINGS;
+  const plan = buildTodayPlan(poems, reviews, activeSettings);
+  const mastered = reviews.filter(isMastered).length;
+  const todayLearned = sessions.filter((s) => s.mode === 'learn').length;
+  const todayReviewed = sessions.filter((s) => s.mode === 'review').length;
+  const nextDue = reviews
+    .filter((r) => r.dueDate > today)
+    .map((r) => r.dueDate)
+    .sort()[0];
+
+  const nothingToday = plan.due.length === 0 && plan.fresh.length === 0;
+
+  return (
+    <div className="space-y-5">
+      <header className="flex items-end justify-between">
+        <div>
+          <p className="text-sm text-muted">
+            {formatCn(today)} · {weekdayCn()}
+          </p>
+          <h1 className="mt-1 font-poem text-3xl">今日古诗</h1>
+        </div>
+        <span className="chip">诗库 {poems.length} 首</span>
+      </header>
+
+      <section className="card overflow-hidden">
+        <div className="flex items-stretch divide-x divide-line">
+          <div className="flex-1 px-5 py-4">
+            <p className="text-3xl font-semibold tabular-nums text-cinnabar">{plan.dueTotal}</p>
+            <p className="mt-1 text-xs text-muted">首待复习</p>
+          </div>
+          <div className="flex-1 px-5 py-4">
+            <p className="text-3xl font-semibold tabular-nums">{plan.fresh.length}</p>
+            <p className="mt-1 text-xs text-muted">首新诗</p>
+          </div>
+          <div className="flex-1 px-5 py-4">
+            <p className="text-3xl font-semibold tabular-nums">{todayReviewed + todayLearned}</p>
+            <p className="mt-1 text-xs text-muted">今日已练</p>
+          </div>
+        </div>
+
+        <div className="space-y-2.5 border-t border-line bg-paper/60 p-4">
+          {plan.due.length > 0 && (
+            <Link to="/review" className="btn btn-primary w-full">
+              开始复习 · {plan.due.length} 首
+            </Link>
+          )}
+          {plan.fresh.length > 0 && (
+            <Link to={`/learn/${plan.fresh[0].id}`} className="btn btn-ghost w-full">
+              学新诗《{plan.fresh[0].title}》
+            </Link>
+          )}
+          {nothingToday && (
+            <div className="py-2 text-center">
+              <p className="text-base font-medium text-jade">今天的任务都完成啦</p>
+              <p className="mt-1 text-xs text-muted">
+                {nextDue
+                  ? `下次复习在 ${formatCn(nextDue)}`
+                  : plan.freshTotal > 0
+                    ? '今日新诗额度已用完，明天继续'
+                    : '诗库都学过一遍了，去诗库挑一首重读吧'}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {plan.fresh.length > 0 && (
+        <section>
+          <h2 className="section-title mb-2.5">今天的新诗</h2>
+          <div className="card divide-y divide-line">
+            {plan.fresh.map((poem) => (
+              <Link
+                key={poem.id}
+                to={`/learn/${poem.id}`}
+                className="flex items-center justify-between px-4 py-3.5"
+              >
+                <div>
+                  <p className="font-poem text-xl">{poem.title}</p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {poem.dynasty} · {poem.author}
+                    {poem.grade ? ` · ${poem.grade}` : ''}
+                  </p>
+                </div>
+                <span className="text-xs text-muted">L{poem.level}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="section-title mb-2.5">学习进度</h2>
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="card px-3 py-3 text-center">
+            <p className="text-xl font-semibold tabular-nums">{reviews.length}</p>
+            <p className="mt-1 text-[11px] text-muted">已学</p>
+          </div>
+          <div className="card px-3 py-3 text-center">
+            <p className="text-xl font-semibold tabular-nums text-jade">{mastered}</p>
+            <p className="mt-1 text-[11px] text-muted">已掌握</p>
+          </div>
+          <div className="card px-3 py-3 text-center">
+            <p className="text-xl font-semibold tabular-nums">{plan.dueTotal}</p>
+            <p className="mt-1 text-[11px] text-muted">待复习</p>
+          </div>
+        </div>
+        <p className="mt-2.5 text-xs leading-relaxed text-muted">
+          已掌握 = 间隔超过 60 天仍能背出。数字不必每天涨，复习不塌才重要。
+        </p>
+      </section>
+    </div>
+  );
+}
