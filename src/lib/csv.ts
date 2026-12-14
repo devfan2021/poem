@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import type { Level, Poem, PoemSource } from '../data/types';
+import type { Genre, Level, Poem, PoemSource, Season } from '../data/types';
 import { db } from '../db/db';
 import { addDaysStr } from './date';
 import { slugId } from './pinyin';
@@ -13,10 +13,44 @@ const ALIASES: Record<string, string[]> = {
   source: ['source', '来源'],
   grade: ['grade', '年级', '册次'],
   themes: ['themes', '主题', '标签'],
+  season: ['season', '季节'],
+  genre: ['genre', '题材', '分类'],
   lines: ['lines', '正文', '诗句', '内容'],
   translation: ['translation', '译文', '白话'],
   hint: ['hint', '提示', '画面'],
 };
+
+const GENRES: Genre[] = ['山水田园', '边塞征战', '咏物言志', '羁旅思乡', '赠友送别', '节日民俗', '童趣生活', '哲理励志'];
+const SEASONS: Season[] = ['春', '夏', '秋', '冬'];
+
+function parseSeason(value: string, themes: string[]): Season | null {
+  const v = value.trim();
+  if (v) {
+    const hit = SEASONS.find((s) => v.includes(s));
+    if (hit) return hit;
+  }
+  if (themes.some((t) => t.includes('春') || t.includes('春节'))) return '春';
+  if (themes.some((t) => t.includes('夏'))) return '夏';
+  if (themes.some((t) => t.includes('秋'))) return '秋';
+  if (themes.some((t) => t.includes('冬') || t.includes('雪'))) return '冬';
+  return null;
+}
+
+function parseGenre(value: string, themes: string[]): Genre {
+  const v = value.trim();
+  if (v) {
+    const hit = GENRES.find((g) => v.includes(g));
+    if (hit) return hit;
+  }
+  if (themes.some((t) => t.includes('边塞') || t.includes('爱国'))) return '边塞征战';
+  if (themes.some((t) => t.includes('咏物'))) return '咏物言志';
+  if (themes.some((t) => t.includes('思乡') || t.includes('咏月'))) return '羁旅思乡';
+  if (themes.some((t) => t.includes('送别') || t.includes('友情'))) return '赠友送别';
+  if (themes.some((t) => t.includes('节日') || t.includes('神话') || t.includes('春节'))) return '节日民俗';
+  if (themes.some((t) => t.includes('童趣') || t.includes('悯农') || t.includes('母爱') || t.includes('惜粮'))) return '童趣生活';
+  if (themes.some((t) => t.includes('哲理') || t.includes('励志') || t.includes('隐逸'))) return '哲理励志';
+  return '山水田园';
+}
 
 const LEVEL_MAP: Record<string, Level> = {
   '1': 1,
@@ -110,6 +144,7 @@ export function parsePoemCsv(text: string): ParseResult {
     const level = LEVEL_MAP[levelRaw] ?? inferLevel(lines);
     const sourceRaw = getField(row, 'source');
     const source: PoemSource = sourceRaw.includes('拓展') ? '拓展' : '课内';
+    const themes = splitList(getField(row, 'themes'));
     const id = getField(row, 'id') || slugId(title, author) || `poem-${index + 1}`;
 
     map.set(id, {
@@ -120,7 +155,9 @@ export function parsePoemCsv(text: string): ParseResult {
       level,
       source,
       grade: getField(row, 'grade'),
-      themes: splitList(getField(row, 'themes')),
+      themes,
+      season: parseSeason(getField(row, 'season'), themes),
+      genre: parseGenre(getField(row, 'genre'), themes),
       lines,
       translation: getField(row, 'translation'),
       hint: getField(row, 'hint'),

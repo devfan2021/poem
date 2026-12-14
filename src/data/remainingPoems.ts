@@ -1,10 +1,10 @@
-import type { Poem } from './types';
+import type { PoemSeed } from './types';
 
 /**
  * 补充诗库：一上、二上遗漏篇目 + 部编版四上至六下课本古诗。
  * 与 seedPoems.ts 合并后作为完整小学诗库。
  */
-export const remainingPoems: Poem[] = [
+export const remainingPoems: PoemSeed[] = [
   {
     id: 'feng-liqiao',
     title: '风',

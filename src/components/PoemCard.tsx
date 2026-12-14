@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Poem, ReviewState } from '../data/types';
 import { isMastered } from '../lib/srs';
+import { GENRE_ICON } from '../lib/tags';
 
 interface Props {
   poem: Poem;
@@ -40,7 +41,12 @@ export default function PoemCard({ poem, state }: Props) {
       >
         {poem.title}
       </p>
-      <p className="truncate text-center text-[10px] text-muted">{poem.author}</p>
+      <div className="text-center">
+        <p className="truncate text-[10px] text-muted">{poem.author}</p>
+        <p className="truncate text-[9px] text-muted/80">
+          {GENRE_ICON[poem.genre]} {poem.genre}
+        </p>
+      </div>
     </Link>
   );
 }

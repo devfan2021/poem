@@ -1,13 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemCard from '../components/PoemCard';
 import { db } from '../db/db';
-import type { Level } from '../data/types';
+import type { Genre, Level, Season } from '../data/types';
 import { isMastered } from '../lib/srs';
+import { GENRES, SEASONS, GENRE_ICON, SEASON_ICON } from '../lib/tags';
 
 type StatusKey = 'new' | 'learning' | 'mastered';
 type StatusFilter = 'all' | StatusKey;
+type GenreFilter = 'all' | Genre;
+type SeasonFilter = 'all' | Season | 'none';
 
 const STATUS_LABEL: Record<StatusKey, string> = {
   new: '未学',
@@ -25,6 +28,9 @@ export default function Library() {
   const poems = useLiveQuery(() => db.poems.toArray(), []);
   const reviews = useLiveQuery(() => db.reviews.toArray(), []);
   const [level, setLevel] = useState<'all' | Level>('all');
+  const [genre, setGenre] = useState<GenreFilter>('all');
+  const [season, setSeason] = useState<SeasonFilter>('all');
+  const [author, setAuthor] = useState<string>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<'list' | 'grid'>('grid');
@@ -36,28 +42,50 @@ export default function Library() {
     [poems],
   );
 
+  const authors = useMemo(() => {
+    const counts = new Map<string, number>();
+    (poems ?? []).forEach((p) => counts.set(p.author, (counts.get(p.author) ?? 0) + 1));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh'));
+  }, [poems]);
+
   const filtered = useMemo(() => {
     const q = query.trim();
     return (poems ?? [])
       .filter((poem) => {
         if (level !== 'all' && poem.level !== level) return false;
+        if (genre !== 'all' && poem.genre !== genre) return false;
+        if (season === 'none') {
+          if (poem.season) return false;
+        } else if (season !== 'all' && poem.season !== season) {
+          return false;
+        }
+        if (author !== 'all' && poem.author !== author) return false;
         const state = reviewMap.get(poem.id);
         const key: StatusKey = !state ? 'new' : isMastered(state) ? 'mastered' : 'learning';
         if (status !== 'all' && status !== key) return false;
         if (q) {
-          const haystack = [poem.title, poem.author, poem.dynasty, ...poem.lines, ...poem.themes].join('');
+          const haystack = [poem.title, poem.author, poem.dynasty, poem.genre, ...poem.lines, ...poem.themes].join('');
           if (!haystack.includes(q)) return false;
         }
         return true;
       })
       .sort((a, b) => a.level - b.level || a.title.localeCompare(b.title, 'zh'));
-  }, [poems, reviewMap, level, status, query]);
+  }, [poems, reviewMap, level, genre, season, author, status, query]);
 
   if (!poems || !reviews) {
     return <p className="py-24 text-center text-sm text-muted">正在打开诗库…</p>;
   }
 
   const shown = filtered.slice(0, 200);
+  const anyFilter = level !== 'all' || genre !== 'all' || season !== 'all' || author !== 'all' || status !== 'all' || !!query.trim();
+  const clearAll = () => {
+    setLevel('all');
+    setGenre('all');
+    setSeason('all');
+    setAuthor('all');
+    setStatus('all');
+    setQuery('');
+  };
 
   return (
     <div className="space-y-4">
@@ -72,70 +100,101 @@ export default function Library() {
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="搜标题、作者或诗句"
+        placeholder="搜标题、作者、题材或诗句"
         className="w-full"
       />
 
+      <FilterLabel>级别</FilterLabel>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={`chip ${level === 'all' ? 'chip-active' : ''}`}
-          onClick={() => setLevel('all')}
-        >
-          全部级别
+        <button type="button" className={`chip ${level === 'all' ? 'chip-active' : ''}`} onClick={() => setLevel('all')}>
+          全部
         </button>
         {levels.map((lv) => (
-          <button
-            key={lv}
-            type="button"
-            className={`chip ${level === lv ? 'chip-active' : ''}`}
-            onClick={() => setLevel(lv)}
-          >
+          <button key={lv} type="button" className={`chip ${level === lv ? 'chip-active' : ''}`} onClick={() => setLevel(lv)}>
             L{lv}
           </button>
         ))}
       </div>
 
+      <FilterLabel>题材</FilterLabel>
       <div className="flex flex-wrap gap-2">
-        {(['all', 'new', 'learning', 'mastered'] as StatusFilter[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={`chip ${status === key ? 'chip-active' : ''}`}
-            onClick={() => setStatus(key)}
-          >
-            {key === 'all' ? '全部状态' : STATUS_LABEL[key]}
+        <button type="button" className={`chip ${genre === 'all' ? 'chip-active' : ''}`} onClick={() => setGenre('all')}>
+          全部
+        </button>
+        {GENRES.map((g) => (
+          <button key={g} type="button" className={`chip ${genre === g ? 'chip-active' : ''}`} onClick={() => setGenre(g)}>
+            {GENRE_ICON[g]} {g}
           </button>
         ))}
       </div>
 
-      <div className="flex justify-end">
-        <div className="inline-flex rounded-xl border border-line bg-card p-0.5">
-          <button
-            type="button"
-            className={`rounded-lg px-3 py-1 text-xs transition ${
-              view === 'list' ? 'bg-cinnabar-soft text-cinnabar' : 'text-muted'
-            }`}
-            onClick={() => setView('list')}
-          >
-            列表
+      <FilterLabel>季节</FilterLabel>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={`chip ${season === 'all' ? 'chip-active' : ''}`} onClick={() => setSeason('all')}>
+          全部
+        </button>
+        {SEASONS.map((s) => (
+          <button key={s} type="button" className={`chip ${season === s ? 'chip-active' : ''}`} onClick={() => setSeason(s)}>
+            {SEASON_ICON[s]} {s}
           </button>
-          <button
-            type="button"
-            className={`rounded-lg px-3 py-1 text-xs transition ${
-              view === 'grid' ? 'bg-cinnabar-soft text-cinnabar' : 'text-muted'
-            }`}
-            onClick={() => setView('grid')}
-          >
-            诗卡
+        ))}
+        <button type="button" className={`chip ${season === 'none' ? 'chip-active' : ''}`} onClick={() => setSeason('none')}>
+          不限季节
+        </button>
+      </div>
+
+      <FilterLabel>诗人</FilterLabel>
+      <select
+        value={author}
+        onChange={(e) => setAuthor(e.target.value)}
+        className="w-full sm:w-auto"
+      >
+        <option value="all">全部诗人</option>
+        {authors.map(([name, n]) => (
+          <option key={name} value={name}>
+            {name}（{n}）
+          </option>
+        ))}
+      </select>
+
+      <FilterLabel>状态</FilterLabel>
+      <div className="flex flex-wrap gap-2">
+        {(['all', 'new', 'learning', 'mastered'] as StatusFilter[]).map((key) => (
+          <button key={key} type="button" className={`chip ${status === key ? 'chip-active' : ''}`} onClick={() => setStatus(key)}>
+            {key === 'all' ? '全部' : STATUS_LABEL[key]}
           </button>
+        ))}
+      </div>
+
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted">找到 {filtered.length} 首</p>
+        <div className="flex items-center gap-3">
+          {anyFilter && (
+            <button type="button" className="text-xs text-cinnabar underline-offset-2 hover:underline" onClick={clearAll}>
+              清除筛选
+            </button>
+          )}
+          <div className="inline-flex rounded-xl border border-line bg-card p-0.5">
+            <button
+              type="button"
+              className={`rounded-lg px-3 py-1 text-xs transition ${view === 'list' ? 'bg-cinnabar-soft text-cinnabar' : 'text-muted'}`}
+              onClick={() => setView('list')}
+            >
+              列表
+            </button>
+            <button
+              type="button"
+              className={`rounded-lg px-3 py-1 text-xs transition ${view === 'grid' ? 'bg-cinnabar-soft text-cinnabar' : 'text-muted'}`}
+              onClick={() => setView('grid')}
+            >
+              诗卡
+            </button>
+          </div>
         </div>
       </div>
 
       {shown.length === 0 ? (
-        <div className="card px-4 py-10 text-center text-sm text-muted">
-          没有找到符合条件的诗
-        </div>
+        <div className="card px-4 py-10 text-center text-sm text-muted">没有找到符合条件的诗</div>
       ) : view === 'grid' ? (
         <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
           {shown.map((poem) => (
@@ -148,17 +207,21 @@ export default function Library() {
             const state = reviewMap.get(poem.id);
             const key: StatusKey = !state ? 'new' : isMastered(state) ? 'mastered' : 'learning';
             return (
-              <Link
-                key={poem.id}
-                to={`/learn/${poem.id}`}
-                className="flex items-center justify-between gap-3 px-4 py-3.5"
-              >
+              <Link key={poem.id} to={`/learn/${poem.id}`} className="flex items-center justify-between gap-3 px-4 py-3.5">
                 <div className="min-w-0">
                   <p className="truncate font-poem text-xl">{poem.title}</p>
-                  <p className="mt-0.5 truncate text-xs text-muted">
+                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 truncate text-xs text-muted">
                     {poem.dynasty ? `${poem.dynasty} · ` : ''}
                     {poem.author}
                     {poem.grade ? ` · ${poem.grade}` : ''}
+                    <span className="inline-flex items-center rounded-full bg-[#F3EBDD] px-1.5 py-0.5 text-[10px] text-[#8A6415]">
+                      {GENRE_ICON[poem.genre]} {poem.genre}
+                    </span>
+                    {poem.season && (
+                      <span className="inline-flex items-center rounded-full bg-[#F3EBDD] px-1.5 py-0.5 text-[10px] text-[#8A6415]">
+                        {SEASON_ICON[poem.season]} {poem.season}
+                      </span>
+                    )}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -172,10 +235,12 @@ export default function Library() {
       )}
 
       {filtered.length > shown.length && (
-        <p className="text-center text-xs text-muted">
-          先显示前 {shown.length} 首，用搜索缩小范围更快
-        </p>
+        <p className="text-center text-xs text-muted">先显示前 {shown.length} 首，用筛选缩小范围更快</p>
       )}
     </div>
   );
+}
+
+function FilterLabel({ children }: { children: ReactNode }) {
+  return <p className="text-xs font-medium text-muted">{children}</p>;
 }
