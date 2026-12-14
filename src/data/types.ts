@@ -86,4 +86,6 @@ export interface Settings {
   soundOn?: boolean;
   /** 已庆祝过的最高里程碑（已掌握首数），避免重复弹窗 */
   lastMilestone?: number;
+  /** 朗读音色（SpeechSynthesisVoice.name），为空时自动选第一个中文语音 */
+  ttsVoice?: string;
 }

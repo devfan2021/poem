@@ -92,7 +92,7 @@ export default function Learn() {
         <PoemText
           lines={poem.lines}
           showPinyin={showPinyin}
-          onLineClick={speechSupported ? (line) => speak(line) : undefined}
+          onLineClick={speechSupported ? (line) => speak(line, { voice: settings?.ttsVoice }) : undefined}
         />
         {speechSupported && (
           <p className="mt-4 text-center text-[11px] text-muted">点任意一句，可以单独听这一句</p>
@@ -103,7 +103,7 @@ export default function Learn() {
         type="button"
         className="btn btn-ghost w-full"
         disabled={!speechSupported}
-        onClick={() => speak(poem.lines.join(''))}
+        onClick={() => speak(poem.lines.join(''), { voice: settings?.ttsVoice })}
       >
         {speechSupported ? '听全文（慢速）' : '这台设备暂不支持朗读'}
       </button>

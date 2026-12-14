@@ -9,6 +9,7 @@ import { importPoems, parsePoemCsv } from '../lib/csv';
 import { backupFilename, downloadBlob, exportBackup, restoreBackup } from '../lib/backup';
 import { hashPin } from '../lib/pin';
 import { setSoundEnabled } from '../lib/sound';
+import { canSpeak, getChineseVoices, speak } from '../lib/tts';
 
 export default function Parent() {
   const settings = useLiveQuery(() => db.settings.get('app'), []);
@@ -134,12 +135,25 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [soundOn, setSoundOnState] = useState(settings.soundOn ?? true);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoice, setSelectedVoice] = useState<string | undefined>(settings.ttsVoice);
 
   useEffect(() => {
     setNewPerDay(settings.newPerDay);
     setReviewPerDay(settings.reviewPerDay);
     setSoundOnState(settings.soundOn ?? true);
-  }, [settings.newPerDay, settings.reviewPerDay, settings.soundOn]);
+    setSelectedVoice(settings.ttsVoice);
+  }, [settings.newPerDay, settings.reviewPerDay, settings.soundOn, settings.ttsVoice]);
+
+  // 语音列表异步加载：进入页面时取一次，并监听 voiceschanged 刷新
+  useEffect(() => {
+    const refresh = () => setVoices(getChineseVoices());
+    refresh();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', refresh);
+      return () => window.speechSynthesis.removeEventListener('voiceschanged', refresh);
+    }
+  }, []);
 
   async function toggleSound() {
     const next = !soundOn;
@@ -318,6 +332,41 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
               />
             </button>
           </div>
+          <div className="flex items-center justify-between gap-4 py-3">
+            <div>
+              <p className="text-sm">朗读音色</p>
+              <p className="text-[11px] text-muted">只列中文语音，切换即试听</p>
+            </div>
+            <select
+              value={selectedVoice ?? ''}
+              onChange={(e) => {
+                const v = e.target.value || undefined;
+                setSelectedVoice(v);
+                void db.settings.put({ ...settings, ttsVoice: v });
+                if (canSpeak()) speak('床前明月光，疑是地上霜。', { voice: v });
+              }}
+              className="max-w-[55%] text-sm"
+              disabled={!canSpeak() || voices.length === 0}
+            >
+              {voices.length === 0 ? (
+                <option value="">暂无中文语音</option>
+              ) : (
+                <>
+                  <option value="">自动（默认）</option>
+                  {voices.map((v) => (
+                    <option key={v.name} value={v.name}>
+                      {v.name}
+                    </option>
+                  ))}
+                </>
+              )}
+            </select>
+          </div>
+          {canSpeak() && voices.length === 0 && (
+            <p className="pb-3 text-[11px] leading-relaxed text-muted">
+              暂无中文语音：请到 系统设置 → 辅助功能 → 朗读内容 → 声音 里下载中文语音。
+            </p>
+          )}
         </div>
         <button type="button" className="btn btn-ghost mt-2.5 w-full" onClick={saveSettings}>
           保存每日计划
