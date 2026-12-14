@@ -36,7 +36,7 @@ npm run build      # 类型检查 + 生产构建
 
 列名支持中文：`标题, 作者, 朝代, 级别, 年级, 来源, 主题, 正文, 译文, 提示`。`id` 可省略，会自动按标题与作者生成。
 
-内置诗库目前是部编版一上至三下 44 首（`src/data/seedPoems.ts`），可用 `npm run validate` 检查重复与缺字段。
+内置诗库覆盖部编版一上至六下共 109 首（`src/data/seedPoems.ts`、`src/data/remainingPoems.ts`），可用 `npm run validate` 检查重复与缺字段。诗库版本升级后，已有设备下次打开会自动补齐新诗，不会清掉学习记录。
 
 ## 数据与隐私
 

@@ -59,4 +59,6 @@ export interface Settings {
   reviewPerDay: number;
   showPinyin: boolean;
   pinHash?: string;
+  /** 内置诗库版本，用于增量补充新诗 */
+  seedVersion?: number;
 }

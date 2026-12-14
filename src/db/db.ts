@@ -30,12 +30,23 @@ export const DEFAULT_SETTINGS: Settings = {
   showPinyin: true,
 };
 
+export const SEED_VERSION = 2;
+
 export async function ensureSeeded(): Promise<void> {
   if ((await db.poems.count()) === 0) {
     await db.poems.bulkPut(seedPoems);
   }
-  if (!(await db.settings.get('app'))) {
-    await db.settings.put(DEFAULT_SETTINGS);
+
+  const settings = await db.settings.get('app');
+  if (!settings) {
+    await db.settings.put({ ...DEFAULT_SETTINGS, seedVersion: SEED_VERSION });
+    return;
+  }
+
+  // 诗库有更新时增量补入，不改动已有复习记录
+  if ((settings.seedVersion ?? 1) < SEED_VERSION) {
+    await db.poems.bulkPut(seedPoems);
+    await db.settings.put({ ...settings, seedVersion: SEED_VERSION });
   }
 }
 
