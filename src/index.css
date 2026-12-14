@@ -389,6 +389,13 @@
   color: #7a7065;
   font-weight: 700;
 }
+.pet-particle-star {
+  color: #e0a52e;
+}
+.pet-particle-firework {
+  color: #e8636f;
+  animation-duration: 1.2s;
+}
 
 /* 说话气泡 */
 .pet-bubble {
