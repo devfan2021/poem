@@ -43,13 +43,39 @@ export default function Recorder({ poemId }: Props) {
     };
   }, []);
 
+  function describeError(err: unknown): string {
+    if (err instanceof DOMException) {
+      switch (err.name) {
+        case 'NotAllowedError':
+        case 'SecurityError':
+          return '没有拿到麦克风权限。请在 Safari 设置里允许，或让家长用手机录。';
+        case 'NotFoundError':
+        case 'OverconstrainedError':
+          return '没找到可用的麦克风，请检查设备。';
+        case 'NotReadableError':
+          return '麦克风被其它应用占用了，先关掉再试。';
+        default:
+          return `录音失败（${err.name}）。`;
+      }
+    }
+    return '录音失败，请稍后再试。';
+  }
+
   async function start() {
     setError('');
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setError('当前浏览器不支持录音：请用 Safari 11 以上，并通过 HTTPS 打开；若已加到主屏幕，请改用 Safari 标签页打开。');
+      return;
+    }
+    if (typeof MediaRecorder === 'undefined') {
+      setError('当前浏览器不支持 MediaRecorder，请升级 Safari 系统版本。');
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       const preferred = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((type) =>
-        typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(type),
+        MediaRecorder.isTypeSupported(type),
       );
       const recorder = new MediaRecorder(stream, preferred ? { mimeType: preferred } : undefined);
       chunksRef.current = [];
@@ -78,8 +104,9 @@ export default function Recorder({ poemId }: Props) {
       setSeconds(0);
       setStatus('recording');
       timerRef.current = window.setInterval(() => setSeconds((s) => s + 1), 1000);
-    } catch {
-      setError('没有拿到麦克风权限。请在浏览器设置里允许，或让家长用手机录。');
+    } catch (err) {
+      console.error('[recorder] start failed', err);
+      setError(describeError(err));
     }
   }
 
