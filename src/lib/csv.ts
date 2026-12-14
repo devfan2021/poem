@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import type { Genre, Level, Poem, PoemSource, Season } from '../data/types';
+import type { Genre, Level, Poem, PoemSource, SchoolGrade, Season } from '../data/types';
 import { db } from '../db/db';
 import { addDaysStr } from './date';
 import { slugId } from './pinyin';
@@ -12,6 +12,7 @@ const ALIASES: Record<string, string[]> = {
   level: ['level', '级别', '难度'],
   source: ['source', '来源'],
   grade: ['grade', '年级', '册次'],
+  schoolGrade: ['schoolgrade', 'school_grade', '学校年级'],
   themes: ['themes', '主题', '标签'],
   season: ['season', '季节'],
   genre: ['genre', '题材', '分类'],
@@ -19,6 +20,18 @@ const ALIASES: Record<string, string[]> = {
   translation: ['translation', '译文', '白话'],
   hint: ['hint', '提示', '画面'],
 };
+
+function parseSchoolGrade(value: string): SchoolGrade | null {
+  const v = value.trim();
+  if (!v) return null;
+  const n = parseInt(v, 10);
+  if (n >= 1 && n <= 6) return n as SchoolGrade;
+  const map: Record<string, SchoolGrade> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
+  for (const [k, g] of Object.entries(map)) {
+    if (v.includes(k)) return g;
+  }
+  return null;
+}
 
 const GENRES: Genre[] = ['山水田园', '边塞征战', '咏物言志', '羁旅思乡', '赠友送别', '节日民俗', '童趣生活', '哲理励志'];
 const SEASONS: Season[] = ['春', '夏', '秋', '冬'];
@@ -155,6 +168,7 @@ export function parsePoemCsv(text: string): ParseResult {
       level,
       source,
       grade: getField(row, 'grade'),
+      schoolGrade: parseSchoolGrade(getField(row, 'schoolGrade')),
       themes,
       season: parseSeason(getField(row, 'season'), themes),
       genre: parseGenre(getField(row, 'genre'), themes),

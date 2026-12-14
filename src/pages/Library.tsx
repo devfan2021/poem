@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemCard from '../components/PoemCard';
 import { db } from '../db/db';
-import type { Genre, Level, Season } from '../data/types';
+import type { Genre, Level, SchoolGrade, Season } from '../data/types';
 import { isMastered } from '../lib/srs';
 import { GENRES, SEASONS, GENRE_ICON, SEASON_ICON } from '../lib/tags';
 
@@ -11,6 +11,9 @@ type StatusKey = 'new' | 'learning' | 'mastered';
 type StatusFilter = 'all' | StatusKey;
 type GenreFilter = 'all' | Genre;
 type SeasonFilter = 'all' | Season | 'none';
+type SchoolGradeFilter = 'all' | SchoolGrade | 'none';
+const SCHOOL_GRADES: SchoolGrade[] = [1, 2, 3, 4, 5, 6];
+const SCHOOL_GRADE_LABEL: Record<SchoolGrade, string> = { 1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级', 6: '六年级' };
 
 const STATUS_LABEL: Record<StatusKey, string> = {
   new: '未学',
@@ -30,6 +33,7 @@ export default function Library() {
   const [level, setLevel] = useState<'all' | Level>('all');
   const [genre, setGenre] = useState<GenreFilter>('all');
   const [season, setSeason] = useState<SeasonFilter>('all');
+  const [schoolGrade, setSchoolGrade] = useState<SchoolGradeFilter>('all');
   const [author, setAuthor] = useState<string>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
@@ -59,6 +63,11 @@ export default function Library() {
         } else if (season !== 'all' && poem.season !== season) {
           return false;
         }
+        if (schoolGrade === 'none') {
+          if (poem.schoolGrade != null) return false;
+        } else if (schoolGrade !== 'all' && poem.schoolGrade !== schoolGrade) {
+          return false;
+        }
         if (author !== 'all' && poem.author !== author) return false;
         const state = reviewMap.get(poem.id);
         const key: StatusKey = !state ? 'new' : isMastered(state) ? 'mastered' : 'learning';
@@ -70,18 +79,19 @@ export default function Library() {
         return true;
       })
       .sort((a, b) => a.level - b.level || a.title.localeCompare(b.title, 'zh'));
-  }, [poems, reviewMap, level, genre, season, author, status, query]);
+  }, [poems, reviewMap, level, genre, season, schoolGrade, author, status, query]);
 
   if (!poems || !reviews) {
     return <p className="py-24 text-center text-sm text-muted">正在打开诗库…</p>;
   }
 
   const shown = filtered.slice(0, 200);
-  const anyFilter = level !== 'all' || genre !== 'all' || season !== 'all' || author !== 'all' || status !== 'all' || !!query.trim();
+  const anyFilter = level !== 'all' || genre !== 'all' || season !== 'all' || schoolGrade !== 'all' || author !== 'all' || status !== 'all' || !!query.trim();
   const clearAll = () => {
     setLevel('all');
     setGenre('all');
     setSeason('all');
+    setSchoolGrade('all');
     setAuthor('all');
     setStatus('all');
     setQuery('');
@@ -114,6 +124,21 @@ export default function Library() {
             L{lv}
           </button>
         ))}
+      </div>
+
+      <FilterLabel>年级</FilterLabel>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={`chip ${schoolGrade === 'all' ? 'chip-active' : ''}`} onClick={() => setSchoolGrade('all')}>
+          全部
+        </button>
+        {SCHOOL_GRADES.map((g) => (
+          <button key={g} type="button" className={`chip ${schoolGrade === g ? 'chip-active' : ''}`} onClick={() => setSchoolGrade(g)}>
+            {SCHOOL_GRADE_LABEL[g]}
+          </button>
+        ))}
+        <button type="button" className={`chip ${schoolGrade === 'none' ? 'chip-active' : ''}`} onClick={() => setSchoolGrade('none')}>
+          拓展(未标)
+        </button>
       </div>
 
       <FilterLabel>题材</FilterLabel>
