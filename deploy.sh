@@ -5,11 +5,15 @@ set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WEBROOT="${WEBROOT:-/var/www/poem-study}"
-BRANCH="${BRANCH:-trae/agent-pvLvgm}"
+BRANCH="${BRANCH:-main}"
 CONF="/etc/nginx/default.d/poem-study.conf"
 URLPATH="/poem-study/"
 
 cd "$SRC"
+
+# 构建完成后回到原来的分支，避免把工作区留在 deploy 分支上
+ORIG_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+trap 'git checkout -q "$ORIG_BRANCH" 2>/dev/null || true' EXIT
 
 echo "==> 拉取代码 (${BRANCH})"
 git fetch --depth 1 origin "$BRANCH"
