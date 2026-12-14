@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import { seedPoems } from '../data/seedPoems';
-import type { Poem, Recording, ReviewState, SessionLog, Settings } from '../data/types';
+import type { PetDay, Poem, Recording, ReviewState, SessionLog, Settings } from '../data/types';
 
 class PoemDB extends Dexie {
   poems!: Table<Poem, string>;
@@ -8,6 +8,7 @@ class PoemDB extends Dexie {
   sessions!: Table<SessionLog, number>;
   recordings!: Table<Recording, number>;
   settings!: Table<Settings, string>;
+  petDays!: Table<PetDay, string>;
 
   constructor() {
     super('poem-study');
@@ -17,6 +18,10 @@ class PoemDB extends Dexie {
       sessions: '++id, poemId, date, mode',
       recordings: '++id, poemId, createdAt',
       settings: 'key',
+    });
+    // v2：宠物打卡记录
+    this.version(2).stores({
+      petDays: 'date',
     });
   }
 }

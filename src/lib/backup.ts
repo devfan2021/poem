@@ -1,5 +1,5 @@
 import { db } from '../db/db';
-import type { Poem, ReviewState, SessionLog, Settings } from '../data/types';
+import type { PetDay, Poem, ReviewState, SessionLog, Settings } from '../data/types';
 import { todayStr } from './date';
 
 interface BackupPayload {
@@ -9,14 +9,16 @@ interface BackupPayload {
   reviews: ReviewState[];
   sessions: SessionLog[];
   settings: Settings[];
+  petDays?: PetDay[];
 }
 
 export async function exportBackup(): Promise<Blob> {
-  const [poems, reviews, sessions, settings] = await Promise.all([
+  const [poems, reviews, sessions, settings, petDays] = await Promise.all([
     db.poems.toArray(),
     db.reviews.toArray(),
     db.sessions.toArray(),
     db.settings.toArray(),
+    db.petDays.toArray(),
   ]);
   const payload: BackupPayload = {
     version: 1,
@@ -25,6 +27,7 @@ export async function exportBackup(): Promise<Blob> {
     reviews,
     sessions,
     settings,
+    petDays,
   };
   return new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
 }
@@ -49,11 +52,13 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   const poems = (payload.poems ?? []).filter((p): p is Poem => !!p && !!p.id && Array.isArray(p.lines));
   const reviews = payload.reviews.filter((r): r is ReviewState => !!r && !!r.poemId);
   const sessions = (payload.sessions ?? []).filter((s): s is SessionLog => !!s && !!s.poemId);
+  const petDays = (payload.petDays ?? []).filter((d): d is PetDay => !!d && !!d.date);
 
-  await db.transaction('rw', db.poems, db.reviews, db.sessions, async () => {
+  await db.transaction('rw', db.poems, db.reviews, db.sessions, db.petDays, async () => {
     if (poems.length) await db.poems.bulkPut(poems);
     if (reviews.length) await db.reviews.bulkPut(reviews);
     if (sessions.length) await db.sessions.bulkPut(sessions);
+    if (petDays.length) await db.petDays.bulkPut(petDays);
   });
 
   return { poems: poems.length, reviews: reviews.length, sessions: sessions.length };
