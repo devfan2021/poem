@@ -53,6 +53,18 @@ npm run build      # 类型检查 + 生产构建
 2. 构建时自动使用 `/poem-study/` 作为 base 路径（见 `vite.config.ts`）。
 3. 访问 `https://<用户名>.github.io/poem-study/`。
 
+### 自建 nginx（可选）
+
+不想用 GitHub Pages 时，可直接发布到自己的 nginx 的二级目录 `/poem-study/`：
+
+```bash
+sudo bash deploy.sh
+```
+
+脚本会拉取代码、`npm run validate`、以 `/poem-study/` 为 base 构建、`rsync` 到 `/var/www/poem-study`、预压缩 gzip 生成 `.gz` 静态文件并 reload nginx；站点配置 `nginx/poem-study.conf` 在首次运行时自动装到 `/etc/nginx/default.d/`。
+
+默认发布分支为 `trae/agent-pvLvgm`（`main` 目前只有 README），可用 `BRANCH=xxx`、`WEBROOT=/path` 覆盖。入口与 Service Worker 不缓存、带 hash 的 `assets/` 长缓存，升级后浏览器能拿到新版本。
+
 ## 目录
 
 ```text
