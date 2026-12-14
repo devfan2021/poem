@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { todayStr } from '../lib/date';
+import PetPanel from './PetPanel';
 import {
   levelFromDays,
   levelRewardText,
@@ -28,6 +29,8 @@ const DURATION: Record<Skill, number> = {
   heart: 2000,
   sleep: 3400,
   talk: 2800,
+  star: 1500,
+  firework: 1800,
 };
 
 const LINES = [
@@ -39,12 +42,14 @@ const LINES = [
   '哇，你又来啦！',
 ];
 
-type ParticleKind = 'bubble' | 'heart' | 'zzz';
+type ParticleKind = 'bubble' | 'heart' | 'zzz' | 'star' | 'firework';
 
 const PARTICLE_TEXT: Record<ParticleKind, string> = {
   bubble: '○',
   heart: '♥',
   zzz: 'Z',
+  star: '✦',
+  firework: '✳',
 };
 
 interface Particle {
@@ -80,6 +85,7 @@ export default function PenguinPet() {
   const [line, setLine] = useState<string | null>(null);
   const [levelUp, setLevelUp] = useState<number | null>(null);
   const [adoptName, setAdoptName] = useState('小诗鹅');
+  const [panelOpen, setPanelOpen] = useState(false);
 
   const resetTimer = useRef<number | null>(null);
   const particleSeq = useRef(0);
@@ -97,16 +103,17 @@ export default function PenguinPet() {
     setSkill(next);
     setLine(say ? (customLine ?? pick(LINES)) : null);
 
-    if (next === 'bubble' || next === 'heart' || next === 'sleep') {
-      const kind: ParticleKind = next === 'sleep' ? 'zzz' : next;
-      const count = next === 'sleep' ? 3 : 4;
+    if (next === 'bubble' || next === 'heart' || next === 'sleep' || next === 'star' || next === 'firework') {
+      const kind: ParticleKind =
+        next === 'sleep' ? 'zzz' : next === 'star' ? 'star' : next === 'firework' ? 'firework' : next;
+      const count = next === 'sleep' ? 3 : next === 'firework' ? 6 : 4;
       setParticles(
         Array.from({ length: count }, (_, i) => ({
           id: ++particleSeq.current,
           kind,
           left: 26 + Math.random() * 44,
-          size: kind === 'zzz' ? 10 + i * 3 : 9 + Math.random() * 5,
-          delay: i * 160,
+          size: kind === 'zzz' ? 10 + i * 3 : kind === 'star' || kind === 'firework' ? 11 + Math.random() * 6 : 9 + Math.random() * 5,
+          delay: i * 140,
           drift: (Math.random() - 0.5) * 22,
         })),
       );
@@ -181,6 +188,11 @@ export default function PenguinPet() {
   }, []);
 
   const onTap = () => {
+    setPanelOpen(true);
+  };
+
+  const onPlay = () => {
+    setPanelOpen(false);
     const pool = TAP_SKILLS.filter((s) => unlocked.includes(s));
     run(pick(pool.length > 0 ? pool : ['talk']), true);
   };
@@ -202,7 +214,7 @@ export default function PenguinPet() {
         <button
           type="button"
           onClick={onTap}
-          aria-label={`和${settings?.petName ?? '小诗鹅'}互动`}
+          aria-label={`查看${settings?.petName ?? '小诗鹅'}的成长图鉴`}
           data-skill={skill ?? 'idle'}
           className="pointer-events-auto relative block h-[88px] w-[76px] outline-none"
         >
@@ -324,6 +336,16 @@ export default function PenguinPet() {
             </button>
           </div>
         </div>
+      )}
+
+      {panelOpen && settings?.petAdoptedAt && (
+        <PetPanel
+          name={settings.petName ?? '小诗鹅'}
+          level={level}
+          days={stats?.days ?? 0}
+          onClose={() => setPanelOpen(false)}
+          onPlay={onPlay}
+        />
       )}
     </>
   );

@@ -1,7 +1,17 @@
 // 宠物成长规则：打卡天数 → 等级 → 阶段/技能。
 // 所有数值集中在这里，改平衡只动这一个文件。
 
-export type PetSkill = 'talk' | 'blink' | 'wave' | 'hop' | 'spin' | 'bubble' | 'heart' | 'sleep';
+export type PetSkill =
+  | 'talk'
+  | 'blink'
+  | 'wave'
+  | 'hop'
+  | 'spin'
+  | 'bubble'
+  | 'heart'
+  | 'sleep'
+  | 'star'
+  | 'firework';
 
 export const MAX_LEVEL = 30;
 
@@ -53,6 +63,8 @@ export const SKILL_UNLOCK: Record<PetSkill, number> = {
   bubble: 6,
   heart: 8,
   sleep: 10,
+  star: 12,
+  firework: 18,
 };
 
 export const SKILL_LABEL: Record<PetSkill, string> = {
@@ -64,6 +76,8 @@ export const SKILL_LABEL: Record<PetSkill, string> = {
   bubble: '吐泡泡',
   heart: '冒爱心',
   sleep: '打盹',
+  star: '变星星',
+  firework: '放小烟花',
 };
 
 export function unlockedSkills(level: number): PetSkill[] {
@@ -77,6 +91,7 @@ export function skillsUnlockedAt(level: number): PetSkill[] {
 
 /** 这一级的变化描述；没有新东西时返回 null */
 export function levelRewardText(level: number): string | null {
+  if (level === MAX_LEVEL) return '满级：解锁专属称号「小诗仙」';
   const skills = skillsUnlockedAt(level);
   if (skills.length > 0) {
     return `学会新技能：${skills.map((s) => SKILL_LABEL[s]).join('、')}`;
