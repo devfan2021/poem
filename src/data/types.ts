@@ -66,6 +66,15 @@ export interface SessionLog {
   createdAt: number;
 }
 
+/** 宠物打卡记录：一天一条，当天完成今日计划即为打卡成功 */
+export interface PetDay {
+  /** YYYY-MM-DD */
+  date: string;
+  completed: boolean;
+  /** auto 正常打卡；repaired 由补签卡补上 */
+  source: 'auto' | 'repaired';
+}
+
 export interface Recording {
   id?: number;
   poemId: string;
@@ -88,4 +97,12 @@ export interface Settings {
   lastMilestone?: number;
   /** 朗读音色（SpeechSynthesisVoice.name），为空时自动选第一个中文语音 */
   ttsVoice?: string;
+  /** 宠物名字，默认「小诗鹅」 */
+  petName?: string;
+  /** 领养的时间戳，未领养时为空 */
+  petAdoptedAt?: number;
+  /** 上次已经庆祝过的等级，避免重复弹升级卡 */
+  lastSeenLevel?: number;
+  /** 剩余补签卡数量 */
+  repairCards?: number;
 }
