@@ -8,6 +8,7 @@ import { isMastered } from '../lib/srs';
 import { importPoems, parsePoemCsv } from '../lib/csv';
 import { backupFilename, downloadBlob, exportBackup, restoreBackup } from '../lib/backup';
 import { hashPin } from '../lib/pin';
+import { setSoundEnabled } from '../lib/sound';
 
 export default function Parent() {
   const settings = useLiveQuery(() => db.settings.get('app'), []);
@@ -132,11 +133,21 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
   const [newPin, setNewPin] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [soundOn, setSoundOnState] = useState(settings.soundOn ?? true);
 
   useEffect(() => {
     setNewPerDay(settings.newPerDay);
     setReviewPerDay(settings.reviewPerDay);
-  }, [settings.newPerDay, settings.reviewPerDay]);
+    setSoundOnState(settings.soundOn ?? true);
+  }, [settings.newPerDay, settings.reviewPerDay, settings.soundOn]);
+
+  async function toggleSound() {
+    const next = !soundOn;
+    setSoundOnState(next);
+    setSoundEnabled(next);
+    await db.settings.put({ ...settings, soundOn: next });
+    setMessage(next ? '练习音效已开启' : '练习音效已关闭');
+  }
 
   const today = todayStr();
   const weekStart = addDaysStr(-6);
@@ -287,6 +298,26 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
               <span className="text-xs text-muted">首</span>
             </span>
           </label>
+          <div className="flex items-center justify-between gap-4 py-3">
+            <div>
+              <p className="text-sm">练习音效</p>
+              <p className="text-[11px] text-muted">自评完成时的撒花与音效</p>
+            </div>
+            <button
+              type="button"
+              onClick={toggleSound}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                soundOn ? 'bg-jade' : 'bg-line'
+              }`}
+              aria-pressed={soundOn}
+            >
+              <span
+                className={`absolute top-0.5 h-6 w-6 rounded-full bg-card shadow transition-all ${
+                  soundOn ? 'left-[22px]' : 'left-0.5'
+                }`}
+              />
+            </button>
+          </div>
         </div>
         <button type="button" className="btn btn-ghost mt-2.5 w-full" onClick={saveSettings}>
           保存每日计划

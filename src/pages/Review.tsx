@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemText from '../components/PoemText';
 import RatingButtons from '../components/RatingButtons';
+import { useCelebration, useMilestoneCheck } from '../components/CelebrationProvider';
 import { db, getSettings } from '../db/db';
 import type { Poem, Rating } from '../data/types';
 import { todayStr } from '../lib/date';
 import { buildTodayPlan } from '../lib/plan';
-import { nextState } from '../lib/srs';
+import { isMastered, nextState } from '../lib/srs';
 
 export default function Review() {
   const due = useLiveQuery(async () => {
@@ -19,6 +20,8 @@ export default function Review() {
     return buildTodayPlan(poems, reviews, settings).due;
   }, []);
 
+  const { celebrate } = useCelebration();
+  const milestoneCheck = useMilestoneCheck();
   const [queue, setQueue] = useState<Poem[] | null>(null);
   const [total, setTotal] = useState(0);
   const [done, setDone] = useState(0);
@@ -51,8 +54,12 @@ export default function Review() {
       date: todayStr(),
       createdAt: Date.now(),
     });
+    const wasLast = queue.length === 1;
     setQueue((q) => (q ? q.slice(1) : q));
     setDone((d) => d + 1);
+    celebrate(wasLast ? 'great' : 'good');
+    const allReviews = await db.reviews.toArray();
+    void milestoneCheck(allReviews.filter(isMastered).length);
   }
 
   if (!queue) {

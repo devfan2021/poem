@@ -1,26 +1,44 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import CollectionProgress from '../components/CollectionProgress';
+import { useMilestoneCheck } from '../components/CelebrationProvider';
 import { DEFAULT_SETTINGS, db } from '../db/db';
 import { formatCn, todayStr, weekdayCn } from '../lib/date';
 import { buildTodayPlan } from '../lib/plan';
 import { isMastered } from '../lib/srs';
+import { computeStreak } from '../lib/streak';
 
 export default function Today() {
   const poems = useLiveQuery(() => db.poems.toArray(), []);
   const reviews = useLiveQuery(() => db.reviews.toArray(), []);
   const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const allSessions = useLiveQuery(() => db.sessions.toArray(), []);
   const today = todayStr();
-  const sessions = useLiveQuery(() => db.sessions.where('date').equals(today).toArray(), [today]);
+  const milestoneCheck = useMilestoneCheck();
+  const milestoneChecked = useRef(false);
 
-  if (!poems || !reviews || !sessions) {
+  const loaded = !!poems && !!reviews && !!allSessions;
+  const mastered = reviews ? reviews.filter(isMastered).length : 0;
+
+  // 进入今日页时检查一次里程碑（覆盖导入标记已掌握等场景），只跑一次。
+  // 注意：所有 hook 必须在条件 return 之前调用，否则会触发 hooks 数量不一致。
+  useEffect(() => {
+    if (!loaded || milestoneChecked.current) return;
+    milestoneChecked.current = true;
+    void milestoneCheck(mastered);
+  }, [loaded, mastered, milestoneCheck]);
+
+  if (!loaded) {
     return <p className="py-24 text-center text-sm text-muted">正在打开诗库…</p>;
   }
 
   const activeSettings = settings ?? DEFAULT_SETTINGS;
   const plan = buildTodayPlan(poems, reviews, activeSettings);
-  const mastered = reviews.filter(isMastered).length;
-  const todayLearned = sessions.filter((s) => s.mode === 'learn').length;
-  const todayReviewed = sessions.filter((s) => s.mode === 'review').length;
+  const todaySessions = allSessions.filter((s) => s.date === today);
+  const todayLearned = todaySessions.filter((s) => s.mode === 'learn').length;
+  const todayReviewed = todaySessions.filter((s) => s.mode === 'review').length;
+  const streak = computeStreak(allSessions);
   const nextDue = reviews
     .filter((r) => r.dueDate > today)
     .map((r) => r.dueDate)
@@ -37,7 +55,17 @@ export default function Today() {
           </p>
           <h1 className="mt-1 font-poem text-3xl">今日古诗</h1>
         </div>
-        <span className="chip">诗库 {poems.length} 首</span>
+        <div className="flex items-center gap-2">
+          {streak > 0 ? (
+            <span className="chip">
+              <span className="flame">🔥</span>
+              <span className="ml-1">连续 {streak} 天</span>
+            </span>
+          ) : (
+            <span className="chip">今天开始吧</span>
+          )}
+          <span className="chip">诗库 {poems.length} 首</span>
+        </div>
       </header>
 
       <section className="card overflow-hidden">
@@ -81,6 +109,8 @@ export default function Today() {
           )}
         </div>
       </section>
+
+      <CollectionProgress poems={poems} reviews={reviews} />
 
       {plan.fresh.length > 0 && (
         <section>

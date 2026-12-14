@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import PoemCard from '../components/PoemCard';
 import { db } from '../db/db';
 import type { Level } from '../data/types';
 import { isMastered } from '../lib/srs';
@@ -26,6 +27,7 @@ export default function Library() {
   const [level, setLevel] = useState<'all' | Level>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
+  const [view, setView] = useState<'list' | 'grid'>('grid');
 
   const reviewMap = useMemo(() => new Map((reviews ?? []).map((r) => [r.poemId, r])), [reviews]);
 
@@ -107,9 +109,38 @@ export default function Library() {
         ))}
       </div>
 
+      <div className="flex justify-end">
+        <div className="inline-flex rounded-xl border border-line bg-card p-0.5">
+          <button
+            type="button"
+            className={`rounded-lg px-3 py-1 text-xs transition ${
+              view === 'list' ? 'bg-cinnabar-soft text-cinnabar' : 'text-muted'
+            }`}
+            onClick={() => setView('list')}
+          >
+            列表
+          </button>
+          <button
+            type="button"
+            className={`rounded-lg px-3 py-1 text-xs transition ${
+              view === 'grid' ? 'bg-cinnabar-soft text-cinnabar' : 'text-muted'
+            }`}
+            onClick={() => setView('grid')}
+          >
+            诗卡
+          </button>
+        </div>
+      </div>
+
       {shown.length === 0 ? (
         <div className="card px-4 py-10 text-center text-sm text-muted">
           没有找到符合条件的诗
+        </div>
+      ) : view === 'grid' ? (
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+          {shown.map((poem) => (
+            <PoemCard key={poem.id} poem={poem} state={reviewMap.get(poem.id)} />
+          ))}
         </div>
       ) : (
         <div className="card divide-y divide-line">

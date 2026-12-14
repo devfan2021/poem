@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   newPerDay: 2,
   reviewPerDay: 30,
   showPinyin: true,
+  soundOn: true,
 };
 
 export const SEED_VERSION = 2;

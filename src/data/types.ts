@@ -61,4 +61,8 @@ export interface Settings {
   pinHash?: string;
   /** 内置诗库版本，用于增量补充新诗 */
   seedVersion?: number;
+  /** 练习音效，默认开 */
+  soundOn?: boolean;
+  /** 已庆祝过的最高里程碑（已掌握首数），避免重复弹窗 */
+  lastMilestone?: number;
 }

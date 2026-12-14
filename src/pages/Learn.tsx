@@ -4,10 +4,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import PoemText from '../components/PoemText';
 import RatingButtons from '../components/RatingButtons';
 import Recorder from '../components/Recorder';
+import { useCelebration, useMilestoneCheck } from '../components/CelebrationProvider';
 import { db } from '../db/db';
 import type { Rating, ReviewState } from '../data/types';
 import { daysUntil, formatCn, todayStr } from '../lib/date';
-import { nextState, stageText } from '../lib/srs';
+import { isMastered, nextState, stageText } from '../lib/srs';
 import { canSpeak, speak } from '../lib/tts';
 
 export default function Learn() {
@@ -16,6 +17,8 @@ export default function Learn() {
   const poem = useLiveQuery(() => (id ? db.poems.get(id) : undefined), [id]);
   const state = useLiveQuery(() => (id ? db.reviews.get(id) : undefined), [id]);
   const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const { celebrate } = useCelebration();
+  const milestoneCheck = useMilestoneCheck();
   const [showPinyin, setShowPinyin] = useState(true);
   const [result, setResult] = useState<ReviewState | null>(null);
   const pinyinInitialized = useRef(false);
@@ -49,8 +52,11 @@ export default function Learn() {
       date: todayStr(),
       createdAt: Date.now(),
     });
+    celebrate(rating === 'easy' ? 'great' : rating === 'ok' ? 'good' : 'soft');
     setResult(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const allReviews = await db.reviews.toArray();
+    void milestoneCheck(allReviews.filter(isMastered).length);
   }
 
   const days = state ? daysUntil(state.dueDate) : 0;
