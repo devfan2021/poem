@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   soundOn: true,
 };
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
 
 export async function ensureSeeded(): Promise<void> {
   if ((await db.poems.count()) === 0) {

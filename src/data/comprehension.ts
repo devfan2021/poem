@@ -139,4 +139,34 @@ export const COMPREHENSION: Record<string, Comprehension> = {
   huanxisha: 'hard', // 浣溪沙（旷达哲理）
   'qingpingle-huang': 'mid', // 清平乐（春归何处，惜春）
   changgexing: 'hard', // 长歌行（光阴哲理）
+
+  // ===== 扩展诗库 第 1 批（28 首）=====
+  zhuliguan: 'easy', // 竹里馆（静景，极短）
+  'xiangsi-wangwei': 'easy', // 相思（红豆咏物）
+  emeishanyuege: 'mid', // 峨眉山月歌（地名多，思乡）
+  chunyeluochengyundi: 'mid', // 春夜洛城闻笛（折柳典故）
+  fengrujingshi: 'easy', // 逢入京使（口语化）
+  yeshangshouxiangcheng: 'mid', // 夜上受降城闻笛（边塞思乡）
+  'qiuci-liuyuxi': 'easy', // 秋词（一反悲秋，直白）
+  yeyujibei: 'mid', // 夜雨寄北（含蓄思念）
+  yueke: 'easy', // 约客（闲适画面）
+  guosongyuan: 'mid', // 过松源晨炊漆公店（浅哲理）
+  'tianjingsha-qiusi': 'mid', // 天净沙·秋思（画面强，情感深）
+  rumengling: 'easy', // 如梦令（童趣）
+  zhouguoanren: 'easy', // 舟过安仁（童趣）
+  xianjuchuxia: 'easy', // 闲居初夏午睡起（童趣）
+  shantingxiari: 'easy', // 山亭夏日（夏日画面）
+  'qiuxi-dumu': 'mid', // 秋夕（宫怨，需讲解）
+  wuyixiang: 'mid', // 乌衣巷（怀古，略需背景）
+  songyuaner: 'mid', // 送元二使安西（送别）
+  cibeigushanxia: 'mid', // 次北固山下（思乡）
+  wangyue: 'mid', // 望岳（励志+写景）
+  shizhisaishang: 'hard', // 使至塞上（边塞+身世）
+  dujingmensongbie: 'mid', // 渡荆门送别（思乡）
+  songdushaofu: 'mid', // 送杜少府之任蜀州（送别）
+  qiantanghuchunxing: 'easy', // 钱塘湖春行（早春画面）
+  tiposhansi: 'mid', // 题破山寺后禅院（禅意）
+  songyouren: 'mid', // 送友人（送别）
+  'yewang-wangji': 'hard', // 野望（采薇典故+隐逸）
+  youshanxicun: 'mid', // 游山西村（哲理）
 };
