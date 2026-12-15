@@ -9,18 +9,36 @@
  * 不需要改动诗库种子数据（Poem 上没有图片字段，避免污染种子数据）。
  */
 const POEM_IMAGE_IDS = [
-  // 一、二年级
+  // 一年级 13 首
+  'jiangnan',
+  'hua-wangwei',
   'jingyesi',
+  'gulangyuexing',
   'yonge',
+  'zengwanglun',
+  'xunyinzhe',
   'chunxiao',
+  'meihua',
+  'xiaoerchuidiao',
+  'yesushansi',
   'dengguanquelou',
+  'chilege',
+  // 二年级 14 首
   'wanglushanpubu',
-  'jiangxue',
+  'cunju',
+  'yongliu',
+  'cao-baijuyi',
+  'xiaochujingcisi',
+  'jueju-huangli',
+  'minnong-qi1',
   'minnong-qi2',
+  'jiangxue',
+  'zhouyeshusuojian',
   'xiaochi',
   'chishang',
+  'feng-liqiao',
   'huaji',
-  // 五年级
+  // 五年级 10 首
   'shanjuqiuming',
   'fengqiaoyebo',
   'yugezi',
