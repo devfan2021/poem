@@ -12,6 +12,8 @@
     font-family:
       -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
       system-ui, sans-serif;
+    /* 诗句 / 长标题偶尔撑破容器时不要整页横向滚动 */
+    overflow-x: hidden;
   }
 
   button,
@@ -75,7 +77,10 @@
 }
 
 .poem-text .poem-line {
-  white-space: nowrap;
+  /* 词曲一行较长，窄屏需在标点处折行；keep-all 保证只在标点处断，不会把词拆散 */
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .poem-text ruby {
