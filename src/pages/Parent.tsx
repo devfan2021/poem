@@ -1,8 +1,8 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as pkg from '../../package.json';
 import { db } from '../db/db';
+import { SHOW_ADMIN_TOOLS } from '../lib/features';
 import type { Poem, Settings } from '../data/types';
 import { addDaysStr, todayStr } from '../lib/date';
 import { isMastered } from '../lib/srs';
@@ -540,6 +540,8 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
         </div>
       </section>
 
+      {SHOW_ADMIN_TOOLS && (
+        <>
       <section>
         <h2 className="section-title mb-2.5">导入诗库</h2>
         <div className="card space-y-3 p-4">
@@ -607,6 +609,8 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
           </label>
         </div>
       </section>
+        </>
+      )}
 
       <section>
         <h2 className="section-title mb-2.5">安全</h2>
@@ -638,7 +642,9 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
         </div>
       </section>
 
-      <p className="pt-1 text-center text-[11px] text-muted">古诗小书童 v{pkg.version}</p>
+      <p className="pt-1 text-center text-[11px] text-muted">
+        古诗小书童 v{__APP_VERSION__} · {__GIT_SHA__} · {__BUILD_TIME__}
+      </p>
     </div>
   );
 }
