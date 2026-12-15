@@ -80,11 +80,11 @@ export default function Learn() {
       </header>
 
       {poemImageUrl(poem.id, 'full') && (
-        <div className="overflow-hidden rounded-2xl border border-line/60">
+        <div className="flex justify-center">
           <img
             src={poemImageUrl(poem.id, 'full')!}
-            alt=""
-            className="h-40 w-full object-cover object-top"
+            alt={poem.title}
+            className="max-h-64 w-auto rounded-2xl border border-line/60"
           />
         </div>
       )}
