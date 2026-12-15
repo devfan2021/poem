@@ -114,7 +114,7 @@ export default function Learn() {
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#FDF8EC] via-[#FDF8EC]/95 to-transparent" />
               <div className="absolute inset-x-0 top-0 px-4 pt-4">{titleBlock}</div>
             </div>
-            <div className="relative -mt-14 px-4 pb-7">{poemBody}</div>
+            <div className="relative -mt-32 px-4 pb-7">{poemBody}</div>
           </>
         ) : (
           <>
