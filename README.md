@@ -47,6 +47,46 @@ npm run build      # 类型检查 + 生产构建
 
 内置诗的标签集中维护在 `src/data/poemMeta.ts`（按诗的 `id` 索引），改标签只动这一个文件；CSV 导入时在模板里填「季节」「题材」两列。`npm run validate` 会校验每首诗的 `genre` 是否在允许范围内，缺失或非法会直接报错，因此新增诗后务必跑一次校验。
 
+## 数据与升级规范（强制）
+
+本应用所有用户进度只存在用户本机的 IndexedDB（库名 `poem-study`），无后端、无云端副本。**任何一次代码或数据变更的线上升级，都绝对不能丢失用户的打卡记录、已背过的诗、复习进度、练习记录和录音。** 这是不可逾越的红线。
+
+### 哪些是用户数据（升级时碰都不能碰）
+
+| 表 | 内容 | 升级时 |
+|---|---|---|
+| `petDays` | 宠物打卡记录（每天是否完成计划） | ❌ 只读 |
+| `reviews` | 每首诗的复习进度（哪些诗背过、间隔档位、到期日） | ❌ 只读 |
+| `sessions` | 练习历史 | ❌ 只读 |
+| `recordings` | 孩子的录音（Blob） | ❌ 只读 |
+| `settings` | 家长设置、宠物名、补签卡、里程碑等 | ⚠️ 只允许改 `seedVersion`，其余字段必须 `{...settings}` 原样保留 |
+| `poems` | 内置诗库种子数据（无用户态字段） | ✅ 升级时可重种 |
+
+### 升级允许做的事
+
+1. **改诗库 / 给 `Poem` 加字段**（如加 `comprehension`、`schoolGrade`）：bump `src/db/db.ts` 的 `SEED_VERSION`，让老设备在 `ensureSeeded()` 里走 `db.poems.bulkPut(seedPoems)` 增量重种。只写 `poems` 表 + 更新 `settings.seedVersion`。
+2. **加新表**（如宠物 `petDays`）：Dexie schema `version` 递增，在 `stores()` 里声明新表；**不得在 `upgrade()` 里删除或清空任何已有表的数据**。
+3. **改字段类型 / 数据迁移**：写在 `ensureSeeded()` 或 Dexie `upgrade()` 里，只做「补」不做「删」；涉及用户表的迁移必须先读出现有数据、转换后写回，禁止 `clear()` 后重建。
+
+### 升级禁止做的事
+
+- ❌ 禁止在升级（自动）路径里调用 `db.delete()` 或 `db.<表>.clear()`。全仓库唯一允许 `db.delete()` 的地方是家长页「重置全部」按钮（`Parent.tsx` 的 `resetAll`），且必须带 `window.confirm` 二次确认——那是用户主动行为，不是升级。
+- ❌ 禁止在 `Poem` 对象上挂任何用户态字段（如「是否收藏」「已掌握」标记）。`bulkPut(seedPoems)` 重种时会整条覆盖 poem，挂在上面的用户数据会被抹掉。用户态必须放在独立表（`reviews` / `petDays` / …）。
+- ❌ 禁止从 `seedPoems` 里删除已有诗的 `id`。重种是 upsert，不会自动清理设备上残留的旧诗及其复习记录，删 `id` 会留下孤儿数据。确需下架某首诗，要单独写迁移逻辑并说明。
+- ❌ 禁止在 Dexie `version(N)` 的 `upgrade()` 里对已有表做 `clear()` / 删表 / 重建。
+
+### 每次变更上线前的检查清单
+
+- [ ] 改动只影响 `poems` 表的种子数据，或新增独立表；没有读写 `petDays` / `reviews` / `sessions` / `recordings`。
+- [ ] 若改了诗库或给 `Poem` 加字段：已 bump `SEED_VERSION`，且 `ensureSeeded()` 的增量分支只 `bulkPut(seedPoems)` + 更新 `seedVersion`。
+- [ ] `settings` 更新用 `{...settings, seedVersion: SEED_VERSION}` 展开，不丢 `petName` / `repairCards` / `lastMilestone` 等已有字段。
+- [ ] `npm run validate`、`npm run typecheck`、`npm run build` 全绿。
+- [ ] 推送后 `git rev-list --left-right --count origin/main...main` 确认为 `0  0`。
+
+### 备份兜底
+
+升级前提醒用户在家长页导出一次 JSON 备份（`src/lib/backup.ts`）。导出包含 `poems` / `reviews` / `sessions` / `settings` / `petDays`，**不包含录音**（Blob 无法序列化进 JSON）。恢复备份是 `bulkPut` 增量合并，不会清空未在备份里的表。
+
 ## 数据与隐私
 
 - 进度存在 IndexedDB（库名 `poem-study`），录音存在同一浏览器的 IndexedDB，不上传任何服务器。
