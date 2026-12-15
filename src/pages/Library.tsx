@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemCard from '../components/PoemCard';
@@ -47,6 +47,20 @@ export default function Library() {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<'list' | 'grid'>('grid');
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  // 折叠区（年级/理解难度/题材/季节/诗人/状态）里有激活条件时自动展开，避免用户看不到生效中的筛选
+  const collapsedActiveCount =
+    (schoolGrade !== 'all' ? 1 : 0) +
+    (comprehension !== 'all' ? 1 : 0) +
+    (genre !== 'all' ? 1 : 0) +
+    (season !== 'all' ? 1 : 0) +
+    (author !== 'all' ? 1 : 0) +
+    (status !== 'all' ? 1 : 0);
+
+  useEffect(() => {
+    if (collapsedActiveCount > 0) setMoreOpen(true);
+  }, [collapsedActiveCount]);
 
   const reviewMap = useMemo(() => new Map((reviews ?? []).map((r) => [r.poemId, r])), [reviews]);
 
@@ -137,7 +151,26 @@ export default function Library() {
         ))}
       </div>
 
-      <FilterLabel>年级</FilterLabel>
+      <div className="flex justify-center">
+        <button
+          type="button"
+          className="chip"
+          onClick={() => setMoreOpen((v) => !v)}
+          aria-expanded={moreOpen}
+        >
+          {moreOpen ? '收起筛选' : '更多筛选'}
+          {collapsedActiveCount > 0 && (
+            <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-cinnabar px-1 text-[10px] font-medium text-white">
+              {collapsedActiveCount}
+            </span>
+          )}
+          <span className="ml-1 text-[10px]">{moreOpen ? '▴' : '▾'}</span>
+        </button>
+      </div>
+
+      {moreOpen && (
+        <>
+          <FilterLabel>年级</FilterLabel>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={`chip ${schoolGrade === 'all' ? 'chip-active' : ''}`} onClick={() => setSchoolGrade('all')}>
           全部
@@ -219,6 +252,8 @@ export default function Library() {
           </button>
         ))}
       </div>
+        </>
+      )}
 
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted">找到 {filtered.length} 首</p>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import * as pkg from '../../package.json';
 import { db } from '../db/db';
 import type { Settings } from '../data/types';
 import { addDaysStr, todayStr } from '../lib/date';
@@ -470,6 +471,8 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
           </button>
         </div>
       </section>
+
+      <p className="pt-1 text-center text-[11px] text-muted">古诗小书童 v{pkg.version}</p>
     </div>
   );
 }
