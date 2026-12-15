@@ -38,7 +38,7 @@ const POEM_IMAGE_IDS = [
   'chishang',
   'feng-liqiao',
   'huaji',
-  // 五年级 10 首
+  // 五年级 22 首
   'shanjuqiuming',
   'fengqiaoyebo',
   'yugezi',
@@ -49,6 +49,18 @@ const POEM_IMAGE_IDS = [
   'xiangcunsiyue',
   'huanghelou',
   'liangzhouci-wangzhihuan',
+  'shier',
+  'tilinandi',
+  'jihaizashi',
+  'changxiangsi',
+  'chan-yushinan',
+  'qiqiao',
+  'guanshuyougan',
+  'guanshuyougan-2',
+  'congjunxing',
+  'qiuye-jiangxiao',
+  'wenguanjun',
+  'youziyin',
   // 六年级 9 首
   'huixiang-oushu',
   'sujiandejiang',
