@@ -1,0 +1,30 @@
+/**
+ * 诗卡配图清单。
+ *
+ * 图片放在 public/img/poems/ 下，每首两张：
+ *   {id}-card.webp  480×640  用于诗库卡片 / 列表
+ *   {id}-full.webp  840×1120 用于学诗、复习页的题图
+ *
+ * 未列入本表的诗不显示配图，回落为纯色卡片。新增配图只需在此登记 id，
+ * 不需要改动诗库种子数据（Poem 上没有图片字段，避免污染种子数据）。
+ */
+const POEM_IMAGE_IDS = [
+  'jingyesi',
+  'yonge',
+  'chunxiao',
+  'dengguanquelou',
+  'wanglushanpubu',
+  'jiangxue',
+  'minnong-qi2',
+  'xiaochi',
+  'chishang',
+  'huaji',
+];
+
+const POEM_IMAGES = new Set(POEM_IMAGE_IDS);
+
+/** 返回诗的配图地址；没有配图返回 null。BASE_URL 保证 GitHub Pages 子路径下也能正确加载。 */
+export function poemImageUrl(id: string, size: 'card' | 'full' = 'card'): string | null {
+  if (!POEM_IMAGES.has(id)) return null;
+  return `${import.meta.env.BASE_URL}img/poems/${id}-${size}.webp`;
+}

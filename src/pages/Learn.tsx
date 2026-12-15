@@ -7,6 +7,7 @@ import Recorder from '../components/Recorder';
 import { useCelebration, useMilestoneCheck } from '../components/CelebrationProvider';
 import { db } from '../db/db';
 import type { Rating, ReviewState } from '../data/types';
+import { poemImageUrl } from '../data/poemImages';
 import { daysUntil, formatCn, todayStr } from '../lib/date';
 import { isMastered, nextState, stageText } from '../lib/srs';
 import { canSpeak, speak } from '../lib/tts';
@@ -77,6 +78,16 @@ export default function Learn() {
           拼音{showPinyin ? '开' : '关'}
         </button>
       </header>
+
+      {poemImageUrl(poem.id, 'full') && (
+        <div className="overflow-hidden rounded-2xl border border-line/60">
+          <img
+            src={poemImageUrl(poem.id, 'full')!}
+            alt=""
+            className="h-40 w-full object-cover object-top"
+          />
+        </div>
+      )}
 
       <div className="text-center">
         <h1 className="font-poem text-3xl">{poem.title}</h1>
