@@ -49,6 +49,16 @@ const POEM_IMAGE_IDS = [
   'xiangcunsiyue',
   'huanghelou',
   'liangzhouci-wangzhihuan',
+  // 六年级 9 首
+  'huixiang-oushu',
+  'sujiandejiang',
+  'wanghulou',
+  'xijiangyue',
+  'langtaosha',
+  'chunri',
+  'qilv-changzheng',
+  'pusa-man-dabodi',
+  'guogurenzhuang',
 ];
 
 const POEM_IMAGES = new Set(POEM_IMAGE_IDS);

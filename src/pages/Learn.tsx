@@ -64,8 +64,10 @@ export default function Learn() {
   const dueText = days <= 0 ? '今天' : days === 1 ? '明天' : `${days} 天后`;
   const speechSupported = canSpeak();
   const image = poemImageUrl(poem.id, 'full');
-  // 绝句（4 句以内）字少，可以把画铺满卡片、诗叠在留白处；律诗和长诗仍用上下排版，避免挤在一起
-  const overlay = !!image && poem.lines.length <= 4;
+  // 绝句字少，可以把画铺满卡片、诗叠在留白处；律诗和长诗字多，仍用上下排版，避免压住画面看不清。
+  // 注意诗库数据里「一联」是一行，所以律诗也只有 4 行，必须再按字数判断。
+  const charCount = poem.lines.join('').replace(/[^\u3400-\u9fa5]/g, '').length;
+  const overlay = !!image && poem.lines.length <= 4 && charCount <= 28;
 
   const titleBlock = (
     <div className="text-center">
