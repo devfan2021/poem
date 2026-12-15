@@ -64,15 +64,11 @@ export default function Learn() {
   const dueText = days <= 0 ? '今天' : days === 1 ? '明天' : `${days} 天后`;
   const speechSupported = canSpeak();
   const image = poemImageUrl(poem.id, 'full');
-  // 绝句字少，可以把画铺满卡片、诗叠在留白处；律诗和长诗字多，仍用上下排版，避免压住画面看不清。
-  // 注意诗库数据里「一联」是一行，所以律诗也只有 4 行，必须再按字数判断。
-  const charCount = poem.lines.join('').replace(/[^\u3400-\u9fa5]/g, '').length;
-  const overlay = !!image && poem.lines.length <= 4 && charCount <= 28;
 
   const titleBlock = (
     <div className="text-center">
-      <h1 className={`font-poem ${overlay ? 'text-2xl' : 'text-3xl'}`}>{poem.title}</h1>
-      <p className={`mt-1.5 text-muted ${overlay ? 'text-xs' : 'text-sm'}`}>
+      <h1 className="font-poem text-2xl">{poem.title}</h1>
+      <p className="mt-1.5 text-xs text-muted">
         {poem.dynasty ? `${poem.dynasty} · ` : ''}
         {poem.author}
         {poem.grade ? ` · ${poem.grade}` : ''}
@@ -109,27 +105,24 @@ export default function Learn() {
         </button>
       </header>
 
-      {overlay ? (
-        <section className="card relative aspect-[3/4] overflow-hidden">
-          <img src={image!} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#FDF8EC] via-[#FDF8EC]/80 to-transparent" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#FDF8EC] via-[#FDF8EC]/90 to-transparent" />
-          <div className="relative flex h-full flex-col justify-between px-4 py-5">
-            {titleBlock}
-            <div>{poemBody}</div>
-          </div>
-        </section>
-      ) : (
-        <>
-          {image && (
-            <div className="flex justify-center">
-              <img src={image} alt={poem.title} className="max-h-64 w-auto rounded-2xl border border-line/60" />
+      <section className="card overflow-hidden">
+        {image ? (
+          <>
+            <div className="relative">
+              <img src={image} alt="" className="block w-full" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#FDF8EC] via-[#FDF8EC]/85 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#FDF8EC] via-[#FDF8EC]/95 to-transparent" />
+              <div className="absolute inset-x-0 top-0 px-4 pt-4">{titleBlock}</div>
             </div>
-          )}
-          {titleBlock}
-          <section className="card px-4 py-7">{poemBody}</section>
-        </>
-      )}
+            <div className="relative -mt-14 px-4 pb-7">{poemBody}</div>
+          </>
+        ) : (
+          <>
+            <div className="px-4 pt-6">{titleBlock}</div>
+            <div className="px-4 pb-7 pt-5">{poemBody}</div>
+          </>
+        )}
+      </section>
 
       <button
         type="button"
