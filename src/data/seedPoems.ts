@@ -2,6 +2,7 @@ import type { Poem, PoemSeed } from './types';
 import { remainingPoems } from './remainingPoems';
 import { poemMeta } from './poemMeta';
 import { bookGrade } from './bookGrade';
+import { COMPREHENSION } from './comprehension';
 
 /**
  * 首批诗库：部编版小学一上至三下教材内古诗（44 首）。
@@ -582,10 +583,11 @@ const lowerGradePoems: PoemSeed[] = [
   },
 ];
 
-/** 完整小学诗库：一上至六下（共 114 首），合并时注入 season/genre/schoolGrade 标签 */
+/** 完整小学诗库：一上至六下（共 114 首），合并时注入 season/genre/schoolGrade/comprehension 标签 */
 export const seedPoems: Poem[] = [...lowerGradePoems, ...remainingPoems].map((p) => ({
   ...p,
   season: poemMeta[p.id]?.season ?? null,
   genre: poemMeta[p.id]?.genre ?? '山水田园',
   schoolGrade: bookGrade[p.id] ?? null,
+  comprehension: COMPREHENSION[p.id] ?? 'mid',
 }));

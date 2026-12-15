@@ -19,8 +19,16 @@ export type Genre =
 /** 学校年级（1–6），依据《古诗文书》目录归类；不在该书目录里的拓展诗为 null */
 export type SchoolGrade = 1 | 2 | 3 | 4 | 5 | 6;
 
-/** 原始种子诗的字面量类型：season/genre/schoolGrade 由 poemMeta/bookGrade 在合并时注入 */
-export type PoemSeed = Omit<Poem, 'season' | 'genre' | 'schoolGrade'>;
+/**
+ * 理解难度：针对小学低年级孩子的理解力打标（与 level「体裁/长度」是两个独立维度）。
+ *   easy 易 —— 画面直给 / 童趣 / 写景，译文一看就懂
+ *   mid  中 —— 有明确情感或浅哲理，大意能懂，需稍讲解
+ *   hard 难 —— 哲理抽象 / 用典多 / 家国情怀深 / 需历史背景
+ */
+export type Comprehension = 'easy' | 'mid' | 'hard';
+
+/** 原始种子诗的字面量类型：season/genre/schoolGrade/comprehension 由 poemMeta/bookGrade/comprehension 在合并时注入 */
+export type PoemSeed = Omit<Poem, 'season' | 'genre' | 'schoolGrade' | 'comprehension'>;
 
 export interface Poem {
   id: string;
@@ -39,6 +47,8 @@ export interface Poem {
   season: Season | null;
   /** 题材维度 */
   genre: Genre;
+  /** 理解难度（易/中/难），与 level 体裁长度相互独立 */
+  comprehension: Comprehension;
   /** 逐句原文，含标点 */
   lines: string[];
   /** 一句白话 */

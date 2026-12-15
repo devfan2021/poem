@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import type { Genre, Level, Poem, PoemSource, SchoolGrade, Season } from '../data/types';
+import type { Comprehension, Genre, Level, Poem, PoemSource, SchoolGrade, Season } from '../data/types';
 import { db } from '../db/db';
 import { addDaysStr } from './date';
 import { slugId } from './pinyin';
@@ -16,6 +16,7 @@ const ALIASES: Record<string, string[]> = {
   themes: ['themes', '主题', '标签'],
   season: ['season', '季节'],
   genre: ['genre', '题材', '分类'],
+  comprehension: ['comprehension', '理解难度', '易中难'],
   lines: ['lines', '正文', '诗句', '内容'],
   translation: ['translation', '译文', '白话'],
   hint: ['hint', '提示', '画面'],
@@ -31,6 +32,14 @@ function parseSchoolGrade(value: string): SchoolGrade | null {
     if (v.includes(k)) return g;
   }
   return null;
+}
+
+function parseComprehension(value: string): Comprehension {
+  const v = value.trim().toLowerCase();
+  if (!v) return 'mid';
+  if (v === 'easy' || v.includes('易') || v === '1' || v === 'l1') return 'easy';
+  if (v === 'hard' || v.includes('难') || v === '3' || v === 'l3') return 'hard';
+  return 'mid';
 }
 
 const GENRES: Genre[] = ['山水田园', '边塞征战', '咏物言志', '羁旅思乡', '赠友送别', '节日民俗', '童趣生活', '哲理励志'];
@@ -172,6 +181,7 @@ export function parsePoemCsv(text: string): ParseResult {
       themes,
       season: parseSeason(getField(row, 'season'), themes),
       genre: parseGenre(getField(row, 'genre'), themes),
+      comprehension: parseComprehension(getField(row, 'comprehension')),
       lines,
       translation: getField(row, 'translation'),
       hint: getField(row, 'hint'),

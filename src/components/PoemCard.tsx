@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { Poem, ReviewState } from '../data/types';
+import type { Comprehension, Poem, ReviewState } from '../data/types';
 import { isMastered } from '../lib/srs';
 import { GENRE_ICON } from '../lib/tags';
 
@@ -7,6 +7,8 @@ interface Props {
   poem: Poem;
   state?: ReviewState;
 }
+
+const COMPREHENSION_LABEL: Record<Comprehension, string> = { easy: '易', mid: '中', hard: '难' };
 
 /** 诗库「诗卡」视图：已掌握=金玉点亮，复习中=半亮，未学=暗淡 */
 export default function PoemCard({ poem, state }: Props) {
@@ -25,7 +27,9 @@ export default function PoemCard({ poem, state }: Props) {
       }`}
     >
       <div className="flex items-start justify-between">
-        <span className="text-[10px] text-muted">L{poem.level}</span>
+        <span className="text-[10px] text-muted">
+          L{poem.level} · {COMPREHENSION_LABEL[poem.comprehension]}
+        </span>
         {mastered ? (
           <span className="text-base leading-none">⭐</span>
         ) : learning ? (

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemCard from '../components/PoemCard';
 import { db } from '../db/db';
-import type { Genre, Level, SchoolGrade, Season } from '../data/types';
+import type { Comprehension, Genre, Level, SchoolGrade, Season } from '../data/types';
 import { isMastered } from '../lib/srs';
 import { GENRES, SEASONS, GENRE_ICON, SEASON_ICON } from '../lib/tags';
 
@@ -14,6 +14,14 @@ type SeasonFilter = 'all' | Season | 'none';
 type SchoolGradeFilter = 'all' | SchoolGrade | 'none';
 const SCHOOL_GRADES: SchoolGrade[] = [1, 2, 3, 4, 5, 6];
 const SCHOOL_GRADE_LABEL: Record<SchoolGrade, string> = { 1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级', 6: '六年级' };
+type ComprehensionFilter = 'all' | Comprehension;
+const COMPREHENSIONS: Comprehension[] = ['easy', 'mid', 'hard'];
+const COMPREHENSION_LABEL: Record<Comprehension, string> = { easy: '易', mid: '中', hard: '难' };
+const COMPREHENSION_DESC: Record<Comprehension, string> = {
+  easy: '画面直给，一看就懂',
+  mid: '大意能懂，需稍讲解',
+  hard: '哲理/用典/背景，暂缓',
+};
 
 const STATUS_LABEL: Record<StatusKey, string> = {
   new: '未学',
@@ -34,6 +42,7 @@ export default function Library() {
   const [genre, setGenre] = useState<GenreFilter>('all');
   const [season, setSeason] = useState<SeasonFilter>('all');
   const [schoolGrade, setSchoolGrade] = useState<SchoolGradeFilter>('all');
+  const [comprehension, setComprehension] = useState<ComprehensionFilter>('all');
   const [author, setAuthor] = useState<string>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
@@ -68,6 +77,7 @@ export default function Library() {
         } else if (schoolGrade !== 'all' && poem.schoolGrade !== schoolGrade) {
           return false;
         }
+        if (comprehension !== 'all' && poem.comprehension !== comprehension) return false;
         if (author !== 'all' && poem.author !== author) return false;
         const state = reviewMap.get(poem.id);
         const key: StatusKey = !state ? 'new' : isMastered(state) ? 'mastered' : 'learning';
@@ -79,19 +89,20 @@ export default function Library() {
         return true;
       })
       .sort((a, b) => a.level - b.level || a.title.localeCompare(b.title, 'zh'));
-  }, [poems, reviewMap, level, genre, season, schoolGrade, author, status, query]);
+  }, [poems, reviewMap, level, genre, season, schoolGrade, comprehension, author, status, query]);
 
   if (!poems || !reviews) {
     return <p className="py-24 text-center text-sm text-muted">正在打开诗库…</p>;
   }
 
   const shown = filtered.slice(0, 200);
-  const anyFilter = level !== 'all' || genre !== 'all' || season !== 'all' || schoolGrade !== 'all' || author !== 'all' || status !== 'all' || !!query.trim();
+  const anyFilter = level !== 'all' || genre !== 'all' || season !== 'all' || schoolGrade !== 'all' || comprehension !== 'all' || author !== 'all' || status !== 'all' || !!query.trim();
   const clearAll = () => {
     setLevel('all');
     setGenre('all');
     setSeason('all');
     setSchoolGrade('all');
+    setComprehension('all');
     setAuthor('all');
     setStatus('all');
     setQuery('');
@@ -139,6 +150,24 @@ export default function Library() {
         <button type="button" className={`chip ${schoolGrade === 'none' ? 'chip-active' : ''}`} onClick={() => setSchoolGrade('none')}>
           拓展(未标)
         </button>
+      </div>
+
+      <FilterLabel>理解难度</FilterLabel>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={`chip ${comprehension === 'all' ? 'chip-active' : ''}`} onClick={() => setComprehension('all')}>
+          全部
+        </button>
+        {COMPREHENSIONS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className={`chip ${comprehension === c ? 'chip-active' : ''}`}
+            onClick={() => setComprehension(c)}
+            title={COMPREHENSION_DESC[c]}
+          >
+            {COMPREHENSION_LABEL[c]}（{COMPREHENSION_DESC[c]}）
+          </button>
+        ))}
       </div>
 
       <FilterLabel>题材</FilterLabel>
