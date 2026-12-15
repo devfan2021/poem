@@ -63,6 +63,34 @@ export default function Learn() {
   const days = state ? daysUntil(state.dueDate) : 0;
   const dueText = days <= 0 ? '今天' : days === 1 ? '明天' : `${days} 天后`;
   const speechSupported = canSpeak();
+  const image = poemImageUrl(poem.id, 'full');
+  // 绝句（4 句以内）字少，可以把画铺满卡片、诗叠在留白处；律诗和长诗仍用上下排版，避免挤在一起
+  const overlay = !!image && poem.lines.length <= 4;
+
+  const titleBlock = (
+    <div className="text-center">
+      <h1 className={`font-poem ${overlay ? 'text-2xl' : 'text-3xl'}`}>{poem.title}</h1>
+      <p className={`mt-1.5 text-muted ${overlay ? 'text-xs' : 'text-sm'}`}>
+        {poem.dynasty ? `${poem.dynasty} · ` : ''}
+        {poem.author}
+        {poem.grade ? ` · ${poem.grade}` : ''}
+        {poem.source === '拓展' ? ' · 拓展' : ''}
+      </p>
+    </div>
+  );
+
+  const poemBody = (
+    <>
+      <PoemText
+        lines={poem.lines}
+        showPinyin={showPinyin}
+        onLineClick={speechSupported ? (line) => speak(line, { voice: settings?.ttsVoice }) : undefined}
+      />
+      {speechSupported && (
+        <p className="mt-4 text-center text-[11px] text-muted">点任意一句，可以单独听这一句</p>
+      )}
+    </>
+  );
 
   return (
     <div className="space-y-4 fade-up">
@@ -79,36 +107,27 @@ export default function Learn() {
         </button>
       </header>
 
-      {poemImageUrl(poem.id, 'full') && (
-        <div className="flex justify-center">
-          <img
-            src={poemImageUrl(poem.id, 'full')!}
-            alt={poem.title}
-            className="max-h-64 w-auto rounded-2xl border border-line/60"
-          />
-        </div>
+      {overlay ? (
+        <section className="card relative aspect-[3/4] overflow-hidden">
+          <img src={image!} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#FDF8EC] via-[#FDF8EC]/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#FDF8EC] via-[#FDF8EC]/90 to-transparent" />
+          <div className="relative flex h-full flex-col justify-between px-4 py-5">
+            {titleBlock}
+            <div>{poemBody}</div>
+          </div>
+        </section>
+      ) : (
+        <>
+          {image && (
+            <div className="flex justify-center">
+              <img src={image} alt={poem.title} className="max-h-64 w-auto rounded-2xl border border-line/60" />
+            </div>
+          )}
+          {titleBlock}
+          <section className="card px-4 py-7">{poemBody}</section>
+        </>
       )}
-
-      <div className="text-center">
-        <h1 className="font-poem text-3xl">{poem.title}</h1>
-        <p className="mt-1.5 text-sm text-muted">
-          {poem.dynasty ? `${poem.dynasty} · ` : ''}
-          {poem.author}
-          {poem.grade ? ` · ${poem.grade}` : ''}
-          {poem.source === '拓展' ? ' · 拓展' : ''}
-        </p>
-      </div>
-
-      <section className="card px-4 py-7">
-        <PoemText
-          lines={poem.lines}
-          showPinyin={showPinyin}
-          onLineClick={speechSupported ? (line) => speak(line, { voice: settings?.ttsVoice }) : undefined}
-        />
-        {speechSupported && (
-          <p className="mt-4 text-center text-[11px] text-muted">点任意一句，可以单独听这一句</p>
-        )}
-      </section>
 
       <button
         type="button"
