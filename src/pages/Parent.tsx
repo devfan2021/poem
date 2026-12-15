@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import * as pkg from '../../package.json';
 import { db } from '../db/db';
-import type { Settings } from '../data/types';
+import type { Poem, Settings } from '../data/types';
 import { addDaysStr, todayStr } from '../lib/date';
 import { isMastered } from '../lib/srs';
 import { importPoems, parsePoemCsv } from '../lib/csv';
@@ -139,6 +139,11 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<string | undefined>(settings.ttsVoice);
 
+  // 入学摸底：勾选「已经会背」的诗，写入复习队列（stage 4），不再作为新诗出现
+  const [probeOpen, setProbeOpen] = useState(false);
+  const [probeSelected, setProbeSelected] = useState<Set<string>>(new Set());
+  const [probeSpread, setProbeSpread] = useState(30);
+
   useEffect(() => {
     setNewPerDay(settings.newPerDay);
     setReviewPerDay(settings.reviewPerDay);
@@ -169,6 +174,70 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
   const dueToday = reviews.filter((r) => r.dueDate <= today).length;
   const mastered = reviews.filter(isMastered).length;
   const weekCount = sessions.filter((s) => s.date >= weekStart).length;
+
+  const learnedIds = new Set(reviews.map((r) => r.poemId));
+
+  const probeGroups: { label: string; poems: Poem[] }[] = ['1年级', '2年级', '3年级', '4年级', '5年级', '6年级', '拓展']
+    .map((label, idx) => ({
+      label,
+      poems: poems
+        .filter((p) => (idx === 6 ? p.schoolGrade === null : p.schoolGrade === idx + 1))
+        .sort(
+          (a, b) =>
+            a.grade.localeCompare(b.grade) ||
+            a.level - b.level ||
+            a.title.localeCompare(b.title, 'zh'),
+        ),
+    }))
+    .filter((g) => g.poems.length > 0);
+
+  function toggleProbePoem(id: string) {
+    if (learnedIds.has(id)) return;
+    setProbeSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleProbeGroup(ids: string[]) {
+    const usable = ids.filter((id) => !learnedIds.has(id));
+    if (usable.length === 0) return;
+    setProbeSelected((prev) => {
+      const next = new Set(prev);
+      const allOn = usable.every((id) => next.has(id));
+      usable.forEach((id) => (allOn ? next.delete(id) : next.add(id)));
+      return next;
+    });
+  }
+
+  async function saveProbe() {
+    const ids = [...probeSelected].filter((id) => !learnedIds.has(id));
+    if (ids.length === 0) {
+      setMessage('先勾选几首已经会背的诗');
+      return;
+    }
+    setBusy(true);
+    try {
+      await db.transaction('rw', db.reviews, async () => {
+        for (let i = 0; i < ids.length; i++) {
+          const offset = Math.floor((i * probeSpread) / Math.max(ids.length, 1));
+          await db.reviews.put({
+            poemId: ids[i],
+            stage: 4,
+            dueDate: addDaysStr(offset),
+            learnedAt: Date.now(),
+            lapses: 0,
+          });
+        }
+      });
+      setProbeSelected(new Set());
+      setMessage(`摸底完成：${ids.length} 首标为「已会」，复习已分散到 ${probeSpread} 天内`);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function saveSettings() {
     const nextNew = Math.min(Math.max(Math.round(newPerDay) || 1, 1), 5);
@@ -372,6 +441,103 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
         <button type="button" className="btn btn-ghost mt-2.5 w-full" onClick={saveSettings}>
           保存每日计划
         </button>
+      </section>
+
+      <section>
+        <h2 className="section-title mb-2.5">入学摸底</h2>
+        <div className="card p-4">
+          <p className="text-xs leading-relaxed text-muted">
+            把已经会背的诗在这里勾上。系统不再把它当新诗教，而是排进复习慢慢抽查：背得出来升档，卡住就回退。
+            已经学过的诗会自动跳过，不会覆盖原有复习进度。
+          </p>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="text-xs text-muted">
+              已录入 {reviews.length} / {poems.length} 首
+            </p>
+            <button
+              type="button"
+              className="chip"
+              onClick={() => setProbeOpen((v) => !v)}
+              aria-expanded={probeOpen}
+            >
+              {probeOpen ? '收起' : '开始摸底'}
+              {probeSelected.size > 0 && (
+                <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-cinnabar px-1 text-[10px] font-medium text-white">
+                  {probeSelected.size}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {probeOpen && (
+            <div className="mt-3 space-y-3">
+              {probeGroups.map((g) => {
+                const usable = g.poems.filter((p) => !learnedIds.has(p.id));
+                const allOn = usable.length > 0 && usable.every((p) => probeSelected.has(p.id));
+                return (
+                  <div key={g.label}>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-medium">
+                        {g.label}
+                        <span className="ml-1.5 text-xs font-normal text-muted">{g.poems.length} 首</span>
+                      </p>
+                      <button
+                        type="button"
+                        className="chip shrink-0"
+                        onClick={() => toggleProbeGroup(g.poems.map((p) => p.id))}
+                        disabled={usable.length === 0}
+                      >
+                        {usable.length === 0 ? '全部已学' : allOn ? '取消全选' : '全选已会'}
+                      </button>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {g.poems.map((p) => {
+                        const learned = learnedIds.has(p.id);
+                        const active = probeSelected.has(p.id);
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            disabled={learned}
+                            onClick={() => toggleProbePoem(p.id)}
+                            className={`chip ${active ? 'chip-active' : ''} ${learned ? 'opacity-40' : ''}`}
+                            title={learned ? '已经学过，无需重复标记' : p.translation}
+                          >
+                            {p.title}
+                            {learned ? ' ✓' : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+
+              <label className="flex items-center justify-between gap-4 pt-1 text-sm">
+                <span>复习摊到</span>
+                <span className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={7}
+                    max={90}
+                    value={probeSpread}
+                    onChange={(e) => setProbeSpread(Number(e.target.value))}
+                    className="w-16 text-center"
+                  />
+                  <span className="text-xs text-muted">天</span>
+                </span>
+              </label>
+              <button
+                type="button"
+                className="btn btn-primary w-full"
+                disabled={busy || probeSelected.size === 0}
+                onClick={saveProbe}
+              >
+                {busy ? '正在保存…' : `确认 ${probeSelected.size} 首已会`}
+              </button>
+            </div>
+          )}
+        </div>
       </section>
 
       <section>
