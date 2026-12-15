@@ -9,6 +9,7 @@
  * 不需要改动诗库种子数据（Poem 上没有图片字段，避免污染种子数据）。
  */
 const POEM_IMAGE_IDS = [
+  // 一、二年级
   'jingyesi',
   'yonge',
   'chunxiao',
@@ -19,6 +20,17 @@ const POEM_IMAGE_IDS = [
   'xiaochi',
   'chishang',
   'huaji',
+  // 五年级
+  'shanjuqiuming',
+  'fengqiaoyebo',
+  'yugezi',
+  'niaomingjian',
+  'cunwan',
+  'zhizinongbing',
+  'sishitianyuan-31',
+  'xiangcunsiyue',
+  'huanghelou',
+  'liangzhouci-wangzhihuan',
 ];
 
 const POEM_IMAGES = new Set(POEM_IMAGE_IDS);
