@@ -623,9 +623,9 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
               value={newPin}
               onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
               placeholder="新的 4 位密码"
-              className="flex-1 text-center tracking-[0.3em]"
+              className="min-w-0 flex-1 text-center tracking-[0.3em]"
             />
-            <button type="button" className="btn btn-ghost px-4" onClick={changePin}>
+            <button type="button" className="btn btn-ghost shrink-0 whitespace-nowrap px-4" onClick={changePin}>
               修改
             </button>
           </div>
