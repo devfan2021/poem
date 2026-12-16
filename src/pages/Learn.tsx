@@ -105,13 +105,13 @@ export default function Learn() {
         </button>
       </header>
 
-      <section className="card overflow-hidden">
+      <section className="card overflow-hidden bg-paper">
         {image ? (
           <>
             <div className="relative">
               <img src={image} alt="" className="block w-full" />
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#FDF8EC] via-[#FDF8EC]/85 to-transparent" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#FDF8EC] via-[#FDF8EC]/95 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-paper via-paper/85 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-paper via-paper/95 to-transparent" />
               <div className="absolute inset-x-0 top-0 px-4 pt-4">{titleBlock}</div>
             </div>
             <div className="relative -mt-32 px-4 pb-7">{poemBody}</div>
