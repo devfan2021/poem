@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 
@@ -61,14 +61,38 @@ export default function Recorder({ poemId }: Props) {
     return '录音失败，请稍后再试。';
   }
 
+  async function importAudio(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setError('');
+    const blob = new Blob([await file.arrayBuffer()], { type: file.type || 'audio/mp4' });
+    await db.recordings.add({
+      poemId,
+      blob,
+      mime: blob.type,
+      createdAt: Date.now(),
+    });
+  }
+
   async function start() {
     setError('');
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setError(
+        '当前页面通过 HTTP 打开，浏览器不允许使用麦克风。请改用 HTTPS 地址打开本页；也可以先用手机自带录音机录好，再点「导入已有录音」。',
+      );
+      return;
+    }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setError('当前浏览器不支持录音：请用 Safari 11 以上，并通过 HTTPS 打开；若已加到主屏幕，请改用 Safari 标签页打开。');
+      setError(
+        '当前环境不支持网页直接录音（需要 iOS 14.3 以上并通过 HTTPS 打开）。可先用手机自带录音机录好，再点「导入已有录音」。',
+      );
       return;
     }
     if (typeof MediaRecorder === 'undefined') {
-      setError('当前浏览器不支持 MediaRecorder，请升级 Safari 系统版本。');
+      setError(
+        '当前浏览器不支持 MediaRecorder，请升级系统版本；也可以先用手机自带录音机录好，再点「导入已有录音」。',
+      );
       return;
     }
     try {
@@ -136,11 +160,16 @@ export default function Recorder({ poemId }: Props) {
         )}
       </div>
 
-      {error && <p className="mt-2 text-xs text-cinnabar">{error}</p>}
+      {error && <p className="mt-2 text-xs leading-relaxed text-cinnabar">{error}</p>}
+
+      <label className="mt-2 block cursor-pointer text-center text-xs text-muted underline underline-offset-2">
+        导入已有录音（文件）
+        <input type="file" accept="audio/*" className="sr-only" onChange={importAudio} />
+      </label>
 
       {url && (
         <div className="mt-3">
-          <audio controls src={url} className="h-10 w-full" />
+          <audio controls playsInline src={url} className="h-10 w-full" />
           <p className="mt-1.5 text-xs text-muted">这是最近一次录音，录音只保存在这台设备上。</p>
         </div>
       )}

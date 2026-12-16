@@ -123,6 +123,9 @@ function PinGate({ settings, onUnlock }: { settings: Settings; onUnlock: () => v
 }
 
 function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => void }) {
+  const [migrated, setMigrated] = useState(
+    () => typeof localStorage !== 'undefined' && localStorage.getItem('poem-migrated') === '1',
+  );
   const poems = useLiveQuery(() => db.poems.toArray(), []) ?? [];
   const reviews = useLiveQuery(() => db.reviews.toArray(), []) ?? [];
   const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
@@ -289,9 +292,16 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
       setMessage(
         `恢复完成：诗 ${result.poems} 首，复习记录 ${result.reviews} 条，练习记录 ${result.sessions} 条`,
       );
+      localStorage.setItem('poem-migrated', '1');
+      setMigrated(true);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : '恢复失败');
     }
+  }
+
+  function dismissMigration() {
+    localStorage.setItem('poem-migrated', '1');
+    setMigrated(true);
   }
 
   async function changePin() {
@@ -539,6 +549,43 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
           )}
         </div>
       </section>
+
+      {!migrated && (
+        <section>
+          <h2 className="section-title mb-2.5">旧版数据迁移</h2>
+          <div className="card space-y-2.5 p-4">
+            {window.location.protocol === 'http:' ? (
+              <>
+                <p className="text-xs leading-relaxed text-muted">
+                  当前是旧版 HTTP 地址：浏览器在 HTTP 下不开放麦克风，录音需要改用 HTTPS 地址。
+                  先点下面「导出旧版数据」保存学习记录，再去 HTTPS 地址打开应用并用「从旧版备份恢复」导入。
+                </p>
+                <button type="button" className="btn btn-ghost w-full" onClick={handleExport}>
+                  导出旧版数据（JSON）
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-xs leading-relaxed text-muted">
+                  如果之前在旧版 HTTP 地址用过，选择刚才导出的 JSON 备份，把学习记录迁到当前 HTTPS 地址（录音不包含在备份里）。
+                </p>
+                <label className="btn btn-ghost w-full cursor-pointer">
+                  从旧版备份恢复
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={handleRestore}
+                    className="sr-only"
+                  />
+                </label>
+                <button type="button" className="block w-full text-center text-xs text-muted underline" onClick={dismissMigration}>
+                  不用迁移，隐藏这块
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
       {SHOW_ADMIN_TOOLS && (
         <>
