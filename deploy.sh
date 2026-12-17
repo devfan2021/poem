@@ -6,6 +6,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WEBROOT="${WEBROOT:-/var/www/poem-devfan}"
 BRANCH="${BRANCH:-main}"
+REMOTE="${REMOTE:-github}"
 CONF="/etc/nginx/conf.d/poem-devfan-ssl.conf"
 SITE_URL="${SITE_URL:-https://poem.devfan.club/}"
 
@@ -15,8 +16,8 @@ cd "$SRC"
 ORIG_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 trap 'git checkout -q "$ORIG_BRANCH" 2>/dev/null || true' EXIT
 
-echo "==> 拉取代码 (${BRANCH})"
-git fetch --depth 1 origin "$BRANCH"
+echo "==> 拉取代码 (${REMOTE}/${BRANCH})"
+git fetch --depth 1 "$REMOTE" "$BRANCH"
 git checkout -B deploy FETCH_HEAD
 
 echo "==> 安装依赖"
