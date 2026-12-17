@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# 构建「古诗小书童」并发布到本机 nginx 的 /poem-study/ 路径
+# 构建「古诗小书童」并发布到 poem.devfan.club（根路径部署，base=/）
 # 用法: bash deploy.sh            （可用 BRANCH=xxx WEBROOT=/path 覆盖默认值）
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WEBROOT="${WEBROOT:-/var/www/poem-study}"
+WEBROOT="${WEBROOT:-/var/www/poem-devfan}"
 BRANCH="${BRANCH:-main}"
-CONF="/etc/nginx/default.d/poem-study.conf"
-URLPATH="/poem-study/"
+CONF="/etc/nginx/conf.d/poem-devfan-ssl.conf"
+SITE_URL="${SITE_URL:-https://poem.devfan.club/}"
 
 cd "$SRC"
 
@@ -25,9 +25,9 @@ npm install --no-audit --no-fund
 echo "==> 校验诗库"
 npm run validate
 
-echo "==> 构建 (base=${URLPATH})"
-# vite.config.ts 依据 GITHUB_ACTIONS 把 base 设为 /poem-study/，与 nginx 路径保持一致
-GITHUB_ACTIONS=true npm run build
+echo "==> 构建 (base=/)"
+# 根路径部署：取消 GITHUB_ACTIONS，避免 vite 把 base 设成 /poem-study/
+env -u GITHUB_ACTIONS npm run build
 
 echo "==> 发布到 ${WEBROOT}"
 install -d "$WEBROOT"
@@ -38,12 +38,12 @@ chown -R nginx:nginx "$WEBROOT"
 chmod -R a+rX "$WEBROOT"
 
 if [ ! -f "$CONF" ]; then
-  echo "==> 安装 nginx 站点配置 -> ${CONF}"
-  install -m 644 "${SRC}/nginx/poem-study.conf" "$CONF"
+  echo "缺少 nginx 站点配置: ${CONF}" >&2
+  exit 1
 fi
 
 echo "==> 重载 nginx"
 /usr/sbin/nginx -t
 systemctl reload nginx
 
-echo "==> 完成: http://$(hostname -I | awk '{print $1}')${URLPATH}"
+echo "==> 完成: ${SITE_URL}"
