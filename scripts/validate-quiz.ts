@@ -1,4 +1,4 @@
-// 校验 30 秒小检测与每日小游戏的出题：每种题型在每首诗上都不出坏题。
+// 校验 30 秒小检测、背诵抽查与每日小游戏的出题：每种题型在每首诗上都不出坏题。
 // 运行：npx tsx scripts/validate-quiz.ts
 
 import { seedPoems } from '../src/data/seedPoems';
@@ -6,14 +6,17 @@ import {
   QUIZ_KINDS,
   answerText,
   buildDailyQuiz,
+  buildRecitationQuestions,
   dailyKind,
   makeAnyQuestion,
   makeQuestion,
   mulberry32,
   quizSeed,
+  recitationQuestionCount,
   type QuizKind,
   type QuizQuestion,
 } from '../src/lib/quiz';
+import { canChooseEasy, recommendRating } from '../src/lib/recitation';
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -86,6 +89,61 @@ QUIZ_KINDS.forEach((kind) => {
   if (n > 0) warnings.push(`${kind}：${n} 首诗没有可用题目（例如 ${unavailable[kind].slice(0, 5).join('、')}）`);
 });
 
+// 背诵抽查：每首诗多次生成都要有题、题目合法、同组不重复；短诗 2 题、长诗 3 题
+let recitationSets = 0;
+let recitationCount = 0;
+let recitationIncomplete = 0;
+for (const poem of seedPoems) {
+  const target = recitationQuestionCount(poem);
+  for (let s = 0; s < 4; s += 1) {
+    const label = `《${poem.title}》背诵抽查#${s}`;
+    const qs = buildRecitationQuestions(poem, seedPoems, seededRng(5000 + s * 31));
+    if (qs.length === 0) {
+      errors.push(`${label}：生成不了题目`);
+      continue;
+    }
+    if (qs.length < target) recitationIncomplete += 1;
+    const sigs = new Set<string>();
+    qs.forEach((q, i) => {
+      checkQuestion(q, `${label}-${i + 1}`);
+      const sig = q.kind === 'chain'
+        ? `chain:${q.prompt}->${answerText(q)}`
+        : q.kind === 'blank'
+          ? `blank:${q.display}:${answerText(q)}`
+          : `order:${q.answer}`;
+      if (sigs.has(sig)) errors.push(`${label}：同一组出现重复题（${sig}）`);
+      sigs.add(sig);
+      recitationCount += 1;
+    });
+    recitationSets += 1;
+  }
+}
+if (recitationIncomplete > 0) {
+  warnings.push(`背诵抽查：有 ${recitationIncomplete} 组未凑满目标题数`);
+}
+
+// 背诵验证闭环的档位规则
+const verifyCases: { total: number; correct: number; rec: string | undefined; easy: boolean }[] = [
+  { total: 2, correct: 2, rec: 'easy', easy: true },
+  { total: 3, correct: 3, rec: 'easy', easy: true },
+  { total: 2, correct: 1, rec: 'ok', easy: false },
+  { total: 3, correct: 2, rec: 'ok', easy: false },
+  { total: 2, correct: 0, rec: 'hard', easy: false },
+  { total: 1, correct: 0, rec: 'ok', easy: false },
+];
+verifyCases.forEach(({ total, correct, rec, easy }) => {
+  const record = { total, correct, kinds: ['chain'] };
+  if (recommendRating(record) !== rec) {
+    errors.push(`抽查 ${correct}/${total} 推荐档位应为 ${rec}，实际 ${recommendRating(record)}`);
+  }
+  if (canChooseEasy(record) !== easy) {
+    errors.push(`抽查 ${correct}/${total} 能否选「脱口而出」应为 ${easy}`);
+  }
+});
+if (recommendRating(null) !== undefined || canChooseEasy(null)) {
+  errors.push('没有抽查记录时不应推荐档位，也不应允许直接选「脱口而出」');
+}
+
 // 每日小游戏：连续 30 天，三种题型各跑一遍，题目数、题型一致、同种子可复现
 const learnedIds = new Set(seedPoems.slice(0, 12).map((p) => p.id));
 const startDate = new Date(2026, 0, 1);
@@ -132,4 +190,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`✅ 出题校验通过：单题 ${total} 道，每日牌组 ${deckChecks} 组，覆盖 ${seedPoems.length} 首诗`);
+console.log(
+  `✅ 出题校验通过：单题 ${total} 道，背诵抽查 ${recitationSets} 组 ${recitationCount} 题，每日牌组 ${deckChecks} 组，覆盖 ${seedPoems.length} 首诗`,
+);

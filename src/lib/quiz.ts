@@ -352,6 +352,44 @@ function questionKey(question: QuizQuestion): string {
   return `${question.poemId}|order|${question.answer}`;
 }
 
+/** 背诵抽查题数：短诗 2 题，长诗（6 句及以上）3 题 */
+export function recitationQuestionCount(poem: Poem): number {
+  return poem.lines.length >= 6 ? 3 : 2;
+}
+
+/**
+ * 为一首诗生成背诵抽查题：尽量覆盖不同题型和句子，供学新诗 / 复习的验证闭环使用。
+ * 与每日小游戏不同，这里按调用时的随机数即时出题，不要求同种子复现。
+ */
+export function buildRecitationQuestions(
+  poem: Poem,
+  poems: Poem[],
+  rng: () => number = Math.random,
+): QuizQuestion[] {
+  const target = recitationQuestionCount(poem);
+  const out: QuizQuestion[] = [];
+  const seen = new Set<string>();
+  const kinds = shuffle(rng, QUIZ_KINDS);
+
+  for (let round = 0; round < 8 && out.length < target; round += 1) {
+    for (const kind of kinds) {
+      if (out.length >= target) break;
+      const question = makeQuestion(poem, kind, poems, rng);
+      if (!question) continue;
+      const key = questionKey(question);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(question);
+    }
+  }
+
+  if (out.length === 0) {
+    const fallback = makeAnyQuestion(poem, poems, rng);
+    if (fallback) out.push(fallback);
+  }
+  return out;
+}
+
 export interface DailyQuizOptions {
   poems: Poem[];
   /** 已经学过的诗，优先从这里出题 */

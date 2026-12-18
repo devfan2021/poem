@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemText from '../components/PoemText';
-import QuizQuestion from '../components/QuizQuestion';
+import RecitationCheck from '../components/RecitationCheck';
 import RatingButtons from '../components/RatingButtons';
 import { useCelebration, useMilestoneCheck } from '../components/CelebrationProvider';
 import { db, getSettings } from '../db/db';
-import type { Poem, Rating } from '../data/types';
+import type { Poem, Rating, VerificationRecord } from '../data/types';
 import { todayStr } from '../lib/date';
 import { buildTodayPlan } from '../lib/plan';
-import { QUIZ_KINDS, makeAnyQuestion, type QuizQuestion as Question } from '../lib/quiz';
+import { buildRecitationQuestions, type QuizQuestion as Question } from '../lib/quiz';
+import { canChooseEasy, isVerificationPassed, recommendRating } from '../lib/recitation';
 import { isMastered, nextState } from '../lib/srs';
 
 export default function Review() {
@@ -42,9 +43,11 @@ export default function Review() {
   const [revealed, setRevealed] = useState(false);
   const [showPinyin, setShowPinyin] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
-  const [quizRound, setQuizRound] = useState(0);
-  const [question, setQuestion] = useState<Question | null>(null);
-  const [check, setCheck] = useState<'correct' | 'wrong' | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [verification, setVerification] = useState<VerificationRecord | null>(null);
+  const [quizUnavailable, setQuizUnavailable] = useState(false);
+  const [sessionVerified, setSessionVerified] = useState(0);
+  const [sessionPerfect, setSessionPerfect] = useState(0);
 
   useEffect(() => {
     if (data && queue === null) {
@@ -59,37 +62,43 @@ export default function Review() {
     setRevealed(false);
     setShowPinyin(false);
     setQuizOpen(false);
-    setQuestion(null);
-    setCheck(null);
+    setQuestions([]);
+    setVerification(null);
+    setQuizUnavailable(false);
   }, [current?.id]);
 
   function startQuiz() {
     if (!current || !data) return;
-    const next = makeAnyQuestion(current, data.poems, Math.random, QUIZ_KINDS[done % QUIZ_KINDS.length]);
-    if (!next) {
+    const qs = buildRecitationQuestions(current, data.poems);
+    if (qs.length === 0) {
+      // 极端兜底：出不了题时直接看原文自评
+      setQuizUnavailable(true);
+      setQuizOpen(false);
       setRevealed(true);
       return;
     }
-    setQuestion(next);
+    setQuestions(qs);
+    setVerification(null);
+    setRevealed(false);
     setQuizOpen(true);
-    setCheck(null);
-    setQuizRound((round) => round + 1);
   }
 
-  function handleAnswered(correct: boolean) {
-    setCheck(correct ? 'correct' : 'wrong');
+  function finishQuiz(result: VerificationRecord) {
+    setVerification(result);
     setQuizOpen(false);
     setRevealed(true);
   }
 
   function skipQuiz() {
     setQuizOpen(false);
+    setVerification(null);
     setRevealed(true);
-    setCheck(null);
   }
 
   async function rate(rating: Rating) {
     if (!current) return;
+    const quizEnabled = data?.quizOn !== false && !quizUnavailable;
+    if (rating === 'easy' && quizEnabled && !canChooseEasy(verification)) return;
     const prev = await db.reviews.get(current.id);
     const next = nextState(current.id, prev, rating);
     await db.reviews.put(next);
@@ -99,7 +108,12 @@ export default function Review() {
       rating,
       date: todayStr(),
       createdAt: Date.now(),
+      ...(verification ? { verification } : {}),
     });
+    if (verification) {
+      setSessionVerified((count) => count + 1);
+      if (isVerificationPassed(verification)) setSessionPerfect((count) => count + 1);
+    }
     const wasLast = queue.length === 1;
     setQueue((q) => (q ? q.slice(1) : q));
     setDone((d) => d + 1);
@@ -123,6 +137,11 @@ export default function Review() {
           <p className="text-base text-muted">
             {done > 0 ? '一次不需要背太多，明天再见到它们就好。' : '今天没有到期的复习，去学一首新诗吧。'}
           </p>
+          {sessionVerified > 0 && (
+            <p className="mt-2 text-xs text-muted">
+              其中 {sessionVerified} 首完成了背诵抽查，{sessionPerfect} 首全对。
+            </p>
+          )}
           {data?.nextFresh && (
             <Link to={`/learn/${data.nextFresh.id}`} className="btn btn-primary mt-4 w-full">
               去学新诗《{data.nextFresh.title}》
@@ -143,6 +162,10 @@ export default function Review() {
 
   const progress = total > 0 ? (done / total) * 100 : 0;
   const active = queue[0];
+  const quizEnabled = data?.quizOn !== false && !quizUnavailable;
+  const easyLocked = quizEnabled && !canChooseEasy(verification);
+  const passed = isVerificationPassed(verification);
+  const recommended = recommendRating(verification);
 
   return (
     <div className="space-y-4 fade-up">
@@ -173,32 +196,30 @@ export default function Review() {
         </div>
 
         <div className="mt-5 border-t border-line pt-5">
-          {quizOpen && question ? (
-            <div>
-              <QuizQuestion key={quizRound} question={question} onAnswered={handleAnswered} />
-              <button
-                type="button"
-                className="mt-3 block w-full text-center text-xs text-muted underline underline-offset-2"
-                onClick={skipQuiz}
-              >
-                跳过检测，直接看原文
-              </button>
-            </div>
+          {quizOpen && questions.length > 0 ? (
+            <RecitationCheck
+              questions={questions}
+              onFinished={finishQuiz}
+              onSkip={skipQuiz}
+              skipLabel="跳过抽查，直接看原文"
+            />
           ) : revealed ? (
             <>
-              {check && (
+              {verification && (
                 <p
                   className={`mb-4 rounded-xl px-3 py-2 text-center text-sm ${
-                    check === 'correct' ? 'bg-jade-soft text-jade' : 'bg-cinnabar-soft text-cinnabar'
+                    passed ? 'bg-jade-soft text-jade' : 'bg-cinnabar-soft text-cinnabar'
                   }`}
                 >
-                  {check === 'correct'
-                    ? '小检测答对了 · 建议选「脱口而出」'
-                    : '小检测没答对 · 建议选「想了一下」'}
+                  {passed
+                    ? `背诵抽查 ${verification.correct}/${verification.total} 全部答对 · 可以选「脱口而出」`
+                    : `背诵抽查 ${verification.correct}/${verification.total} · 建议选「${
+                        recommended === 'hard' ? '卡住了' : '想了一下'
+                      }」`}
                 </p>
               )}
               <PoemText lines={active.lines} showPinyin={showPinyin} size="md" />
-              <div className="mt-4 flex items-center justify-center gap-2.5">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                 <button type="button" className="chip" onClick={() => setRevealed(false)}>
                   <EyeIcon open={false} className="h-4 w-4" />
                   <span className="ml-1">隐藏原文</span>
@@ -208,30 +229,42 @@ export default function Review() {
                     显示拼音
                   </button>
                 )}
+                {quizEnabled && !verification && (
+                  <button type="button" className="chip" onClick={startQuiz}>
+                    补做背诵抽查
+                  </button>
+                )}
               </div>
             </>
-          ) : (
+          ) : quizEnabled && !verification ? (
             <>
+              <button type="button" className="btn btn-primary w-full" onClick={startQuiz}>
+                背完了，开始背诵抽查
+              </button>
+              <p className="mt-1.5 text-center text-[11px] text-muted">
+                按整首诗随机出 2–3 题，答完再对照原文
+              </p>
               <button
                 type="button"
                 onClick={() => setRevealed(true)}
-                className="flex w-full flex-col items-center gap-2.5 rounded-xl bg-paper py-10 text-muted transition hover:bg-paper/70"
-                aria-label="显示原文"
+                className="mx-auto mt-3 flex items-center gap-1.5 text-xs text-muted underline underline-offset-2"
               >
-                <EyeIcon open={true} className="h-12 w-12" />
-                <span className="text-sm">先在心里默背一遍，点眼睛看原文</span>
+                <EyeIcon open={true} className="h-4 w-4" />
+                想不起来？直接看原文对照
               </button>
-              {data?.quizOn && (
-                <>
-                  <button type="button" className="btn btn-ghost mt-3 w-full" onClick={startQuiz}>
-                    先来个 30 秒小检测
-                  </button>
-                  <p className="mt-1.5 text-center text-[11px] text-muted">
-                    会提示一句原文，答完再对照背诵
-                  </p>
-                </>
-              )}
             </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRevealed(true)}
+              className="flex w-full flex-col items-center gap-2.5 rounded-xl bg-paper py-10 text-muted transition hover:bg-paper/70"
+              aria-label="显示原文"
+            >
+              <EyeIcon open={true} className="h-12 w-12" />
+              <span className="text-sm">
+                {verification ? '查看原文' : '先在心里默背一遍，点眼睛看原文'}
+              </span>
+            </button>
           )}
         </div>
       </section>
@@ -240,8 +273,16 @@ export default function Review() {
         heading={revealed ? '对照一下，给自己打个分' : '背完并对照原文后再打分'}
         disabled={!revealed}
         onRate={rate}
-        recommended={check === 'correct' ? 'easy' : check === 'wrong' ? 'ok' : undefined}
+        recommended={recommended}
+        disabledRatings={easyLocked ? ['easy'] : []}
       />
+      {revealed && easyLocked && (
+        <p className="text-center text-[11px] leading-relaxed text-muted">
+          {verification
+            ? `「脱口而出」要抽查全对才能选；这次答对 ${verification.correct}/${verification.total}，按建议档位记更准。`
+            : '还没做背诵抽查；完成抽查且全对才能选「脱口而出」，其余档位正常记录。'}
+        </p>
+      )}
     </div>
   );
 }

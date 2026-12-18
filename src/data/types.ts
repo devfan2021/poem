@@ -59,6 +59,13 @@ export interface Poem {
 
 export type Rating = 'easy' | 'ok' | 'hard';
 
+/** 一次背诵抽查的结果：答对题数 / 总题数 / 题型（对应 quiz.ts 的 QuizKind） */
+export interface VerificationRecord {
+  total: number;
+  correct: number;
+  kinds: string[];
+}
+
 export interface ReviewState {
   poemId: string;
   /** 0..6，对应 1/3/7/15/30/60/120 天 */
@@ -79,6 +86,8 @@ export interface SessionLog {
   /** YYYY-MM-DD */
   date: string;
   createdAt: number;
+  /** 自评前的背诵抽查结果；跳过抽查或关闭抽查的复习没有这项 */
+  verification?: VerificationRecord;
 }
 
 /** 宠物打卡记录：一天一条，当天完成今日计划即为打卡成功 */
@@ -120,7 +129,7 @@ export interface Settings {
   lastSeenLevel?: number;
   /** 剩余补签卡数量 */
   repairCards?: number;
-  /** 复习前是否出现 30 秒小检测，默认开 */
+  /** 复习前是否出现背诵抽查，默认开 */
   quizOn?: boolean;
   /** 每日小游戏最近一次玩的日期（YYYY-MM-DD） */
   quizDate?: string;

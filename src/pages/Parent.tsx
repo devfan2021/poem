@@ -8,6 +8,7 @@ import { addDaysStr, todayStr } from '../lib/date';
 import { isMastered } from '../lib/srs';
 import { importPoems, parsePoemCsv } from '../lib/csv';
 import { backupFilename, downloadBlob, exportBackup, restoreBackup } from '../lib/backup';
+import { isVerificationPassed } from '../lib/recitation';
 import { hashPin } from '../lib/pin';
 import { setSoundEnabled } from '../lib/sound';
 import { canSpeak, getChineseVoices, speak } from '../lib/tts';
@@ -179,14 +180,17 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
     setQuizOnState(next);
     const latest = (await db.settings.get('app')) ?? settings;
     await db.settings.put({ ...latest, quizOn: next });
-    setMessage(next ? '复习前小检测已开启' : '复习前小检测已关闭');
+    setMessage(next ? '复习前背诵抽查已开启' : '复习前背诵抽查已关闭');
   }
 
   const today = todayStr();
   const weekStart = addDaysStr(-6);
   const dueToday = reviews.filter((r) => r.dueDate <= today).length;
   const mastered = reviews.filter(isMastered).length;
-  const weekCount = sessions.filter((s) => s.date >= weekStart).length;
+  const weekSessions = sessions.filter((s) => s.date >= weekStart);
+  const weekCount = weekSessions.length;
+  const weekVerified = weekSessions.filter((s) => s.verification).length;
+  const weekPassed = weekSessions.filter((s) => isVerificationPassed(s.verification)).length;
 
   const learnedIds = new Set(reviews.map((r) => r.poemId));
 
@@ -371,7 +375,12 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
           <p className="mt-1 text-xs text-muted">今日待复习</p>
         </div>
       </section>
-      <p className="-mt-3 text-xs text-muted">近 7 天共练习 {weekCount} 次。</p>
+      <p className="-mt-3 text-xs text-muted">
+        近 7 天共练习 {weekCount} 次
+        {weekVerified > 0
+          ? `，背诵抽查 ${weekVerified} 次、全对 ${weekPassed} 次。`
+          : '，还没有背诵抽查记录。'}
+      </p>
 
       <section>
         <h2 className="section-title mb-2.5">每日计划</h2>
@@ -426,8 +435,10 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
           </div>
           <div className="flex items-center justify-between gap-4 py-3">
             <div>
-              <p className="text-sm">复习前 30 秒小检测</p>
-              <p className="text-[11px] text-muted">接龙 / 填空 / 拼句，答完再自评</p>
+              <p className="text-sm">复习前背诵抽查</p>
+              <p className="text-[11px] text-muted">
+                接龙 / 填空 / 拼句；关闭后复习可直接自评（学新诗仍会抽查）
+              </p>
             </div>
             <button
               type="button"

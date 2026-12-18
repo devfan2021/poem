@@ -3,15 +3,20 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemText from '../components/PoemText';
 import RatingButtons from '../components/RatingButtons';
+import RecitationCheck from '../components/RecitationCheck';
 import Recorder from '../components/Recorder';
 import { useCelebration, useMilestoneCheck } from '../components/CelebrationProvider';
 import { DEFAULT_SETTINGS, db } from '../db/db';
-import type { Rating, ReviewState } from '../data/types';
+import type { Rating, ReviewState, VerificationRecord } from '../data/types';
 import { poemImageUrl } from '../data/poemImages';
 import { daysUntil, formatCn, todayStr } from '../lib/date';
 import { buildTodayPlan } from '../lib/plan';
+import { buildRecitationQuestions, type QuizQuestion as Question } from '../lib/quiz';
+import { canChooseEasy, isVerificationPassed, recommendRating } from '../lib/recitation';
 import { isMastered, nextState, stageText } from '../lib/srs';
 import { canSpeak, speak } from '../lib/tts';
+
+type Phase = 'study' | 'recite' | 'check' | 'compare';
 
 export default function Learn() {
   const { id } = useParams<{ id: string }>();
@@ -30,6 +35,9 @@ export default function Learn() {
   const milestoneCheck = useMilestoneCheck();
   const [showPinyin, setShowPinyin] = useState(true);
   const [result, setResult] = useState<ReviewState | null>(null);
+  const [phase, setPhase] = useState<Phase>('study');
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [verification, setVerification] = useState<VerificationRecord | null>(null);
   const pinyinInitialized = useRef(false);
 
   useEffect(() => {
@@ -39,9 +47,12 @@ export default function Learn() {
     }
   }, [settings]);
 
-  // 从一首诗直接跳到下一首时路由复用同一个组件，需要清掉上一首的练习结果
+  // 从一首诗直接跳到下一首时路由复用同一个组件，清掉上一首的背诵、抽查与结果状态
   useEffect(() => {
     setResult(null);
+    setPhase('study');
+    setQuestions([]);
+    setVerification(null);
   }, [id]);
 
   if (!poem) {
@@ -67,6 +78,8 @@ export default function Learn() {
 
   async function handleRate(rating: Rating) {
     if (!poem) return;
+    // 背诵抽查结果决定能否选「脱口而出」（抽查全对才可以）
+    if (rating === 'easy' && verification && !canChooseEasy(verification)) return;
     const prev = await db.reviews.get(poem.id);
     const next = nextState(poem.id, prev, rating);
     await db.reviews.put(next);
@@ -76,6 +89,7 @@ export default function Learn() {
       rating,
       date: todayStr(),
       createdAt: Date.now(),
+      ...(verification ? { verification } : {}),
     });
     celebrate(rating === 'easy' ? 'great' : rating === 'ok' ? 'good' : 'soft');
     setResult(next);
@@ -83,6 +97,47 @@ export default function Learn() {
     const allReviews = await db.reviews.toArray();
     void milestoneCheck(allReviews.filter(isMastered).length);
   }
+
+  function startRecite() {
+    setPhase('recite');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startCheck() {
+    if (!poem) return;
+    const pool = allPoems && allPoems.length > 0 ? allPoems : [poem];
+    const qs = buildRecitationQuestions(poem, pool);
+    setQuestions(qs);
+    setVerification(null);
+    if (qs.length === 0) {
+      // 极端兜底：出不了题时直接对照原文自评
+      setPhase('compare');
+      setShowPinyin(false);
+      return;
+    }
+    setPhase('check');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function finishCheck(record: VerificationRecord) {
+    setVerification(record);
+    setPhase('compare');
+    setShowPinyin(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function retryRecite() {
+    setResult(null);
+    setVerification(null);
+    setQuestions([]);
+    setPhase('recite');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const hidePoem = phase === 'recite' || phase === 'check';
+  const passed = isVerificationPassed(verification);
+  const easyLocked = !!verification && !canChooseEasy(verification);
+  const recommended = recommendRating(verification);
 
   const days = state ? daysUntil(state.dueDate) : 0;
   const dueText = days <= 0 ? '今天' : days === 1 ? '明天' : `${days} 天后`;
@@ -120,17 +175,40 @@ export default function Learn() {
         <button type="button" className="chip" onClick={() => navigate(-1)}>
           ← 返回
         </button>
-        <button
-          type="button"
-          className={`chip ${showPinyin ? 'chip-active' : ''}`}
-          onClick={togglePinyin}
-        >
-          拼音{showPinyin ? '开' : '关'}
-        </button>
+        {hidePoem ? (
+          <span className="chip chip-active">{phase === 'recite' ? '背诵模式' : '抽查中'}</span>
+        ) : (
+          <button
+            type="button"
+            className={`chip ${showPinyin ? 'chip-active' : ''}`}
+            onClick={togglePinyin}
+          >
+            拼音{showPinyin ? '开' : '关'}
+          </button>
+        )}
       </header>
 
       <section className="card overflow-hidden bg-paper">
-        {image ? (
+        {hidePoem ? (
+          <>
+            <div className="px-4 pt-6">{titleBlock}</div>
+            <div className="px-4 pb-7 pt-5">
+              {phase === 'recite' ? (
+                <div className="py-4 text-center">
+                  <p className="text-xs text-muted">合上原文 · 出声凭记忆背一遍</p>
+                  <p className="mt-2 font-poem text-lg">共 {poem.lines.length} 句</p>
+                  {poem.hint && (
+                    <p className="mx-auto mt-4 max-w-xs text-xs leading-relaxed text-muted">
+                      画面提示：{poem.hint}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <RecitationCheck questions={questions} onFinished={finishCheck} />
+              )}
+            </div>
+          </>
+        ) : image ? (
           <>
             <div className="relative">
               <img src={image} alt="" className="block w-full" />
@@ -148,73 +226,131 @@ export default function Learn() {
         )}
       </section>
 
-      <button
-        type="button"
-        className="btn btn-ghost w-full"
-        disabled={!speechSupported}
-        onClick={() => speak(poem.lines.join(''), { voice: settings?.ttsVoice })}
-      >
-        {speechSupported ? '听全文（慢速）' : '这台设备暂不支持朗读'}
-      </button>
+      {phase === 'recite' && (
+        <section className="space-y-2.5">
+          <button type="button" className="btn btn-primary w-full" onClick={startCheck}>
+            背完了，开始抽查
+          </button>
+          <button type="button" className="btn btn-ghost w-full" onClick={() => setPhase('study')}>
+            再看一眼原文
+          </button>
+          <p className="text-center text-[11px] leading-relaxed text-muted">
+            抽查会从整首诗随机出 2–3 题；答完全对才能选「脱口而出」。
+          </p>
+        </section>
+      )}
 
-      <details className="card px-4 py-3">
-        <summary className="cursor-pointer text-sm font-medium">这句诗是什么意思</summary>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{poem.translation || '暂未填写译文'}</p>
-      </details>
-
-      <details className="card px-4 py-3">
-        <summary className="cursor-pointer text-sm font-medium">怎么记住它</summary>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{poem.hint || '先读三遍，再闭上眼睛想画面'}</p>
-      </details>
-
-      <Recorder key={poem.id} poemId={poem.id} />
-
-      {state && !result && (
-        <p className="text-center text-xs text-muted">
-          已学 · {days <= 0 ? '今天还要再练一次' : `下次复习${dueText}`}
+      {phase === 'check' && (
+        <p className="text-center text-[11px] leading-relaxed text-muted">
+          凭记忆答完，自动对照原文；抽查结果会记入本次练习和家长的每周报告。
         </p>
       )}
 
-      {result ? (
-        <section className="card p-5 text-center fade-up">
-          <p className="text-lg font-medium text-jade">这一次练习记下了</p>
-          <p className="mt-2 text-sm text-muted">
-            {result.dueDate <= todayStr()
-              ? '今天再背一遍，明天开始拉长间隔'
-              : `下次复习：${formatCn(result.dueDate)} · ${stageText(result.stage)}`}
-          </p>
-          {nextPoem && (
-            <button
-              type="button"
-              className="btn btn-primary mt-4 w-full"
-              onClick={() => navigate(`/learn/${nextPoem.id}`)}
-            >
-              学下一首《{nextPoem.title}》
-            </button>
+      {!hidePoem && phase === 'study' && (
+        <>
+          <button
+            type="button"
+            className="btn btn-ghost w-full"
+            disabled={!speechSupported}
+            onClick={() => speak(poem.lines.join(''), { voice: settings?.ttsVoice })}
+          >
+            {speechSupported ? '听全文（慢速）' : '这台设备暂不支持朗读'}
+          </button>
+
+          <details className="card px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium">这句诗是什么意思</summary>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{poem.translation || '暂未填写译文'}</p>
+          </details>
+
+          <details className="card px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium">怎么记住它</summary>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{poem.hint || '先读三遍，再闭上眼睛想画面'}</p>
+          </details>
+
+          <Recorder key={poem.id} poemId={poem.id} />
+
+          {state && !result && (
+            <p className="text-center text-xs text-muted">
+              已学 · {days <= 0 ? '今天还要再练一次' : `下次复习${dueText}`}
+            </p>
           )}
-          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-            <button type="button" className="btn btn-ghost" onClick={() => navigate('/')}>
-              回到今日
+
+          <section className="space-y-2.5">
+            <button type="button" className="btn btn-primary w-full" onClick={startRecite}>
+              背一遍，开始抽查
             </button>
-            <button
-              type="button"
-              className={nextPoem ? 'btn btn-ghost' : 'btn btn-primary'}
-              onClick={() => setResult(null)}
-            >
-              再背一遍
-            </button>
-          </div>
-        </section>
-      ) : (
-        <section>
-          <RatingButtons
-            heading={state ? '再背一遍，给自己打个分' : '背完了？给自己打个分'}
-            onRate={handleRate}
-          />
-          <p className="mt-2.5 text-center text-[11px] leading-relaxed text-muted">
-            打得诚实一点没关系，复习间隔会自动帮你安排。
-          </p>
-        </section>
+            <p className="text-center text-[11px] leading-relaxed text-muted">
+              先读熟，再合上原文背一遍；测验通过后自评更准确。
+            </p>
+          </section>
+        </>
+      )}
+
+      {!hidePoem && phase === 'compare' && (
+        result ? (
+          <section className="card p-5 text-center fade-up">
+            <p className="text-lg font-medium text-jade">这一次练习记下了</p>
+            {verification && (
+              <p className={`mt-1.5 text-xs ${passed ? 'text-jade' : 'text-muted'}`}>
+                背诵抽查 {verification.correct}/{verification.total}
+                {passed ? ' · 全部答对' : ' · 已对照原文'}
+              </p>
+            )}
+            <p className="mt-2 text-sm text-muted">
+              {result.dueDate <= todayStr()
+                ? '今天再背一遍，明天开始拉长间隔'
+                : `下次复习：${formatCn(result.dueDate)} · ${stageText(result.stage)}`}
+            </p>
+            {nextPoem && (
+              <button
+                type="button"
+                className="btn btn-primary mt-4 w-full"
+                onClick={() => navigate(`/learn/${nextPoem.id}`)}
+              >
+                学下一首《{nextPoem.title}》
+              </button>
+            )}
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+              <button type="button" className="btn btn-ghost" onClick={() => navigate('/')}>
+                回到今日
+              </button>
+              <button
+                type="button"
+                className={nextPoem ? 'btn btn-ghost' : 'btn btn-primary'}
+                onClick={retryRecite}
+              >
+                再背一遍
+              </button>
+            </div>
+          </section>
+        ) : (
+          <section>
+            {verification && (
+              <p
+                className={`mb-3 rounded-xl px-3 py-2 text-center text-sm ${
+                  passed ? 'bg-jade-soft text-jade' : 'bg-cinnabar-soft text-cinnabar'
+                }`}
+              >
+                {passed
+                  ? `背诵抽查 ${verification.correct}/${verification.total} 全部答对 · 可以选「脱口而出」`
+                  : `背诵抽查 ${verification.correct}/${verification.total} · 建议选「${
+                      recommended === 'hard' ? '卡住了' : '想了一下'
+                    }」`}
+              </p>
+            )}
+            <RatingButtons
+              heading="对照原文，给自己打个分"
+              onRate={handleRate}
+              recommended={recommended}
+              disabledRatings={easyLocked ? ['easy'] : []}
+            />
+            <p className="mt-2.5 text-center text-[11px] leading-relaxed text-muted">
+              {easyLocked && verification
+                ? `「脱口而出」要抽查全对才能选；这次答对 ${verification.correct}/${verification.total}，按建议档位记更准。`
+                : '打得诚实一点没关系，复习间隔会自动帮你安排。'}
+            </p>
+          </section>
+        )
       )}
     </div>
   );
