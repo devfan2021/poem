@@ -177,44 +177,105 @@ function makeChain(poem: Poem, poems: Poem[], rng: () => number): ChainQuestion 
   };
 }
 
+/** Intl.Segmenter 在不支持的环境下返回空数组，自动回退到固定位置取词 */
+interface WordPart {
+  segment: string;
+  index: number;
+  isWordLike?: boolean;
+}
+const SegmenterCtor = (
+  Intl as unknown as {
+    Segmenter?: new (
+      locales?: string,
+      options?: { granularity: 'word' },
+    ) => { segment(input: string): Iterable<WordPart> };
+  }
+).Segmenter;
+const wordSegmenter = SegmenterCtor ? new SegmenterCtor('zh', { granularity: 'word' }) : null;
+
+function segmentWords(text: string): WordPart[] {
+  if (!wordSegmenter) return [];
+  try {
+    return Array.from(wordSegmenter.segment(text));
+  } catch {
+    return [];
+  }
+}
+
+/** 从文本里找可以作为填空选项的两字词：优先用分词得到的真词，其次才是滑窗 */
+function twoCharWords(text: string, strongOnly: boolean): string[] {
+  const out: string[] = [];
+  segmentWords(text).forEach((part) => {
+    if (part.isWordLike === false) return;
+    if (part.segment.length === 2 && isChinese(part.segment)) out.push(part.segment);
+  });
+  if (!strongOnly) {
+    for (let s = 0; s + 2 <= text.length; s += 1) {
+      const word = text.slice(s, s + 2);
+      if (isChinese(word)) out.push(word);
+    }
+  }
+  return out;
+}
+
+function uniqueStrings(items: string[]): string[] {
+  return [...new Set(items)];
+}
+
 function makeBlank(poem: Poem, poems: Poem[], rng: () => number): BlankQuestion | null {
   // 候选：遮掉两个字后，整行里不能再出现同一个词（否则等于把答案留在题干里）
-  const candidates: { line: string; start: number; word: string }[] = [];
+  const preferred: { line: string; start: number; word: string }[] = [];
+  const fallback: { line: string; start: number; word: string }[] = [];
   poem.lines.forEach((line) => {
     clausesOf(line).forEach((clause) => {
       if (cnLen(clause.text) < 4) return;
-      for (let relative = 1; relative <= clause.text.length - 2; relative += 1) {
-        const start = clause.start + relative;
+      segmentWords(clause.text).forEach((part) => {
+        if (part.isWordLike === false) return;
+        if (part.segment.length !== 2 || !isChinese(part.segment)) return;
+        const start = clause.start + part.index;
         const word = line.slice(start, start + 2);
-        if (word.length !== 2 || !isChinese(word)) continue;
-        if (line.indexOf(word) !== line.lastIndexOf(word)) continue;
-        candidates.push({ line, start, word });
+        if (line.indexOf(word) !== line.lastIndexOf(word)) return;
+        preferred.push({ line, start, word });
+      });
+      // 回退：句末两个字（多数是「明月 / 江雪 / 层楼」这类好记的词）
+      const start = clause.start + clause.text.length - 2;
+      const word = line.slice(start, start + 2);
+      if (isChinese(word) && line.indexOf(word) === line.lastIndexOf(word)) {
+        fallback.push({ line, start, word });
       }
     });
   });
+  const candidates = preferred.length > 0 ? preferred : fallback;
   if (candidates.length === 0) return null;
 
   const { line, start, word } = pick(rng, candidates);
   const display = `${line.slice(0, start)}＿＿${line.slice(start + 2)}`;
   if (display.includes(word)) return null;
 
-  // 干扰项：其他诗里同样两个字的词，尽量不与答案同字
-  const words: string[] = [];
-  const seen = new Set<string>([word]);
+  // 干扰项：优先取其他诗里分词得到的真词，不够再用滑窗补
+  const strongPoems: string[] = [];
+  const lazyPoems: string[] = [];
   poems.forEach((p) => {
     p.lines.forEach((l) => {
       clausesOf(l).forEach((c) => {
-        for (let s = 0; s + 2 <= c.text.length; s += 1) {
-          const candidate = c.text.slice(s, s + 2);
-          if (isChinese(candidate) && !seen.has(candidate)) {
-            seen.add(candidate);
-            words.push(candidate);
-          }
-        }
+        strongPoems.push(...twoCharWords(c.text, true));
+        lazyPoems.push(...twoCharWords(c.text, false));
       });
     });
   });
-  const distractors = takeDistinct(rng, words, 3, (w) => w === word || display.includes(w));
+  const blocked = new Set([word]);
+  const take = (pool: string[], need: number): string[] => {
+    const out: string[] = [];
+    for (const candidate of shuffle(rng, uniqueStrings(pool))) {
+      if (out.length >= need) break;
+      if (blocked.has(candidate) || display.includes(candidate)) continue;
+      blocked.add(candidate);
+      out.push(candidate);
+    }
+    return out;
+  };
+  const distractors = take(strongPoems, 3);
+  if (distractors.length < 3) distractors.push(...take(lazyPoems, 3 - distractors.length));
   if (distractors.length < 3) return null;
 
   const options = shuffle(rng, [word, ...distractors]);

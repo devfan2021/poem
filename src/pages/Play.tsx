@@ -210,7 +210,7 @@ export default function Play() {
           </p>
         ) : (
           <p className="mt-3 text-xs leading-relaxed text-muted">
-            从你学过的 {learnedCount} 首诗里抽题，答对不改变复习计划，放心玩。
+            优先从你学过的 {learnedCount} 首诗里抽题，答对不改变复习计划，放心玩。
           </p>
         )}
         <button type="button" className="btn btn-primary mt-5 w-full" onClick={() => start(run)}>
