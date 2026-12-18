@@ -35,7 +35,6 @@ function CardView({
   onNext: () => void;
 }) {
   const [showAnswer, setShowAnswer] = useState(false);
-  useEffect(() => setShowAnswer(false), [card.id]);
   const isLast = index + 1 >= total;
 
   return (
@@ -106,13 +105,6 @@ function CardView({
           {isLast ? '合上答案，先想一想' : '下一张 →'}
         </button>
       </div>
-      <button
-        type="button"
-        className="mx-auto block min-h-[36px] text-xs text-muted underline underline-offset-2"
-        onClick={onNext}
-      >
-        {isLast ? '跳过卡片，直接去回想' : '跳过这张'}
-      </button>
     </article>
   );
 }
@@ -138,6 +130,7 @@ export default function KnowledgeLesson() {
   const [recallAnswerOpen, setRecallAnswerOpen] = useState(false);
   const [selectedResult, setSelectedResult] = useState<KnowledgeRecallResult | null>(null);
   const [nextRecallDate, setNextRecallDate] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const markedRef = useRef<string | null>(null);
 
   // 切换到另一首诗时重置本地步骤
@@ -240,12 +233,17 @@ export default function KnowledgeLesson() {
   }
 
   async function finishRecall(result: KnowledgeRecallResult) {
-    if (!id) return;
-    const updated = await recordKnowledgeRecall(id, result);
-    setSelectedResult(result);
-    setNextRecallDate(updated?.nextRecallDate ?? '');
-    setStage('done');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!id || submitting) return;
+    setSubmitting(true);
+    try {
+      const updated = await recordKnowledgeRecall(id, result);
+      setSelectedResult(result);
+      setNextRecallDate(updated?.nextRecallDate ?? '');
+      setStage('done');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -363,6 +361,7 @@ export default function KnowledgeLesson() {
               <button
                 type="button"
                 className="btn btn-primary"
+                disabled={submitting}
                 onClick={() => void finishRecall('remembered')}
               >
                 我想起来了
@@ -370,6 +369,7 @@ export default function KnowledgeLesson() {
               <button
                 type="button"
                 className="btn btn-ghost"
+                disabled={submitting}
                 onClick={() => void finishRecall('revisit')}
               >
                 再看一次
