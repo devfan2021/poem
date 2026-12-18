@@ -5,6 +5,8 @@ interface Props {
   onRate: (rating: Rating) => void;
   disabled?: boolean;
   heading?: string;
+  /** 小检测给出的建议档位，只做提示，不强制 */
+  recommended?: Rating;
 }
 
 const STYLES: Record<Rating, string> = {
@@ -15,7 +17,7 @@ const STYLES: Record<Rating, string> = {
 
 const ORDER: Rating[] = ['easy', 'ok', 'hard'];
 
-export default function RatingButtons({ onRate, disabled, heading }: Props) {
+export default function RatingButtons({ onRate, disabled, heading, recommended }: Props) {
   return (
     <div className="space-y-2.5">
       {heading && <p className="text-center text-sm text-muted">{heading}</p>}
@@ -25,9 +27,18 @@ export default function RatingButtons({ onRate, disabled, heading }: Props) {
           type="button"
           disabled={disabled}
           onClick={() => onRate(rating)}
-          className={`flex min-h-[56px] w-full items-center justify-between rounded-2xl border px-4 transition active:scale-[0.99] disabled:opacity-40 ${STYLES[rating]}`}
+          className={`flex min-h-[56px] w-full items-center justify-between rounded-2xl border px-4 transition active:scale-[0.99] disabled:opacity-40 ${STYLES[rating]} ${
+            recommended === rating ? 'ring-2 ring-cinnabar/25' : ''
+          }`}
         >
-          <span className="text-base font-medium">{RATING_LABELS[rating].label}</span>
+          <span className="flex items-center gap-2 text-base font-medium">
+            {RATING_LABELS[rating].label}
+            {recommended === rating && (
+              <span className="rounded-full bg-card/70 px-1.5 py-0.5 text-[10px] font-normal text-muted">
+                小检测推荐
+              </span>
+            )}
+          </span>
           <span className="text-xs opacity-80">{RATING_LABELS[rating].sub}</span>
         </button>
       ))}

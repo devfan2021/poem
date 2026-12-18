@@ -120,4 +120,10 @@ export interface Settings {
   lastSeenLevel?: number;
   /** 剩余补签卡数量 */
   repairCards?: number;
+  /** 复习前是否出现 30 秒小检测，默认开 */
+  quizOn?: boolean;
+  /** 每日小游戏最近一次玩的日期（YYYY-MM-DD） */
+  quizDate?: string;
+  /** 对应 quizDate 的当日最好成绩 */
+  quizBest?: number;
 }

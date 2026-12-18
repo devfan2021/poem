@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "validate": "tsx scripts/validate-poems.ts"
+    "validate": "tsx scripts/validate-poems.ts && tsx scripts/validate-quiz.ts",
+    "validate:quiz": "tsx scripts/validate-quiz.ts"
   },
   "dependencies": {
     "dexie": "^4.0.10",

@@ -139,6 +139,7 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [soundOn, setSoundOnState] = useState(settings.soundOn ?? true);
+  const [quizOn, setQuizOnState] = useState(settings.quizOn !== false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<string | undefined>(settings.ttsVoice);
 
@@ -151,8 +152,9 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
     setNewPerDay(settings.newPerDay);
     setReviewPerDay(settings.reviewPerDay);
     setSoundOnState(settings.soundOn ?? true);
+    setQuizOnState(settings.quizOn !== false);
     setSelectedVoice(settings.ttsVoice);
-  }, [settings.newPerDay, settings.reviewPerDay, settings.soundOn, settings.ttsVoice]);
+  }, [settings.newPerDay, settings.reviewPerDay, settings.soundOn, settings.quizOn, settings.ttsVoice]);
 
   // 语音列表异步加载：进入页面时取一次，并监听 voiceschanged 刷新
   useEffect(() => {
@@ -170,6 +172,14 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
     setSoundEnabled(next);
     await db.settings.put({ ...settings, soundOn: next });
     setMessage(next ? '练习音效已开启' : '练习音效已关闭');
+  }
+
+  async function toggleQuiz() {
+    const next = !quizOn;
+    setQuizOnState(next);
+    const latest = (await db.settings.get('app')) ?? settings;
+    await db.settings.put({ ...latest, quizOn: next });
+    setMessage(next ? '复习前小检测已开启' : '复习前小检测已关闭');
   }
 
   const today = todayStr();
@@ -408,6 +418,26 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
               <span
                 className={`absolute top-0.5 h-6 w-6 rounded-full bg-card shadow transition-all ${
                   soundOn ? 'left-[22px]' : 'left-0.5'
+                }`}
+              />
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-4 py-3">
+            <div>
+              <p className="text-sm">复习前 30 秒小检测</p>
+              <p className="text-[11px] text-muted">接龙 / 填空 / 拼句，答完再自评</p>
+            </div>
+            <button
+              type="button"
+              onClick={toggleQuiz}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                quizOn ? 'bg-jade' : 'bg-line'
+              }`}
+              aria-pressed={quizOn}
+            >
+              <span
+                className={`absolute top-0.5 h-6 w-6 rounded-full bg-card shadow transition-all ${
+                  quizOn ? 'left-[22px]' : 'left-0.5'
                 }`}
               />
             </button>

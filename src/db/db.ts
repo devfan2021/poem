@@ -34,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reviewPerDay: 30,
   showPinyin: true,
   soundOn: true,
+  quizOn: true,
 };
 
 export const SEED_VERSION = 6;

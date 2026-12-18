@@ -2,22 +2,25 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemText from '../components/PoemText';
+import QuizQuestion from '../components/QuizQuestion';
 import RatingButtons from '../components/RatingButtons';
 import { useCelebration, useMilestoneCheck } from '../components/CelebrationProvider';
 import { db, getSettings } from '../db/db';
 import type { Poem, Rating } from '../data/types';
 import { todayStr } from '../lib/date';
 import { buildTodayPlan } from '../lib/plan';
+import { QUIZ_KINDS, makeAnyQuestion, type QuizQuestion as Question } from '../lib/quiz';
 import { isMastered, nextState } from '../lib/srs';
 
 export default function Review() {
-  const due = useLiveQuery(async () => {
+  const data = useLiveQuery(async () => {
     const [poems, reviews, settings] = await Promise.all([
       db.poems.toArray(),
       db.reviews.toArray(),
       getSettings(),
     ]);
-    return buildTodayPlan(poems, reviews, settings).due;
+    const plan = buildTodayPlan(poems, reviews, settings);
+    return { due: plan.due, poems, quizOn: settings.quizOn !== false };
   }, []);
 
   const { celebrate } = useCelebration();
@@ -27,20 +30,52 @@ export default function Review() {
   const [done, setDone] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [showPinyin, setShowPinyin] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [quizRound, setQuizRound] = useState(0);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [check, setCheck] = useState<'correct' | 'wrong' | null>(null);
 
   useEffect(() => {
-    if (due && queue === null) {
-      setQueue(due);
-      setTotal(due.length);
+    if (data && queue === null) {
+      setQueue(data.due);
+      setTotal(data.due.length);
     }
-  }, [due, queue]);
+  }, [data, queue]);
 
   const current = queue?.[0];
 
   useEffect(() => {
     setRevealed(false);
     setShowPinyin(false);
+    setQuizOpen(false);
+    setQuestion(null);
+    setCheck(null);
   }, [current?.id]);
+
+  function startQuiz() {
+    if (!current || !data) return;
+    const next = makeAnyQuestion(current, data.poems, Math.random, QUIZ_KINDS[done % QUIZ_KINDS.length]);
+    if (!next) {
+      setRevealed(true);
+      return;
+    }
+    setQuestion(next);
+    setQuizOpen(true);
+    setCheck(null);
+    setQuizRound((round) => round + 1);
+  }
+
+  function handleAnswered(correct: boolean) {
+    setCheck(correct ? 'correct' : 'wrong');
+    setQuizOpen(false);
+    setRevealed(true);
+  }
+
+  function skipQuiz() {
+    setQuizOpen(false);
+    setRevealed(true);
+    setCheck(null);
+  }
 
   async function rate(rating: Rating) {
     if (!current) return;
@@ -122,8 +157,30 @@ export default function Review() {
         </div>
 
         <div className="mt-5 border-t border-line pt-5">
-          {revealed ? (
+          {quizOpen && question ? (
+            <div>
+              <QuizQuestion key={quizRound} question={question} onAnswered={handleAnswered} />
+              <button
+                type="button"
+                className="mt-3 block w-full text-center text-xs text-muted underline underline-offset-2"
+                onClick={skipQuiz}
+              >
+                跳过检测，直接看原文
+              </button>
+            </div>
+          ) : revealed ? (
             <>
+              {check && (
+                <p
+                  className={`mb-4 rounded-xl px-3 py-2 text-center text-sm ${
+                    check === 'correct' ? 'bg-jade-soft text-jade' : 'bg-cinnabar-soft text-cinnabar'
+                  }`}
+                >
+                  {check === 'correct'
+                    ? '小检测答对了 · 建议选「脱口而出」'
+                    : '小检测没答对 · 建议选「想了一下」'}
+                </p>
+              )}
               <PoemText lines={active.lines} showPinyin={showPinyin} size="md" />
               <div className="mt-4 flex items-center justify-center gap-2.5">
                 <button type="button" className="chip" onClick={() => setRevealed(false)}>
@@ -138,15 +195,27 @@ export default function Review() {
               </div>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={() => setRevealed(true)}
-              className="flex w-full flex-col items-center gap-2.5 rounded-xl bg-paper py-10 text-muted transition hover:bg-paper/70"
-              aria-label="显示原文"
-            >
-              <EyeIcon open={true} className="h-12 w-12" />
-              <span className="text-sm">先在心里默背一遍，点眼睛看原文</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setRevealed(true)}
+                className="flex w-full flex-col items-center gap-2.5 rounded-xl bg-paper py-10 text-muted transition hover:bg-paper/70"
+                aria-label="显示原文"
+              >
+                <EyeIcon open={true} className="h-12 w-12" />
+                <span className="text-sm">先在心里默背一遍，点眼睛看原文</span>
+              </button>
+              {data?.quizOn && (
+                <>
+                  <button type="button" className="btn btn-ghost mt-3 w-full" onClick={startQuiz}>
+                    先来个 30 秒小检测
+                  </button>
+                  <p className="mt-1.5 text-center text-[11px] text-muted">
+                    会提示一句原文，答完再对照背诵
+                  </p>
+                </>
+              )}
+            </>
           )}
         </div>
       </section>
@@ -155,6 +224,7 @@ export default function Review() {
         heading={revealed ? '对照一下，给自己打个分' : '背完并对照原文后再打分'}
         disabled={!revealed}
         onRate={rate}
+        recommended={check === 'correct' ? 'easy' : check === 'wrong' ? 'ok' : undefined}
       />
     </div>
   );

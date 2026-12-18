@@ -7,6 +7,7 @@ import { useMilestoneCheck } from '../components/CelebrationProvider';
 import { DEFAULT_SETTINGS, db } from '../db/db';
 import { formatCn, todayStr, weekdayCn } from '../lib/date';
 import { buildTodayPlan } from '../lib/plan';
+import { QUIZ_META, dailyKind } from '../lib/quiz';
 import { isMastered } from '../lib/srs';
 import { computeStreak } from '../lib/streak';
 
@@ -46,6 +47,9 @@ export default function Today() {
     .sort()[0];
 
   const nothingToday = plan.due.length === 0 && plan.fresh.length === 0;
+  const dailyKindToday = dailyKind(today);
+  const dailyMeta = QUIZ_META[dailyKindToday];
+  const quizBest = activeSettings.quizDate === today ? activeSettings.quizBest ?? 0 : 0;
 
   return (
     <div className="space-y-5">
@@ -108,6 +112,22 @@ export default function Today() {
               </p>
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="card p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="section-title">今日小游戏</p>
+            <p className="mt-1 font-poem text-xl">
+              {dailyMeta.icon} {dailyMeta.label}
+            </p>
+            <p className="mt-0.5 text-xs text-muted">{dailyMeta.tip} · 5 题 60 秒</p>
+            {quizBest > 0 && <p className="mt-1 text-xs text-jade">今天最好 {quizBest} / 5</p>}
+          </div>
+          <Link to="/play" className="btn btn-primary shrink-0 px-4">
+            去玩
+          </Link>
         </div>
       </section>
 

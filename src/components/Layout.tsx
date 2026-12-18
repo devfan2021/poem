@@ -19,6 +19,15 @@ function BookIcon() {
   );
 }
 
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5">
+      <rect x="2.5" y="7" width="19" height="11" rx="4" />
+      <path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 14h.01" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function ParentIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5">
@@ -31,6 +40,7 @@ function ParentIcon() {
 const NAV = [
   { to: '/', label: '今日', icon: <TodayIcon /> },
   { to: '/library', label: '诗库', icon: <BookIcon /> },
+  { to: '/play', label: '玩', icon: <PlayIcon /> },
   { to: '/parent', label: '家长', icon: <ParentIcon /> },
 ];
 

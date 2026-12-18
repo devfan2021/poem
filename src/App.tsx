@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import Learn from './pages/Learn';
 import Library from './pages/Library';
 import Parent from './pages/Parent';
+import Play from './pages/Play';
 import Review from './pages/Review';
 import Today from './pages/Today';
 
@@ -17,6 +18,7 @@ export default function App() {
             <Route path="/learn/:id" element={<Learn />} />
             <Route path="/review" element={<Review />} />
             <Route path="/library" element={<Library />} />
+            <Route path="/play" element={<Play />} />
             <Route path="/parent" element={<Parent />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
