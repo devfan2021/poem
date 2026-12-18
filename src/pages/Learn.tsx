@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import PoemText from '../components/PoemText';
 import RatingButtons from '../components/RatingButtons';
@@ -10,6 +10,7 @@ import { DEFAULT_SETTINGS, db } from '../db/db';
 import type { Rating, ReviewState, VerificationRecord } from '../data/types';
 import { poemImageUrl } from '../data/poemImages';
 import { daysUntil, formatCn, todayStr } from '../lib/date';
+import { hasKnowledge } from '../lib/knowledge';
 import { buildTodayPlan } from '../lib/plan';
 import { buildRecitationQuestions, type QuizQuestion as Question } from '../lib/quiz';
 import { canChooseEasy, isVerificationPassed, recommendRating } from '../lib/recitation';
@@ -256,6 +257,21 @@ export default function Learn() {
           >
             {speechSupported ? '听全文（慢速）' : '这台设备暂不支持朗读'}
           </button>
+
+          {hasKnowledge(poem.id) && (
+            <Link
+              to={`/knowledge/${poem.id}`}
+              className="card flex items-center justify-between gap-3 px-4 py-3 text-left transition active:scale-[0.99]"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium">看看诗背后的故事</p>
+                <p className="mt-0.5 text-xs text-muted">
+                  诗词小课堂 · 1–2 分钟，和背诗复习分开记
+                </p>
+              </div>
+              <span className="shrink-0 text-sm text-cinnabar">去看看 →</span>
+            </Link>
+          )}
 
           <details className="card px-4 py-3">
             <summary className="cursor-pointer text-sm font-medium">这句诗是什么意思</summary>

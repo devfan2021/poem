@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import PoemCard from '../components/PoemCard';
 import { db } from '../db/db';
 import type { Comprehension, Genre, Level, SchoolGrade, Season } from '../data/types';
+import { hasKnowledge, listKnowledge } from '../lib/knowledge';
 import { isMastered } from '../lib/srs';
 import { GENRES, SEASONS, GENRE_ICON, SEASON_ICON } from '../lib/tags';
 
@@ -130,6 +131,20 @@ export default function Library() {
           <h1 className="mt-1 font-poem text-3xl">诗库</h1>
         </div>
       </header>
+
+      <Link
+        to="/knowledge"
+        className="card flex items-center justify-between gap-3 p-3.5 transition active:scale-[0.99]"
+      >
+        <div className="min-w-0">
+          <p className="section-title">诗词小课堂</p>
+          <p className="mt-1 text-sm font-medium">发现诗背后的故事</p>
+          <p className="mt-0.5 text-xs text-muted">
+            {listKnowledge().length} 首常见诗有知识卡 · 和背诗复习分开记
+          </p>
+        </div>
+        <span className="shrink-0 text-sm text-cinnabar">去小课堂 →</span>
+      </Link>
 
       <input
         type="search"
@@ -296,28 +311,42 @@ export default function Library() {
             const state = reviewMap.get(poem.id);
             const key: StatusKey = !state ? 'new' : isMastered(state) ? 'mastered' : 'learning';
             return (
-              <Link key={poem.id} to={`/learn/${poem.id}`} className="flex items-center justify-between gap-3 px-4 py-3.5">
-                <div className="min-w-0">
-                  <p className="truncate font-poem text-xl">{poem.title}</p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 truncate text-xs text-muted">
-                    {poem.dynasty ? `${poem.dynasty} · ` : ''}
-                    {poem.author}
-                    {poem.grade ? ` · ${poem.grade}` : ''}
-                    <span className="inline-flex items-center rounded-full bg-[#F3EBDD] px-1.5 py-0.5 text-[10px] text-[#8A6415]">
-                      {GENRE_ICON[poem.genre]} {poem.genre}
-                    </span>
-                    {poem.season && (
+              <div key={poem.id} className="flex items-center gap-2 px-4 py-3.5">
+                <Link
+                  to={`/learn/${poem.id}`}
+                  className="flex min-w-0 flex-1 items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-poem text-xl">{poem.title}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-1.5 truncate text-xs text-muted">
+                      {poem.dynasty ? `${poem.dynasty} · ` : ''}
+                      {poem.author}
+                      {poem.grade ? ` · ${poem.grade}` : ''}
                       <span className="inline-flex items-center rounded-full bg-[#F3EBDD] px-1.5 py-0.5 text-[10px] text-[#8A6415]">
-                        {SEASON_ICON[poem.season]} {poem.season}
+                        {GENRE_ICON[poem.genre]} {poem.genre}
                       </span>
-                    )}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="text-xs text-muted">L{poem.level}</span>
-                  <span className={STATUS_STYLE[key]}>{STATUS_LABEL[key]}</span>
-                </div>
-              </Link>
+                      {poem.season && (
+                        <span className="inline-flex items-center rounded-full bg-[#F3EBDD] px-1.5 py-0.5 text-[10px] text-[#8A6415]">
+                          {SEASON_ICON[poem.season]} {poem.season}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-xs text-muted">L{poem.level}</span>
+                    <span className={STATUS_STYLE[key]}>{STATUS_LABEL[key]}</span>
+                  </div>
+                </Link>
+                {hasKnowledge(poem.id) && (
+                  <Link
+                    to={`/knowledge/${poem.id}`}
+                    aria-label={`${poem.title}的小课堂`}
+                    className="inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-cinnabar/30 bg-cinnabar-soft px-2.5 text-[11px] text-cinnabar"
+                  >
+                    小课堂
+                  </Link>
+                )}
+              </div>
             );
           })}
         </div>

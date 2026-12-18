@@ -305,7 +305,7 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
       const result = await restoreBackup(await file.text());
       setMessage(
         `恢复完成：诗 ${result.poems} 首，复习记录 ${result.reviews} 条，练习记录 ${result.sessions} 条` +
-          `，打卡 ${result.petDays} 天` +
+          `，打卡 ${result.petDays} 天，小课堂进度 ${result.knowledgeProgress} 条` +
           (result.settings > 0 ? '，设置与家长密码以备份为准' : ''),
       );
       localStorage.setItem('poem-migrated', '1');
@@ -331,7 +331,7 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
   }
 
   async function resetAll() {
-    if (!window.confirm('会清空诗库、复习记录和录音，且无法恢复。建议先导出备份。确定继续吗？')) return;
+    if (!window.confirm('会清空诗库、复习记录、小课堂进度和录音，且无法恢复。建议先导出备份。确定继续吗？')) return;
     await db.delete();
     window.location.hash = '#/';
     window.location.reload();
@@ -634,8 +634,8 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
         <h2 className="section-title mb-2.5">备份与恢复</h2>
         <div className="card space-y-2.5 p-4">
           <p className="text-xs leading-relaxed text-muted">
-            备份包含诗库、复习进度、练习记录、打卡和设置，<strong>不包含录音</strong>（录音只在本机）。
-            建议每周导出一次，存到网盘或发给自己；恢复是合并导入，不会清空现有数据。
+            备份包含诗库、复习进度、练习记录、打卡、诗词小课堂进度和设置，<strong>不包含录音</strong>（录音只在本机）。
+            建议每周导出一次，存到网盘或发给自己；恢复是合并导入，不会清空现有数据，小课堂进度也会一并合并。
           </p>
           <button type="button" className="btn btn-ghost w-full" onClick={handleExport}>
             导出备份（JSON）
@@ -727,7 +727,7 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
             </button>
           </div>
           <p className="text-[11px] leading-relaxed text-muted">
-            清空数据会同时删除诗库、复习记录和录音，操作不可恢复。
+            清空数据会同时删除诗库、复习记录、小课堂进度和录音，操作不可恢复。
           </p>
           <button
             type="button"

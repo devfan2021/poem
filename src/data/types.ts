@@ -136,3 +136,83 @@ export interface Settings {
   /** 对应 quizDate 的当日最好成绩 */
   quizBest?: number;
 }
+
+/* ===== 诗词素养（诗词小课堂） ===== */
+
+/** 知识卡类别：字词 / 画面意象 / 诗人 / 情境 / 表达方式 / 关联文化 */
+export type KnowledgeCategory = 'word' | 'image' | 'poet' | 'context' | 'craft' | 'connection';
+
+/** 知识陈述类型：可核查的事实 / 一种合理解读（不是唯一标准答案） */
+export type KnowledgeStatementKind = 'fact' | 'interpretation';
+
+/** 知识卡资料来源，用于编辑核验；儿童页面默认折叠 */
+export interface KnowledgeSource {
+  id: string;
+  /** 资料名称，如《全唐诗》或教材 */
+  title: string;
+  /** 出处 / 版本 / 篇目等可核查位置 */
+  locator: string;
+  /** 可选在线链接，仅供家长核验，不强制联网访问 */
+  url?: string;
+}
+
+export interface KnowledgeCard {
+  id: string;
+  category: KnowledgeCategory;
+  kind: KnowledgeStatementKind;
+  title: string;
+  /** 儿童可读的短正文，建议 30–80 个汉字 */
+  body: string;
+  /** 可选的小问题，与 answer 成对出现 */
+  question?: string;
+  answer?: string;
+  /** 引用本首 knowledge.sources 的 id，至少一条 */
+  sourceIds: string[];
+}
+
+/** 合上答案后的一道轻量回想题（先口头回答，再看参考答案） */
+export interface KnowledgeRecall {
+  prompt: string;
+  answer: string;
+  sourceIds: string[];
+}
+
+export interface KnowledgeReviewStatus {
+  status: 'reviewed' | 'draft';
+  /** 审核人 / 编辑整理者 */
+  reviewer: string;
+  /** YYYY-MM-DD */
+  reviewedAt: string;
+}
+
+/** 单首诗的小课堂内容：随应用静态发布，不写回诗库对象 */
+export interface PoemKnowledge {
+  poemId: string;
+  cards: KnowledgeCard[];
+  recall: KnowledgeRecall;
+  sources: KnowledgeSource[];
+  reviewStatus: KnowledgeReviewStatus;
+}
+
+/** 回想自评结果：我想起来了 / 再看一次（仅自我反馈，不是客观成绩） */
+export type KnowledgeRecallResult = 'remembered' | 'revisit';
+
+/**
+ * 诗词素养独立进度（Dexie knowledgeProgress 表）：
+ * 与背诵 SRS（reviews / sessions）完全分离，读写这里不会改动背诵状态。
+ */
+export interface KnowledgeProgress {
+  poemId: string;
+  /** 首次探索时间戳 */
+  firstExploredAt: number;
+  /** 最近一次打开阅读的时间戳 */
+  lastExploredAt: number;
+  /** 最近一次回想时间戳；还没做过回想为空 */
+  lastRecalledAt?: number;
+  /** 下次可回想的本地日期 YYYY-MM-DD */
+  nextRecallDate: string;
+  /** 最近一次回想自评结果 */
+  lastRecallResult?: KnowledgeRecallResult;
+  /** 完成回想的次数 */
+  recallCount: number;
+}

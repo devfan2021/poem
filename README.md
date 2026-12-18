@@ -2,7 +2,7 @@
 
 给小学生用的古诗学习与复习工具：每天只做「到期复习 + 少量新诗」，靠间隔重复把已背的诗留住，而不是背完就忘。
 
-纯静态 PWA，无后端：诗库、复习记录、录音全部保存在本机浏览器，可安装到平板主屏，离线可用。
+纯静态 PWA，无后端：诗库、复习记录、小课堂进度、录音全部保存在本机浏览器，可安装到平板主屏，离线可用。
 
 ## 功能
 
@@ -11,6 +11,7 @@
 - **学诗页**：逐字拼音开关、点句朗读（浏览器 TTS）、白话译文、画面记忆提示、录音回放；读完合上原文背一遍，随机抽 2–3 题（接龙 / 填空 / 拼句），答完对照原文自评。
 - **复习**：先合上原文默背，点「开始背诵抽查」答题，再显示原文对照，按「脱口而出 / 想了一下 / 卡住了」三档自评。
 - **背诵验证闭环**：抽查结果随练习记录一起保存；抽查全对才能选「脱口而出」，没全对或跳过抽查时只能选「想了一下 / 卡住了」；家长页显示近 7 天背诵抽查次数与全对次数。
+- **诗词小课堂（诗词素养）**：独立于背诗 SRS。首批 30 首常见诗、每首 3 张已审核知识卡（共 90 张，区分 `fact` 事实与 `interpretation` 一种解读）和 1 道轻量回想题；支持逐张浏览、跳过、朗读/拼音、展开参考答案与「我想起来了 / 再看一次」自评（约 7 天 / 1 天后再看，首次探索约 3 天后可回想）。首页每天最多主动推荐一首：优先已会且到了回想日期的诗，其次已会未探索的诗；不要求重新学诗，不显示排名或连续知识打卡。入口在今日页、学诗页「看看诗背后的故事」与诗库。查看进度只写入独立的 `knowledgeProgress` 表，不改动 `reviews` / `sessions` / `petDays` / `settings`。
 - **间隔重复**：间隔 1 → 3 → 7 → 15 → 30 → 60 → 120 天；卡住回退两档，当天重来。
 - **诗库**：按级别、题材、季节、诗人、状态多维筛选，支持搜索标题、作者、题材、诗句。
 - **家长页**：4 位 PIN 保护，查看已学 / 已掌握 / 待复习、近 7 天背诵抽查通过情况，按年级入学摸底，切换朗读音色与音效；随时导出 / 恢复 JSON 备份；底部显示版本号（`v版本 · git 短 SHA · 构建时间`）。CSV 导入入口暂时隐藏（见 `src/lib/features.ts` 的 `SHOW_ADMIN_TOOLS`，后续作为超级管理员功能开放）。
@@ -24,7 +25,8 @@
 ```bash
 npm install
 npm run dev        # 本地开发
-npm run validate   # 校验内置诗库、逐字多音字、复习题目与应景计划
+npm run validate   # 校验内置诗库、逐字多音字、复习题目、应景计划与诗词小课堂内容
+npm run validate:knowledge   # 只校验诗词小课堂与进度/推荐/合并逻辑
 npm run build      # 类型检查 + 生产构建
 ```
 
@@ -54,6 +56,14 @@ npm run build      # 类型检查 + 生产构建
 - [`docs/README.md`](docs/README.md)：文档分类约定与索引。
 - [`docs/review/2026-12-18-review.md`](docs/review/2026-12-18-review.md)：2026-12-18 产品与代码 review 的 13 条问题与 7 项路线图（含当前状态）。
 - [`docs/design/occasion-plan.md`](docs/design/occasion-plan.md)：应景计划的设计、算法、评分与校验说明。
+- [`docs/design/poem-literacy-design.md`](docs/design/poem-literacy-design.md)：诗词素养（诗词小课堂）模块的设计、内容规范、数据隔离与验收要求。
+
+## 诗词小课堂内容维护
+
+- 静态知识卡集中在 `src/data/poemKnowledge.ts`（用 `poemId` 关联诗库，不挂到 `Poem` 对象上），随构建发布，新增/修订内容不会重置用户进度。
+- 每首诗 2–3 张卡，正文 30–80 个汉字；`kind: 'fact'` 写可核查事实，`kind: 'interpretation'` 写一种合理解读并使用开放措辞；每张卡和回想题至少引用一条 `sources` 来源（资料名称 + 版本/篇目等 locator，可选线上链接），不编造页码或故事。
+- 首批 30 首、90 张卡由「内容编辑（AI 辅助整理）」整理并标注 `reviewStatus: { status: 'reviewed', reviewer, reviewedAt: '2026-12-18' }`；来源为部编版教材课文与注释、辞书/鉴赏辞典/百科等版本级出处，建议家长或老师复核。`reviewStatus` 不展示给孩子，来源在完成页折叠供家长核验。
+- 修改内容后运行 `npm run validate:knowledge`（或 `npm run validate`），会校验 `poemId` 存在且唯一、卡片 id 唯一、类别/陈述类型合法、卡片数 2–3、正文汉字数、题目与答案成对、来源引用有效、审核状态与日期合法、首批覆盖数，以及 +3/+7/+1 天间隔、每日最多推荐一首和备份合并逻辑。
 
 ## 录入新诗的标签规范（强制）
 
@@ -77,12 +87,13 @@ npm run build      # 类型检查 + 生产构建
 | `sessions` | 练习历史 | ❌ 只读 |
 | `recordings` | 孩子的录音（Blob） | ❌ 只读 |
 | `settings` | 家长设置、宠物名、补签卡、里程碑等 | ⚠️ 只允许改 `seedVersion`，其余字段必须 `{...settings}` 原样保留 |
+| `knowledgeProgress` | 诗词小课堂独立进度（首次/最近探索、下次回想日期、自评结果、回想次数） | ❌ 只读（仅小课堂 helper 读写本表，不触碰其他用户表） |
 | `poems` | 内置诗库种子数据（无用户态字段） | ✅ 升级时可重种 |
 
 ### 升级允许做的事
 
 1. **改诗库 / 给 `Poem` 加字段**（如加 `comprehension`、`schoolGrade`）：bump `src/db/db.ts` 的 `SEED_VERSION`，让老设备在 `ensureSeeded()` 里走 `db.poems.bulkPut(seedPoems)` 增量重种。只写 `poems` 表 + 更新 `settings.seedVersion`。
-2. **加新表**（如宠物 `petDays`）：Dexie schema `version` 递增，在 `stores()` 里声明新表；**不得在 `upgrade()` 里删除或清空任何已有表的数据**。
+2. **加新表**（如宠物 `petDays`、小课堂 `knowledgeProgress`）：Dexie schema `version` 递增，在 `stores()` 里声明新表；**不得在 `upgrade()` 里删除或清空任何已有表的数据**（v3 仅新增 `knowledgeProgress` 表，不改动旧表）。
 3. **改字段类型 / 数据迁移**：写在 `ensureSeeded()` 或 Dexie `upgrade()` 里，只做「补」不做「删」；涉及用户表的迁移必须先读出现有数据、转换后写回，禁止 `clear()` 后重建。
 
 ### 升级禁止做的事
@@ -102,12 +113,13 @@ npm run build      # 类型检查 + 生产构建
 
 ### 备份兜底
 
-升级前提醒用户在家长页导出一次 JSON 备份（`src/lib/backup.ts`）。「备份与恢复」入口始终显示在家长页（不受 `SHOW_ADMIN_TOOLS` 影响）。导出包含 `poems` / `reviews` / `sessions` / `settings` / `petDays`，**不包含录音**（Blob 无法序列化进 JSON）。恢复备份是 `bulkPut` 增量合并，会把设置（含家长密码）和打卡记录一并恢复，但不会清空未在备份里的表。
+升级前提醒用户在家长页导出一次 JSON 备份（`src/lib/backup.ts`）。「备份与恢复」入口始终显示在家长页（不受 `SHOW_ADMIN_TOOLS` 影响）。导出包含 `poems` / `reviews` / `sessions` / `settings` / `petDays` / `knowledgeProgress`，**不包含录音**（Blob 无法序列化进 JSON）。恢复备份是增量合并，会把设置（含家长密码）、打卡记录和小课堂进度一并恢复，但不会清空未在备份里的表；小课堂进度按 `poemId` 合并（保留本地独有条目，首次探索取更早、最近阅读取更晚、回想次数取较大值，下次回想以回想时间更近的一份为准）。旧备份没有 `knowledgeProgress` 字段也能正常恢复。
 
 ## 数据与隐私
 
 - 进度存在 IndexedDB（库名 `poem-study`），录音存在同一浏览器的 IndexedDB，不上传任何服务器。
-- 导出的 JSON 备份包含诗库、复习记录和练习记录，**不包含录音**。
+- 导出的 JSON 备份包含诗库、复习记录、练习记录、打卡、小课堂进度和设置，**不包含录音**。
+- 小课堂内容为随应用发布的静态文本，不联网、不调用 AI、不上传任何探索或自评数据。
 - 清理浏览器数据会丢失进度，建议每周在家长页导出一次备份。
 - iOS 长期不打开可能回收站点数据，备份尤其重要。
 
@@ -135,11 +147,11 @@ sudo bash deploy.sh
 
 ```text
 src/
-├─ data/       诗库类型与内置种子诗
-├─ db/         Dexie 表结构与首次播种
-├─ lib/        日期、间隔重复、拼音、CSV、备份、TTS
+├─ data/       诗库类型、内置种子诗与静态知识卡（poemKnowledge.ts）
+├─ db/         Dexie 表结构（含独立 knowledgeProgress 表）与首次播种
+├─ lib/        日期、间隔重复、拼音、CSV、备份、TTS、小课堂进度/推荐（knowledge.ts）
 ├─ components/ 诗卡、自评按钮、录音、底部导航
-└─ pages/      今日 / 学诗 / 复习 / 诗库 / 家长
-scripts/       诗库、拼音、出题、应景校验
+└─ pages/      今日 / 学诗 / 复习 / 诗库 / 小课堂 / 小课堂单课 / 小游戏 / 家长
+scripts/       诗库、拼音、出题、应景、诗词小课堂校验
 docs/          专项文档（review 归档与功能设计，见 docs/README.md）
 ```

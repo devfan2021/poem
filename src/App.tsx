@@ -1,6 +1,8 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CelebrationProvider } from './components/CelebrationProvider';
 import Layout from './components/Layout';
+import Knowledge from './pages/Knowledge';
+import KnowledgeLesson from './pages/KnowledgeLesson';
 import Learn from './pages/Learn';
 import Library from './pages/Library';
 import Parent from './pages/Parent';
@@ -18,6 +20,8 @@ export default function App() {
             <Route path="/learn/:id" element={<Learn />} />
             <Route path="/review" element={<Review />} />
             <Route path="/library" element={<Library />} />
+            <Route path="/knowledge" element={<Knowledge />} />
+            <Route path="/knowledge/:id" element={<KnowledgeLesson />} />
             <Route path="/play" element={<Play />} />
             <Route path="/parent" element={<Parent />} />
             <Route path="*" element={<Navigate to="/" replace />} />
