@@ -1,7 +1,7 @@
 {
   "name": "poem-study",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "古诗小书童 —— 记录与复习孩子的古诗学习",
   "scripts": {
