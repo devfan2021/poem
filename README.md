@@ -49,6 +49,12 @@ npm run build      # 类型检查 + 生产构建
 - **排序**：`应景分 + 级别偏置（L1 40 / L2 25 / L3 10 / L4–L5 0）` 从高到低，并列时按级别、年级、标题稳定排序；新诗仍只取 `newPerDay` 首，到期复习队列保持不变。
 - **农历节日**：用浏览器内置 `Intl` 中国农历历法计算（闰月不算节日）；浏览器不支持中国历法时自动退化为只按节气与季节加权。`npm run validate` 会校验节气锚点、农历节日、窗口、闰月与应景排序。
 
+## 文档
+
+- [`docs/README.md`](docs/README.md)：文档分类约定与索引。
+- [`docs/review/2026-12-18-review.md`](docs/review/2026-12-18-review.md)：2026-12-18 产品与代码 review 的 13 条问题与 7 项路线图（含当前状态）。
+- [`docs/design/occasion-plan.md`](docs/design/occasion-plan.md)：应景计划的设计、算法、评分与校验说明。
+
 ## 录入新诗的标签规范（强制）
 
 后续所有录入或新增的诗（无论是内置到 `src/data/`，还是通过家长页 CSV 导入），**都必须补齐以下两个标签**，缺一不可：
@@ -135,4 +141,5 @@ src/
 ├─ components/ 诗卡、自评按钮、录音、底部导航
 └─ pages/      今日 / 学诗 / 复习 / 诗库 / 家长
 scripts/       诗库、拼音、出题、应景校验
+docs/          专项文档（review 归档与功能设计，见 docs/README.md）
 ```
