@@ -21,25 +21,27 @@ export default function CollectionProgress({ poems, reviews }: Props) {
           已点亮 <span className="font-semibold text-jade">{mastered}</span> / {poems.length}
         </span>
       </div>
-      <div className="mt-3 flex max-h-60 flex-wrap content-start gap-1 overflow-y-auto pr-1">
+      <div className="mt-3 flex max-h-64 flex-wrap content-start gap-1.5 overflow-y-auto pr-1">
         {sorted.map((p) => {
           const st = map.get(p.id);
-          const cls = isMastered(st) ? 'bg-jade' : st ? 'bg-cinnabar/70' : 'bg-line';
+          const mastered = isMastered(st);
+          const cls = mastered ? 'bg-jade' : st ? 'bg-cinnabar/70' : 'bg-line';
+          const status = mastered ? '已掌握' : st ? '复习中' : '还没学';
           return (
             <Link
               key={p.id}
               to={`/learn/${p.id}`}
-              title={p.title}
-              aria-label={p.title}
-              className={`h-3.5 w-3.5 shrink-0 rounded-[3px] ${cls} transition active:scale-90`}
+              title={`${p.title} · ${status}`}
+              aria-label={`${p.title}，${status}`}
+              className={`h-6 w-6 shrink-0 rounded-md ${cls} transition hover:opacity-80 active:scale-90`}
             />
           );
         })}
       </div>
       <p className="mt-2.5 text-[11px] leading-relaxed text-muted">
-        <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-jade align-middle" /> 已掌握　
-        <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-cinnabar/70 align-middle" /> 复习中　
-        <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-line align-middle" /> 还没学。去诗库把它们一点点点亮吧。
+        <span className="inline-block h-3 w-3 rounded-[3px] bg-jade align-middle" /> 已掌握　
+        <span className="inline-block h-3 w-3 rounded-[3px] bg-cinnabar/70 align-middle" /> 复习中　
+        <span className="inline-block h-3 w-3 rounded-[3px] bg-line align-middle" /> 还没学。点格子直接去学，把诗库一点点点亮吧。
       </p>
     </section>
   );

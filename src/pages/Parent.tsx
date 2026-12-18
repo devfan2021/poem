@@ -300,7 +300,9 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
     try {
       const result = await restoreBackup(await file.text());
       setMessage(
-        `恢复完成：诗 ${result.poems} 首，复习记录 ${result.reviews} 条，练习记录 ${result.sessions} 条`,
+        `恢复完成：诗 ${result.poems} 首，复习记录 ${result.reviews} 条，练习记录 ${result.sessions} 条` +
+          `，打卡 ${result.petDays} 天` +
+          (result.settings > 0 ? '，设置与家长密码以备份为准' : ''),
       );
       localStorage.setItem('poem-migrated', '1');
       setMigrated(true);
@@ -617,6 +619,28 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
         </section>
       )}
 
+      <section>
+        <h2 className="section-title mb-2.5">备份与恢复</h2>
+        <div className="card space-y-2.5 p-4">
+          <p className="text-xs leading-relaxed text-muted">
+            备份包含诗库、复习进度、练习记录、打卡和设置，<strong>不包含录音</strong>（录音只在本机）。
+            建议每周导出一次，存到网盘或发给自己；恢复是合并导入，不会清空现有数据。
+          </p>
+          <button type="button" className="btn btn-ghost w-full" onClick={handleExport}>
+            导出备份（JSON）
+          </button>
+          <label className="btn btn-ghost w-full cursor-pointer">
+            从备份恢复
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={handleRestore}
+              className="sr-only"
+            />
+          </label>
+        </div>
+      </section>
+
       {SHOW_ADMIN_TOOLS && (
         <>
       <section>
@@ -671,21 +695,6 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
         </div>
       </section>
 
-      <section>
-        <h2 className="section-title mb-2.5">备份与恢复</h2>
-        <div className="card space-y-2.5 p-4">
-          <p className="text-xs leading-relaxed text-muted">
-            录音只在本机，备份文件不包含录音。建议每周导出一次，存到网盘。
-          </p>
-          <button type="button" className="btn btn-ghost w-full" onClick={handleExport}>
-            导出备份（JSON）
-          </button>
-          <label className="btn btn-ghost w-full cursor-pointer">
-            从备份恢复
-            <input type="file" accept="application/json,.json" onChange={handleRestore} className="hidden" />
-          </label>
-        </div>
-      </section>
         </>
       )}
 

@@ -36,6 +36,8 @@ export interface RestoreResult {
   poems: number;
   reviews: number;
   sessions: number;
+  petDays: number;
+  settings: number;
 }
 
 export async function restoreBackup(text: string): Promise<RestoreResult> {
@@ -53,15 +55,32 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   const reviews = payload.reviews.filter((r): r is ReviewState => !!r && !!r.poemId);
   const sessions = (payload.sessions ?? []).filter((s): s is SessionLog => !!s && !!s.poemId);
   const petDays = (payload.petDays ?? []).filter((d): d is PetDay => !!d && !!d.date);
+  const settings = (payload.settings ?? []).filter((s): s is Settings => !!s && typeof s.key === 'string');
 
-  await db.transaction('rw', db.poems, db.reviews, db.sessions, db.petDays, async () => {
+  await db.transaction('rw', db.poems, db.reviews, db.sessions, db.petDays, db.settings, async () => {
     if (poems.length) await db.poems.bulkPut(poems);
     if (reviews.length) await db.reviews.bulkPut(reviews);
     if (sessions.length) await db.sessions.bulkPut(sessions);
     if (petDays.length) await db.petDays.bulkPut(petDays);
+    if (settings.length) {
+      // 旧备份可能缺少后来新增的设置字段，合并而不是整条覆盖
+      const merged = await Promise.all(
+        settings.map(async (incoming) => ({
+          ...(await db.settings.get(incoming.key)),
+          ...incoming,
+        })),
+      );
+      await db.settings.bulkPut(merged);
+    }
   });
 
-  return { poems: poems.length, reviews: reviews.length, sessions: sessions.length };
+  return {
+    poems: poems.length,
+    reviews: reviews.length,
+    sessions: sessions.length,
+    petDays: petDays.length,
+    settings: settings.length,
+  };
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

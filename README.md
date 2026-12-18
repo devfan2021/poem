@@ -11,7 +11,7 @@
 - **复习**：先默背，再显示原文对照，按「脱口而出 / 想了一下 / 卡住了」三档自评。
 - **间隔重复**：间隔 1 → 3 → 7 → 15 → 30 → 60 → 120 天；卡住回退两档，当天重来。
 - **诗库**：按级别、题材、季节、诗人、状态多维筛选，支持搜索标题、作者、题材、诗句。
-- **家长页**：4 位 PIN 保护，查看已学 / 已掌握 / 待复习，按年级入学摸底，切换朗读音色与音效；底部显示版本号（`v版本 · git 短 SHA · 构建时间`）。CSV 导入与 JSON 备份/恢复入口暂时隐藏（见 `src/lib/features.ts` 的 `SHOW_ADMIN_TOOLS`，后续作为超级管理员功能开放）。
+- **家长页**：4 位 PIN 保护，查看已学 / 已掌握 / 待复习，按年级入学摸底，切换朗读音色与音效；随时导出 / 恢复 JSON 备份；底部显示版本号（`v版本 · git 短 SHA · 构建时间`）。CSV 导入入口暂时隐藏（见 `src/lib/features.ts` 的 `SHOW_ADMIN_TOOLS`，后续作为超级管理员功能开放）。
 
 「已掌握」的口径是复习间隔超过 60 天仍能背出，不看「今天背过多少首」。
 
@@ -22,7 +22,7 @@
 ```bash
 npm install
 npm run dev        # 本地开发
-npm run validate   # 校验内置诗库
+npm run validate   # 校验内置诗库、逐字多音字与复习题目
 npm run build      # 类型检查 + 生产构建
 ```
 
@@ -85,7 +85,7 @@ npm run build      # 类型检查 + 生产构建
 
 ### 备份兜底
 
-升级前提醒用户在家长页导出一次 JSON 备份（`src/lib/backup.ts`）。注意「备份与恢复」入口当前由 `src/lib/features.ts` 的 `SHOW_ADMIN_TOOLS = false` 隐藏，需要时临时改为 `true` 构建一次即可。导出包含 `poems` / `reviews` / `sessions` / `settings` / `petDays`，**不包含录音**（Blob 无法序列化进 JSON）。恢复备份是 `bulkPut` 增量合并，不会清空未在备份里的表。
+升级前提醒用户在家长页导出一次 JSON 备份（`src/lib/backup.ts`）。「备份与恢复」入口始终显示在家长页（不受 `SHOW_ADMIN_TOOLS` 影响）。导出包含 `poems` / `reviews` / `sessions` / `settings` / `petDays`，**不包含录音**（Blob 无法序列化进 JSON）。恢复备份是 `bulkPut` 增量合并，会把设置（含家长密码）和打卡记录一并恢复，但不会清空未在备份里的表。
 
 ## 数据与隐私
 

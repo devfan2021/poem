@@ -5,10 +5,11 @@ import PoemText from '../components/PoemText';
 import RatingButtons from '../components/RatingButtons';
 import Recorder from '../components/Recorder';
 import { useCelebration, useMilestoneCheck } from '../components/CelebrationProvider';
-import { db } from '../db/db';
+import { DEFAULT_SETTINGS, db } from '../db/db';
 import type { Rating, ReviewState } from '../data/types';
 import { poemImageUrl } from '../data/poemImages';
 import { daysUntil, formatCn, todayStr } from '../lib/date';
+import { buildTodayPlan } from '../lib/plan';
 import { isMastered, nextState, stageText } from '../lib/srs';
 import { canSpeak, speak } from '../lib/tts';
 
@@ -18,6 +19,13 @@ export default function Learn() {
   const poem = useLiveQuery(() => (id ? db.poems.get(id) : undefined), [id]);
   const state = useLiveQuery(() => (id ? db.reviews.get(id) : undefined), [id]);
   const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const allPoems = useLiveQuery(() => db.poems.toArray(), []);
+  const allReviews = useLiveQuery(() => db.reviews.toArray(), []);
+  const today = todayStr();
+  const todaySessions = useLiveQuery(
+    () => db.sessions.where('date').equals(today).toArray(),
+    [today],
+  );
   const { celebrate } = useCelebration();
   const milestoneCheck = useMilestoneCheck();
   const [showPinyin, setShowPinyin] = useState(true);
@@ -31,9 +39,25 @@ export default function Learn() {
     }
   }, [settings]);
 
+  // 从一首诗直接跳到下一首时路由复用同一个组件，需要清掉上一首的练习结果
+  useEffect(() => {
+    setResult(null);
+  }, [id]);
+
   if (!poem) {
     return <p className="py-24 text-center text-sm text-muted">正在打开这首诗…</p>;
   }
+
+  const plan =
+    allPoems && allReviews
+      ? buildTodayPlan(allPoems, allReviews, settings ?? DEFAULT_SETTINGS)
+      : null;
+  // 今日新诗额度用完就不再推「学下一首」，保持「每天少量新诗，做完即止」
+  const learnedToday = new Set(
+    (todaySessions ?? []).filter((s) => s.mode === 'learn').map((s) => s.poemId),
+  ).size;
+  const freshQuotaLeft = learnedToday < (settings ?? DEFAULT_SETTINGS).newPerDay;
+  const nextPoem = freshQuotaLeft ? plan?.fresh.find((item) => item.id !== poem.id) ?? null : null;
 
   function togglePinyin() {
     const next = !showPinyin;
@@ -143,7 +167,7 @@ export default function Learn() {
         <p className="mt-2 text-sm leading-relaxed text-muted">{poem.hint || '先读三遍，再闭上眼睛想画面'}</p>
       </details>
 
-      <Recorder poemId={poem.id} />
+      <Recorder key={poem.id} poemId={poem.id} />
 
       {state && !result && (
         <p className="text-center text-xs text-muted">
@@ -159,11 +183,24 @@ export default function Learn() {
               ? '今天再背一遍，明天开始拉长间隔'
               : `下次复习：${formatCn(result.dueDate)} · ${stageText(result.stage)}`}
           </p>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
+          {nextPoem && (
+            <button
+              type="button"
+              className="btn btn-primary mt-4 w-full"
+              onClick={() => navigate(`/learn/${nextPoem.id}`)}
+            >
+              学下一首《{nextPoem.title}》
+            </button>
+          )}
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
             <button type="button" className="btn btn-ghost" onClick={() => navigate('/')}>
               回到今日
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => setResult(null)}>
+            <button
+              type="button"
+              className={nextPoem ? 'btn btn-ghost' : 'btn btn-primary'}
+              onClick={() => setResult(null)}
+            >
               再背一遍
             </button>
           </div>

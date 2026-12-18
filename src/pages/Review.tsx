@@ -13,15 +13,26 @@ import { QUIZ_KINDS, makeAnyQuestion, type QuizQuestion as Question } from '../l
 import { isMastered, nextState } from '../lib/srs';
 
 export default function Review() {
+  const today = todayStr();
   const data = useLiveQuery(async () => {
-    const [poems, reviews, settings] = await Promise.all([
+    const [poems, reviews, settings, todaySessions] = await Promise.all([
       db.poems.toArray(),
       db.reviews.toArray(),
       getSettings(),
+      db.sessions.where('date').equals(today).toArray(),
     ]);
     const plan = buildTodayPlan(poems, reviews, settings);
-    return { due: plan.due, poems, quizOn: settings.quizOn !== false };
-  }, []);
+    const learnedToday = new Set(
+      todaySessions.filter((s) => s.mode === 'learn').map((s) => s.poemId),
+    ).size;
+    const quotaLeft = learnedToday < settings.newPerDay;
+    return {
+      due: plan.due,
+      poems,
+      quizOn: settings.quizOn !== false,
+      nextFresh: quotaLeft ? plan.fresh[0] ?? null : null,
+    };
+  }, [today]);
 
   const { celebrate } = useCelebration();
   const milestoneCheck = useMilestoneCheck();
@@ -112,11 +123,16 @@ export default function Review() {
           <p className="text-base text-muted">
             {done > 0 ? '一次不需要背太多，明天再见到它们就好。' : '今天没有到期的复习，去学一首新诗吧。'}
           </p>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
+          {data?.nextFresh && (
+            <Link to={`/learn/${data.nextFresh.id}`} className="btn btn-primary mt-4 w-full">
+              去学新诗《{data.nextFresh.title}》
+            </Link>
+          )}
+          <div className={`grid grid-cols-2 gap-2.5 ${data?.nextFresh ? 'mt-2.5' : 'mt-4'}`}>
             <Link to="/" className="btn btn-ghost">
               回到今日
             </Link>
-            <Link to="/library" className="btn btn-primary">
+            <Link to="/library" className={data?.nextFresh ? 'btn btn-ghost' : 'btn btn-primary'}>
               去诗库看看
             </Link>
           </div>
