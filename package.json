@@ -9,9 +9,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "validate": "tsx scripts/validate-poems.ts && tsx scripts/validate-pinyin.ts && tsx scripts/validate-quiz.ts",
+    "validate": "tsx scripts/validate-poems.ts && tsx scripts/validate-pinyin.ts && tsx scripts/validate-quiz.ts && tsx scripts/validate-occasion.ts",
     "validate:quiz": "tsx scripts/validate-quiz.ts",
-    "validate:pinyin": "tsx scripts/validate-pinyin.ts"
+    "validate:pinyin": "tsx scripts/validate-pinyin.ts",
+    "validate:occasion": "tsx scripts/validate-occasion.ts"
   },
   "dependencies": {
     "dexie": "^4.0.10",

@@ -67,6 +67,10 @@
     @apply border-cinnabar bg-cinnabar-soft text-cinnabar;
   }
 
+  .chip-sm {
+    @apply px-2 py-0.5 text-[11px];
+  }
+
   .section-title {
     @apply text-xs font-semibold tracking-[0.18em] text-muted;
   }

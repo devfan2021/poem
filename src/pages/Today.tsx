@@ -53,24 +53,32 @@ export default function Today() {
 
   return (
     <div className="space-y-5">
-      <header className="flex items-end justify-between">
-        <div>
-          <p className="text-sm text-muted">
-            {formatCn(today)} · {weekdayCn()}
-          </p>
-          <h1 className="mt-1 font-poem text-3xl">今日古诗</h1>
+      <header className="space-y-2">
+        <div className="flex items-end justify-between gap-2">
+          <div>
+            <p className="text-sm text-muted">
+              {formatCn(today)} · {weekdayCn()}
+            </p>
+            <h1 className="mt-1 font-poem text-3xl">今日古诗</h1>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            {streak > 0 ? (
+              <span className="chip whitespace-nowrap">
+                <span className="flame">🔥</span>
+                <span className="ml-1">连续 {streak} 天</span>
+              </span>
+            ) : (
+              <span className="chip whitespace-nowrap">今天开始吧</span>
+            )}
+            <span className="chip whitespace-nowrap">诗库 {poems.length} 首</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {streak > 0 ? (
-            <span className="chip">
-              <span className="flame">🔥</span>
-              <span className="ml-1">连续 {streak} 天</span>
-            </span>
-          ) : (
-            <span className="chip">今天开始吧</span>
-          )}
-          <span className="chip">诗库 {poems.length} 首</span>
-        </div>
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <span className="chip chip-active">
+            {plan.occasion.icon} 应景 · {plan.occasion.label}
+          </span>
+          <span>{plan.occasion.subtitle}</span>
+        </p>
       </header>
 
       <section className="card overflow-hidden">
@@ -135,22 +143,36 @@ export default function Today() {
 
       {plan.fresh.length > 0 && (
         <section>
-          <h2 className="section-title mb-2.5">今天的新诗</h2>
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <h2 className="section-title">今天的新诗</h2>
+            <span className="text-[11px] text-muted">
+              {plan.occasion.icon} {plan.occasion.label} 应景优先
+            </span>
+          </div>
           <div className="card divide-y divide-line">
             {plan.fresh.map((poem) => (
               <Link
                 key={poem.id}
                 to={`/learn/${poem.id}`}
-                className="flex items-center justify-between px-4 py-3.5"
+                className="flex items-center justify-between gap-3 px-4 py-3.5"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="font-poem text-xl">{poem.title}</p>
                   <p className="mt-0.5 text-xs text-muted">
                     {poem.dynasty} · {poem.author}
                     {poem.grade ? ` · ${poem.grade}` : ''}
                   </p>
                 </div>
-                <span className="text-xs text-muted">L{poem.level}</span>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <div className="flex flex-wrap justify-end gap-1">
+                    {(plan.freshReasons[poem.id] ?? []).slice(0, 3).map((reason) => (
+                      <span key={reason} className="chip chip-active chip-sm">
+                        {reason}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-[11px] text-muted">L{poem.level}</span>
+                </div>
               </Link>
             ))}
           </div>
