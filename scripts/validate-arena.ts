@@ -5,34 +5,35 @@ import { ARENA_MODES, buildArenaQuestion, isArenaAnswerCorrect } from '../src/li
 const errors: string[] = [];
 const fail = (message: string) => errors.push(message);
 const isNonEmpty = (value: string) => value.trim().length > 0;
+const isEmpty = (items: readonly unknown[]) => items.length === 0;
 
-if (bank.poetTitles.length === 0) fail('诗人称号素材为空');
+if (isEmpty(bank.poetTitles)) fail('诗人称号素材为空');
 for (const item of bank.poetTitles) {
   if (!isNonEmpty(item.title) || !isNonEmpty(item.author)) fail('诗人称号素材缺少称号或诗人');
 }
 
-if (bank.poetGroups.length === 0) fail('诗人组合素材为空');
+if (isEmpty(bank.poetGroups)) fail('诗人组合素材为空');
 for (const item of bank.poetGroups) {
   if (!isNonEmpty(item.name) || item.members.length < 2 || item.members.some((name) => !isNonEmpty(name))) {
     fail(`诗人组合素材不完整：${item.name || '未命名'}`);
   }
 }
 
-if (bank.poemFacts.length === 0) fail('诗名/首句素材为空');
+if (isEmpty(bank.poemFacts)) fail('诗名/首句素材为空');
 for (const item of bank.poemFacts) {
   if (!isNonEmpty(item.title) || !isNonEmpty(item.author) || !isNonEmpty(item.firstLine)) {
     fail(`诗名/首句素材不完整：${item.title || '未命名'}`);
   }
 }
 
-if (bank.poemEyes.length === 0) fail('诗眼素材为空');
+if (isEmpty(bank.poemEyes)) fail('诗眼素材为空');
 for (const item of bank.poemEyes) {
   if (!isNonEmpty(item.line) || !isNonEmpty(item.character) || !item.line.includes(item.character)) {
     fail(`诗眼字不在标注诗句中：${item.line || '未命名'}`);
   }
 }
 
-if (bank.flowerChars.length === 0) fail('飞花令字库为空');
+if (isEmpty(bank.flowerChars)) fail('飞花令字库为空');
 const poemLines = seedPoems.flatMap((poem) => poem.lines);
 for (const char of bank.flowerChars) {
   if ([...char].length !== 1 || !poemLines.some((line) => line.includes(char))) {

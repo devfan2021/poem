@@ -69,14 +69,14 @@ function shuffled<T>(items: T[]): T[] {
   return out;
 }
 
-function unique(items: string[]): string[] {
+function unique(items: readonly string[]): string[] {
   return [...new Set(items.filter(Boolean))];
 }
 
 function makeChoice(
   prompt: string,
-  correct: string[],
-  distractors: string[],
+  correct: readonly string[],
+  distractors: readonly string[],
   multi: boolean,
   explanation: string,
 ): ChoiceQuestion | null {
