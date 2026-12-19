@@ -50,7 +50,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quizOn: true,
 };
 
-export const SEED_VERSION = 9;
+export const SEED_VERSION = 10;
 
 export async function ensureSeeded(): Promise<void> {
   if ((await db.poems.count()) === 0) {
