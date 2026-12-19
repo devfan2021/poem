@@ -1,5 +1,4 @@
 import type { Comprehension } from './types';
-import { competitionComprehension } from './competitionPoems';
 
 /**
  * 每首诗的「理解难度」—— 与 types 里的 level（体裁/长度：五绝/七绝/律诗…）是两个独立维度。
@@ -10,7 +9,7 @@ import { competitionComprehension } from './competitionPoems';
  *   hard  难  —— 哲理抽象 / 用典多 / 家国情怀深沉 / 需历史背景（边塞报国、忧国忧民、政治抱负）
  *
  * 强制规则：
- *   1. 诗库里每首诗的 id 都必须在这里有一条，validate-poems 会拦截缺失。
+ *   1. 原内置诗必须在这里有一条；上传目录新增诗在 catalogPoems.ts 中维护，validate-poems 会拦截缺失。
  *   2. 新增诗时务必补齐 comprehension，并在 validate 里核对分布。
  *   3. 这是主观教学判断，允许按孩子实际情况调整；改这里 = 改筛选结果，不会动正文。
  */
@@ -59,6 +58,7 @@ export const COMPREHENSION: Record<string, Comprehension> = {
   huichong: 'easy', // 惠崇春江晚景
   sanqudaozhong: 'easy', // 三衢道中
   yijiangnan: 'easy', // 忆江南
+  'yijiangnan-2': 'mid', // 忆江南（其二，杭州典故与潮头画面）
   yuanri: 'easy', // 元日
   qingming: 'mid', // 清明（哀思）
   jiuyuejiuri: 'mid', // 九月九日忆山东兄弟（思乡）
@@ -141,7 +141,7 @@ export const COMPREHENSION: Record<string, Comprehension> = {
   'qingpingle-huang': 'mid', // 清平乐（春归何处，惜春）
   changgexing: 'hard', // 长歌行（光阴哲理）
 
-  // ===== 扩展诗库 第 1 批（28 首）=====
+  // ===== 扩展诗库 第 1 批及目录拆分补充 =====
   zhuliguan: 'easy', // 竹里馆（静景，极短）
   'xiangsi-wangwei': 'easy', // 相思（红豆咏物）
   emeishanyuege: 'mid', // 峨眉山月歌（地名多，思乡）
@@ -170,5 +170,4 @@ export const COMPREHENSION: Record<string, Comprehension> = {
   songyouren: 'mid', // 送友人（送别）
   'yewang-wangji': 'hard', // 野望（采薇典故+隐逸）
   youshanxicun: 'mid', // 游山西村（哲理）
-  ...competitionComprehension,
 };

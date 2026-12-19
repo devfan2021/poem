@@ -4,11 +4,8 @@ import { expansionPoems } from './expansionPoems';
 import { poemMeta } from './poemMeta';
 import { bookGrade } from './bookGrade';
 import { COMPREHENSION } from './comprehension';
-import {
-  competitionBookGrade,
-  competitionPoemMeta,
-  competitionPoems,
-} from './competitionPoems';
+import { competitionPoems } from './competitionPoems';
+import { catalogPoems } from './catalogPoems';
 
 /**
  * 首批诗库：部编版小学一上至三下教材内古诗（44 首）。
@@ -589,16 +586,27 @@ const lowerGradePoems: PoemSeed[] = [
   },
 ];
 
-/** 完整诗库：原有诗词 + 比赛题库中去重补入的诗词 */
+/** 完整诗库：原有诗词与上传目录共用同一套打卡 ID、正文和标签。 */
 export const seedPoems: Poem[] = [
   ...lowerGradePoems,
   ...remainingPoems,
   ...expansionPoems,
   ...competitionPoems,
-].map((p) => ({
-  ...p,
-  season: poemMeta[p.id]?.season ?? competitionPoemMeta[p.id]?.season ?? null,
-  genre: poemMeta[p.id]?.genre ?? competitionPoemMeta[p.id]?.genre ?? '山水田园',
-  schoolGrade: bookGrade[p.id] ?? competitionBookGrade[p.id] ?? null,
-  comprehension: COMPREHENSION[p.id] ?? 'mid',
-}));
+].map((p) => {
+  const catalog = catalogPoems[p.id];
+  const genre = catalog?.genre ?? poemMeta[p.id]?.genre;
+  const comprehension = catalog?.comprehension ?? COMPREHENSION[p.id];
+  if (!genre) throw new Error(`诗库缺少题材标签：${p.id}`);
+  if (!comprehension) throw new Error(`诗库缺少理解难度：${p.id}`);
+
+  return {
+    ...p,
+    source: p.source === '课内' || catalog?.source === '课内' ? '课内' : '拓展',
+    grade: catalog?.grade || p.grade,
+    schoolGrade: catalog?.schoolGrade ?? bookGrade[p.id] ?? null,
+    themes: [...new Set([...p.themes, ...(catalog?.themes ?? [])])],
+    season: catalog?.season !== undefined ? catalog.season : poemMeta[p.id]?.season ?? null,
+    genre,
+    comprehension,
+  };
+});

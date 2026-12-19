@@ -55,6 +55,7 @@ export const bookGrade: Record<string, SchoolGrade> = {
   huichong: 3,
   sanqudaozhong: 3,
   yijiangnan: 3,
+  'yijiangnan-2': 3,
   yuanri: 3,
   qingming: 3,
   jiuyuejiuri: 3,

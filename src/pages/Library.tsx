@@ -110,7 +110,7 @@ export default function Library() {
     return <p className="py-24 text-center text-sm text-muted">正在打开诗库…</p>;
   }
 
-  const shown = filtered.slice(0, 200);
+  const shown = filtered;
   const anyFilter = level !== 'all' || genre !== 'all' || season !== 'all' || schoolGrade !== 'all' || comprehension !== 'all' || author !== 'all' || status !== 'all' || !!query.trim();
   const clearAll = () => {
     setLevel('all');
@@ -352,9 +352,6 @@ export default function Library() {
         </div>
       )}
 
-      {filtered.length > shown.length && (
-        <p className="text-center text-xs text-muted">先显示前 {shown.length} 首，用筛选缩小范围更快</p>
-      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { seedPoems } from '../src/data/seedPoems';
 import { competitionPoems } from '../src/data/competitionPoems';
 import { COMPREHENSION } from '../src/data/comprehension';
+import { catalogPoems } from '../src/data/catalogPoems';
 import type { Comprehension, Genre, Poem, SchoolGrade, Season } from '../src/data/types';
 import { toPinyinChars } from '../src/lib/pinyin';
 
@@ -11,7 +12,7 @@ const ids = new Set<string>();
 const REQUIRED: Array<keyof Poem> = ['id', 'title', 'author', 'dynasty', 'level', 'source', 'lines'];
 const VALID_SEASONS: Season[] = ['春', '夏', '秋', '冬'];
 const VALID_GRADES: SchoolGrade[] = [1, 2, 3, 4, 5, 6];
-const VALID_GENRES: Genre[] = ['山水田园', '边塞征战', '咏物言志', '羁旅思乡', '赠友送别', '节日民俗', '童趣生活', '哲理励志'];
+const VALID_GENRES: Genre[] = ['山水田园', '边塞征战', '咏物言志', '羁旅思乡', '赠友送别', '节日民俗', '童趣生活', '哲理励志', '咏史怀古', '爱情相思', '忧民讽喻', '隐逸闲适', '咏怀抒情', '亲情家庭'];
 const VALID_COMPREHENSIONS: Comprehension[] = ['easy', 'mid', 'hard'];
 const COMPREHENSION_LABEL: Record<Comprehension, string> = { easy: '易', mid: '中', hard: '难' };
 const importedIds = new Set(competitionPoems.map((poem) => poem.id));
@@ -45,7 +46,14 @@ for (const poem of seedPoems) {
   if (poem.schoolGrade != null && !VALID_GRADES.includes(poem.schoolGrade)) errors.push(`${label}：schoolGrade 非法（${poem.schoolGrade}）`);
   if (!poem.genre || !VALID_GENRES.includes(poem.genre)) errors.push(`${label}：genre 缺失或非法（${poem.genre}）`);
   if (!poem.comprehension || !VALID_COMPREHENSIONS.includes(poem.comprehension)) errors.push(`${label}：comprehension 缺失或非法（${poem.comprehension}）`);
-  if (!(poem.id in COMPREHENSION)) errors.push(`${label}：comprehension.ts 缺少该 id 的映射（${poem.id}），不能依赖兜底默认值`);
+  if (importedIds.has(poem.id)) {
+    const catalog = catalogPoems[poem.id];
+    if (!catalog?.genre) errors.push(`${label}：catalogPoems.ts 缺少该导入诗的题材（${poem.id}）`);
+    if (catalog && !('season' in catalog)) errors.push(`${label}：catalogPoems.ts 缺少该导入诗的季节（${poem.id}）`);
+    if (!catalog?.comprehension) errors.push(`${label}：catalogPoems.ts 缺少该导入诗的理解难度（${poem.id}）`);
+  } else if (!(poem.id in COMPREHENSION)) {
+    errors.push(`${label}：comprehension.ts 缺少该 id 的映射（${poem.id}），不能依赖兜底默认值`);
+  }
 
   if (importedIds.has(poem.id)) {
     const text = normalizeText(poem.lines.join(''));
@@ -66,7 +74,31 @@ for (const poem of seedPoems) {
 
 }
 
+// 上传目录逐条覆盖：255 个唯一目录 ID，P0083 因含两首《忆江南》关联两个打卡 ID。
+const expectedCatalogIds = Array.from({ length: 255 }, (_, index) => `P${String(index).padStart(4, '0')}`);
+const catalogLinks = Object.entries(catalogPoems).flatMap(([poemId, meta]) =>
+  meta.catalogIds.map((catalogId) => ({ poemId, catalogId })),
+);
+const coveredCatalogIds = new Set(catalogLinks.map((link) => link.catalogId));
+for (const catalogId of expectedCatalogIds) {
+  if (!coveredCatalogIds.has(catalogId)) errors.push(`上传目录 ${catalogId} 尚未映射到打卡诗库`);
+}
+for (const link of catalogLinks) {
+  if (!expectedCatalogIds.includes(link.catalogId)) errors.push(`目录映射含未知上传 ID：${link.catalogId}`);
+  if (!ids.has(link.poemId)) errors.push(`目录 ${link.catalogId} 指向不存在的打卡诗 ID：${link.poemId}`);
+}
+const catalogIdCounts = new Map<string, number>();
+for (const link of catalogLinks) catalogIdCounts.set(link.catalogId, (catalogIdCounts.get(link.catalogId) ?? 0) + 1);
+const unexpectedSharedIds = [...catalogIdCounts].filter(([catalogId, count]) => count > 1 && catalogId !== 'P0083');
+if (unexpectedSharedIds.length > 0) errors.push(`目录 ID 被意外映射到多首诗：${unexpectedSharedIds.map(([id]) => id).join('、')}`);
+if (catalogIdCounts.get('P0083') !== 2) errors.push('P0083 应分别映射《忆江南》前两首');
+if (Object.keys(catalogPoems).length !== 255) errors.push(`目录应映射 255 个打卡诗 ID，当前为 ${Object.keys(catalogPoems).length}`);
+for (const poem of competitionPoems) {
+  if (!catalogPoems[poem.id]) errors.push(`导入诗 ${poem.id} 缺少上传目录映射`);
+}
+
 console.log(`诗库共 ${seedPoems.length} 首`);
+console.log(`上传目录：${expectedCatalogIds.length} 条 · 打卡映射 ${Object.keys(catalogPoems).length} 首 · 目录关联 ${catalogLinks.length} 条`);
 console.log(`级别分布：${[1, 2, 3, 4, 5].map((lv) => `L${lv} ${seedPoems.filter((p) => p.level === lv).length}`).join(' · ')}`);
 console.log(
   `季节分布：${VALID_SEASONS.map((s) => `${s} ${seedPoems.filter((p) => p.season === s).length}`).join(' · ')} · 不限 ${seedPoems.filter((p) => !p.season).length}`,

@@ -42,7 +42,7 @@ function parseComprehension(value: string): Comprehension {
   return 'mid';
 }
 
-const GENRES: Genre[] = ['山水田园', '边塞征战', '咏物言志', '羁旅思乡', '赠友送别', '节日民俗', '童趣生活', '哲理励志'];
+const GENRES: Genre[] = ['山水田园', '边塞征战', '咏物言志', '羁旅思乡', '赠友送别', '节日民俗', '童趣生活', '哲理励志', '咏史怀古', '爱情相思', '忧民讽喻', '隐逸闲适', '咏怀抒情', '亲情家庭'];
 const SEASONS: Season[] = ['春', '夏', '秋', '冬'];
 
 function parseSeason(value: string, themes: string[]): Season | null {
@@ -65,12 +65,18 @@ function parseGenre(value: string, themes: string[]): Genre {
     if (hit) return hit;
   }
   if (themes.some((t) => t.includes('边塞') || t.includes('爱国'))) return '边塞征战';
+  if (themes.some((t) => t.includes('忧民') || t.includes('讽刺') || t.includes('讽喻') || t.includes('悯农'))) return '忧民讽喻';
+  if (themes.some((t) => t.includes('咏史') || t.includes('怀古'))) return '咏史怀古';
+  if (themes.some((t) => t.includes('爱情') || t.includes('相思'))) return '爱情相思';
+  if (themes.some((t) => t.includes('亲情') || t.includes('母爱') || t.includes('家庭'))) return '亲情家庭';
   if (themes.some((t) => t.includes('咏物'))) return '咏物言志';
   if (themes.some((t) => t.includes('思乡') || t.includes('咏月'))) return '羁旅思乡';
   if (themes.some((t) => t.includes('送别') || t.includes('友情'))) return '赠友送别';
   if (themes.some((t) => t.includes('节日') || t.includes('神话') || t.includes('春节'))) return '节日民俗';
-  if (themes.some((t) => t.includes('童趣') || t.includes('悯农') || t.includes('母爱') || t.includes('惜粮'))) return '童趣生活';
-  if (themes.some((t) => t.includes('哲理') || t.includes('励志') || t.includes('隐逸'))) return '哲理励志';
+  if (themes.some((t) => t.includes('童趣'))) return '童趣生活';
+  if (themes.some((t) => t.includes('隐逸') || t.includes('闲适'))) return '隐逸闲适';
+  if (themes.some((t) => t.includes('咏怀') || t.includes('愁思') || t.includes('惜春'))) return '咏怀抒情';
+  if (themes.some((t) => t.includes('哲理') || t.includes('励志'))) return '哲理励志';
   return '山水田园';
 }
 

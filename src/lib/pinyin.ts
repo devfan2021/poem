@@ -19,7 +19,7 @@ customPinyin({
   华叶: 'huā yè',
   朝露: 'zhāo lù',
   再少: 'zài shào',
-  当银铮: 'dàng yín zhēng',
+  当银钲: 'dàng yín zhēng',
   场圃: 'cháng pǔ',
   坚劲: 'jiān jìng',
   去那边: 'qù nǎ biān',

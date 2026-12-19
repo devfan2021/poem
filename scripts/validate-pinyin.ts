@@ -96,9 +96,9 @@ const CASES: PinyinCase[] = [
   { line: '才了蚕桑又插田。', phrase: '才了', py: 'cái liǎo' },
   // 少：年少读 shào
   { line: '少小离家老大回，', phrase: '少小', py: 'shào xiǎo' },
-  // 当：应当读 dāng（「当作」读 dàng，「当银铮」即取此义）
+  // 当：应当读 dāng（「当作」读 dàng，「当银钲」即取此义）
   { line: '生当作人杰，', phrase: '生当', py: 'shēng dāng' },
-  { line: '彩丝穿取当银铮。', phrase: '取当', py: 'qǔ dàng' },
+  { line: '彩丝穿取当银钲。', phrase: '取当', py: 'qǔ dàng' },
 ];
 
 const allLines = new Set<string>();

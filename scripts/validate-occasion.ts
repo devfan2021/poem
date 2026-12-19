@@ -247,7 +247,7 @@ expectFirst(2026, 4, 5, 'qingming', ['清明', '春天'], '清明');
 expectFirst(2026, 4, 4, 'hanshi', ['寒食', '春天'], '寒食');
 expectFirst(2026, 2, 17, 'yuanri', ['春节', '春天'], '春节');
 expectFirst(2026, 10, 18, 'jiuyuejiuri', ['重阳', '秋天'], '重阳');
-expectFirst(2026, 12, 7, 'jiangxue', ['大雪', '冬天'], '大雪');
+expectFirst(2026, 12, 7, 'saixiaqu', ['大雪', '冬天'], '大雪');
 
 // 清明当日：《清明》《寒食》应排最前两位（节日跨级）
 const qingmingPlan = planOn(2026, 4, 5);
