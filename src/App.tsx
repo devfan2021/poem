@@ -5,6 +5,7 @@ import Knowledge from './pages/Knowledge';
 import KnowledgeLesson from './pages/KnowledgeLesson';
 import Learn from './pages/Learn';
 import Library from './pages/Library';
+import Arena from './pages/Arena';
 import Parent from './pages/Parent';
 import Play from './pages/Play';
 import Review from './pages/Review';
@@ -23,6 +24,7 @@ export default function App() {
             <Route path="/knowledge" element={<Knowledge />} />
             <Route path="/knowledge/:id" element={<KnowledgeLesson />} />
             <Route path="/play" element={<Play />} />
+            <Route path="/arena" element={<Arena />} />
             <Route path="/parent" element={<Parent />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

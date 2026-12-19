@@ -50,7 +50,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quizOn: true,
 };
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 export async function ensureSeeded(): Promise<void> {
   if ((await db.poems.count()) === 0) {
@@ -63,7 +63,7 @@ export async function ensureSeeded(): Promise<void> {
     return;
   }
 
-  // 诗库有更新时增量补入，不改动已有复习记录
+  // 诗库有更新时增量补入，不改动已有复习记录或其它用户数据
   if ((settings.seedVersion ?? 1) < SEED_VERSION) {
     await db.poems.bulkPut(seedPoems);
     await db.settings.put({ ...settings, seedVersion: SEED_VERSION });

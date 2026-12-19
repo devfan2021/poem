@@ -275,12 +275,16 @@ export default function Learn() {
 
           <details className="card px-4 py-3">
             <summary className="cursor-pointer text-sm font-medium">这句诗是什么意思</summary>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{poem.translation || '暂未填写译文'}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {poem.translation || '这首诗的白话解释暂未整理。'}
+            </p>
           </details>
 
           <details className="card px-4 py-3">
             <summary className="cursor-pointer text-sm font-medium">怎么记住它</summary>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{poem.hint || '先读三遍，再闭上眼睛想画面'}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {poem.hint || '可以先读几遍，想象诗里的画面，再合上原文试着背一遍。'}
+            </p>
           </details>
 
           <Recorder key={poem.id} poemId={poem.id} />

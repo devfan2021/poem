@@ -1,4 +1,5 @@
 import type { Comprehension } from './types';
+import { competitionComprehension } from './competitionPoems';
 
 /**
  * 每首诗的「理解难度」—— 与 types 里的 level（体裁/长度：五绝/七绝/律诗…）是两个独立维度。
@@ -169,4 +170,5 @@ export const COMPREHENSION: Record<string, Comprehension> = {
   songyouren: 'mid', // 送友人（送别）
   'yewang-wangji': 'hard', // 野望（采薇典故+隐逸）
   youshanxicun: 'mid', // 游山西村（哲理）
+  ...competitionComprehension,
 };

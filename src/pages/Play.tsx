@@ -223,6 +223,14 @@ export default function Play() {
         )}
       </section>
 
+      <Link to="/arena" className="card flex items-center justify-between gap-3 p-4">
+        <div>
+          <p className="font-medium">诗词训练场</p>
+          <p className="mt-1 text-xs text-muted">接句、诗人称号、诗眼、多选、飞花令等比赛题型</p>
+        </div>
+        <span className="shrink-0 text-sm text-cinnabar">开始训练 →</span>
+      </Link>
+
       <Link to="/" className="btn btn-ghost w-full">
         回今日
       </Link>

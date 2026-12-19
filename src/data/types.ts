@@ -16,7 +16,7 @@ export type Genre =
   | '童趣生活'
   | '哲理励志';
 
-/** 学校年级（1–6），依据《古诗文书》目录归类；不在该书目录里的拓展诗为 null */
+/** 学校年级（1–6），依据诗库来源的册次归类；没有年级信息时为 null */
 export type SchoolGrade = 1 | 2 | 3 | 4 | 5 | 6;
 
 /**
@@ -27,7 +27,7 @@ export type SchoolGrade = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export type Comprehension = 'easy' | 'mid' | 'hard';
 
-/** 原始种子诗的字面量类型：season/genre/schoolGrade/comprehension 由 poemMeta/bookGrade/comprehension 在合并时注入 */
+/** 原始种子诗的字面量类型：season/genre/schoolGrade/comprehension 由诗库元数据在合并时注入 */
 export type PoemSeed = Omit<Poem, 'season' | 'genre' | 'schoolGrade' | 'comprehension'>;
 
 export interface Poem {
@@ -40,7 +40,7 @@ export interface Poem {
   source: PoemSource;
   /** 部编版册次，如「二上」；拓展诗可留空 */
   grade: string;
-  /** 学校年级（1–6），按《古诗文书》目录归类；不在该书目录的拓展诗为 null */
+  /** 学校年级（1–6），按诗库来源的册次归类；没有年级信息时为 null */
   schoolGrade: SchoolGrade | null;
   themes: string[];
   /** 季节维度，无明确季节为 null */
