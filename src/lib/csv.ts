@@ -26,8 +26,21 @@ function parseSchoolGrade(value: string): SchoolGrade | null {
   const v = value.trim();
   if (!v) return null;
   const n = parseInt(v, 10);
-  if (n >= 1 && n <= 6) return n as SchoolGrade;
-  const map: Record<string, SchoolGrade> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
+  if (n >= 1 && n <= 9) return n as SchoolGrade;
+  const map: Record<string, SchoolGrade> = {
+    初一: 7,
+    初二: 8,
+    初三: 9,
+    一: 1,
+    二: 2,
+    三: 3,
+    四: 4,
+    五: 5,
+    六: 6,
+    七: 7,
+    八: 8,
+    九: 9,
+  };
   for (const [k, g] of Object.entries(map)) {
     if (v.includes(k)) return g;
   }

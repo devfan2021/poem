@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { SHOW_ADMIN_TOOLS } from '../lib/features';
-import type { Poem, Settings } from '../data/types';
+import type { Poem, SchoolGrade, Settings } from '../data/types';
 import { addDaysStr, todayStr } from '../lib/date';
 import { isMastered } from '../lib/srs';
 import { importPoems, parsePoemCsv } from '../lib/csv';
@@ -194,19 +194,25 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
 
   const learnedIds = new Set(reviews.map((r) => r.poemId));
 
-  const probeGroups: { label: string; poems: Poem[] }[] = ['1年级', '2年级', '3年级', '4年级', '5年级', '6年级', '拓展']
-    .map((label, idx) => ({
-      label,
-      poems: poems
-        .filter((p) => (idx === 6 ? p.schoolGrade === null : p.schoolGrade === idx + 1))
-        .sort(
-          (a, b) =>
-            a.grade.localeCompare(b.grade) ||
-            a.level - b.level ||
-            a.title.localeCompare(b.title, 'zh'),
-        ),
-    }))
-    .filter((g) => g.poems.length > 0);
+  const sortProbePoems = (list: Poem[]) =>
+    list.sort(
+      (a, b) =>
+        a.grade.localeCompare(b.grade) ||
+        a.level - b.level ||
+        a.title.localeCompare(b.title, 'zh'),
+    );
+
+  const probeGrades: SchoolGrade[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const probeGroups: { label: string; poems: Poem[] }[] = [
+    ...probeGrades.map((g) => ({
+      label: `${g}年级`,
+      poems: sortProbePoems(poems.filter((p) => p.schoolGrade === g)),
+    })),
+    {
+      label: '未分年级',
+      poems: sortProbePoems(poems.filter((p) => p.schoolGrade === null)),
+    },
+  ].filter((g) => g.poems.length > 0);
 
   function toggleProbePoem(id: string) {
     if (learnedIds.has(id)) return;
