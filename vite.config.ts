@@ -33,7 +33,7 @@ function buildTime(): string {
 }
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? '/poem-study/' : '/',
+  base: process.env.GITHUB_ACTIONS ? '/poem/' : '/',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __GIT_SHA__: JSON.stringify(gitSha()),
