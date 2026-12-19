@@ -5,7 +5,7 @@ import type { PoemSeed } from './types';
  * 按「短、画面强、好朗读、少典故」筛选，供已背完小学课内的孩子继续爬坡。
  *
  * 约定：
- *   - source 统一为「拓展」；grade 留空（无小学册次）；schoolGrade 由 bookGrade 兜底为 null。
+ *   - 拓展诗无明确册次时 grade 留空；schoolGrade 由目录或建议适读年级补充。
  *   - season / genre / comprehension 集中维护在 poemMeta.ts 与 comprehension.ts。
  *   - 同名不同首要注意区分：己亥杂诗·其五、卜算子·咏梅（陆游）等，id 必须独立。
  */

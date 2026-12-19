@@ -9,7 +9,7 @@ import type { SchoolGrade } from './types';
  *   四年级 48–71 ｜ 五年级 72–99 ｜ 六年级 100–108
  *
  * 注意：书的编排 ≠ 部编版册次。例如「回乡偶书」册次是二上，但在这本书里排在六年级（107）。
- * 因此 schoolGrade 以这本书的目录为准，单独维护，不从 grade 推导。
+ * 有书目录映射时优先使用；其余明确标出一上至九下的诗词，由合并流程按册次补充。
  */
 export const bookGrade: Record<string, SchoolGrade> = {
   // 一年级 1–13
@@ -115,4 +115,56 @@ export const bookGrade: Record<string, SchoolGrade> = {
   chunri: 6,
   'huixiang-oushu': 6,
   langtaosha: 6,
+};
+
+const BOOK_GRADE_BY_NUMERAL: Record<string, SchoolGrade> = {
+  一: 1,
+  二: 2,
+  三: 3,
+  四: 4,
+  五: 5,
+  六: 6,
+  七: 7,
+  八: 8,
+  九: 9,
+};
+
+/** 从明确的一上至九下册次提取年级；「课外」、空值和建议年级不参与推导。 */
+export function schoolGradeFromBook(book: string): SchoolGrade | null {
+  const match = /^([一二三四五六七八九])[上下]$/.exec(book);
+  return match ? BOOK_GRADE_BY_NUMERAL[match[1]] ?? null : null;
+}
+
+/**
+ * book 为「课外」或空白的拓展诗，按篇幅、理解难度与常见学习阶段补充建议适读年级。
+ * 仅用于年级筛选，不表示对应年级教材收录；grade 和 source 仍保留原目录口径。
+ */
+export const recommendedSchoolGrade: Record<string, SchoolGrade> = {
+  // 小学拓展
+  xianjuchuxia: 3,
+  'qiuxi-dumu': 5,
+  zhouguoanren: 5,
+  'competition-p0244': 5, // 送春
+  'competition-p0246': 5, // 秋夜寄邱二十二员外
+  'competition-p0245': 6, // 清平乐·六盘山
+
+  // 七年级拓展
+  'competition-p0247': 7, // 长安遇冯著
+  'competition-p0248': 7, // 寄全椒山中道士
+
+  // 八年级拓展
+  'competition-p0237': 8, // 相见欢
+  'competition-p0249': 8, // 长安春望
+  'competition-p0250': 8, // 晚次鄂州
+  'competition-p0253': 8, // 渡百里湖
+
+  // 九年级拓展：长词、长篇叙事或需要较深背景
+  'competition-p0238': 9, // 虞美人
+  'competition-p0239': 9, // 雨霖铃
+  'competition-p0240': 9, // 念奴娇·赤壁怀古
+  'competition-p0241': 9, // 青玉案·元夕
+  'competition-p0242': 9, // 春江花月夜（节选）
+  'competition-p0251': 9, // 苏幕遮·怀旧
+  'competition-p0252': 9, // 琵琶行（节选）
+  'competition-p0254': 9, // 孔雀东南飞（节选）
 };

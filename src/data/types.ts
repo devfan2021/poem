@@ -22,8 +22,8 @@ export type Genre =
   | '咏怀抒情'
   | '亲情家庭';
 
-/** 学校年级（1–6），依据诗库来源的册次归类；没有年级信息时为 null */
-export type SchoolGrade = 1 | 2 | 3 | 4 | 5 | 6;
+/** 学校年级（1–9），按教材册次或拓展诗建议适读年级归类；未标时为 null */
+export type SchoolGrade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 /**
  * 理解难度：针对小学低年级孩子的理解力打标（与 level「体裁/长度」是两个独立维度）。
@@ -46,7 +46,7 @@ export interface Poem {
   source: PoemSource;
   /** 部编版册次，如「二上」；拓展诗可留空 */
   grade: string;
-  /** 学校年级（1–6），按诗库来源的册次归类；没有年级信息时为 null */
+  /** 学校年级（1–9），教材诗按册次，课外拓展诗按建议适读年级；未标时为 null */
   schoolGrade: SchoolGrade | null;
   themes: string[];
   /** 季节维度，无明确季节为 null */

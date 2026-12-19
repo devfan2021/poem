@@ -11,7 +11,7 @@ const ids = new Set<string>();
 
 const REQUIRED: Array<keyof Poem> = ['id', 'title', 'author', 'dynasty', 'level', 'source', 'lines'];
 const VALID_SEASONS: Season[] = ['春', '夏', '秋', '冬'];
-const VALID_GRADES: SchoolGrade[] = [1, 2, 3, 4, 5, 6];
+const VALID_GRADES: SchoolGrade[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const VALID_GENRES: Genre[] = ['山水田园', '边塞征战', '咏物言志', '羁旅思乡', '赠友送别', '节日民俗', '童趣生活', '哲理励志', '咏史怀古', '爱情相思', '忧民讽喻', '隐逸闲适', '咏怀抒情', '亲情家庭'];
 const VALID_COMPREHENSIONS: Comprehension[] = ['easy', 'mid', 'hard'];
 const COMPREHENSION_LABEL: Record<Comprehension, string> = { easy: '易', mid: '中', hard: '难' };
@@ -105,7 +105,7 @@ console.log(
 );
 console.log(`题材分布：${VALID_GENRES.map((g) => `${g} ${seedPoems.filter((p) => p.genre === g).length}`).join(' · ')}`);
 console.log(
-  `年级分布：${VALID_GRADES.map((g) => `${g}年级 ${seedPoems.filter((p) => p.schoolGrade === g).length}`).join(' · ')} · 拓展(未标) ${seedPoems.filter((p) => p.schoolGrade == null).length}`,
+  `年级分布：${VALID_GRADES.map((g) => `${g}年级 ${seedPoems.filter((p) => p.schoolGrade === g).length}`).join(' · ')} · 未标年级 ${seedPoems.filter((p) => p.schoolGrade == null).length}`,
 );
 console.log(
   `理解难度分布：${VALID_COMPREHENSIONS.map((c) => `${COMPREHENSION_LABEL[c]} ${seedPoems.filter((p) => p.comprehension === c).length}`).join(' · ')}`,

@@ -13,8 +13,8 @@ type StatusFilter = 'all' | StatusKey;
 type GenreFilter = 'all' | Genre;
 type SeasonFilter = 'all' | Season | 'none';
 type SchoolGradeFilter = 'all' | SchoolGrade | 'none';
-const SCHOOL_GRADES: SchoolGrade[] = [1, 2, 3, 4, 5, 6];
-const SCHOOL_GRADE_LABEL: Record<SchoolGrade, string> = { 1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级', 6: '六年级' };
+const SCHOOL_GRADES: SchoolGrade[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const SCHOOL_GRADE_LABEL: Record<SchoolGrade, string> = { 1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级', 6: '六年级', 7: '七年级', 8: '八年级', 9: '九年级' };
 type ComprehensionFilter = 'all' | Comprehension;
 const COMPREHENSIONS: Comprehension[] = ['easy', 'mid', 'hard'];
 const COMPREHENSION_LABEL: Record<Comprehension, string> = { easy: '易', mid: '中', hard: '难' };
@@ -196,7 +196,7 @@ export default function Library() {
           </button>
         ))}
         <button type="button" className={`chip ${schoolGrade === 'none' ? 'chip-active' : ''}`} onClick={() => setSchoolGrade('none')}>
-          拓展(未标)
+          未标年级
         </button>
       </div>
 

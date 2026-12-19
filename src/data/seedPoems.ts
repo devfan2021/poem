@@ -2,7 +2,7 @@ import type { Poem, PoemSeed } from './types';
 import { remainingPoems } from './remainingPoems';
 import { expansionPoems } from './expansionPoems';
 import { poemMeta } from './poemMeta';
-import { bookGrade } from './bookGrade';
+import { bookGrade, recommendedSchoolGrade, schoolGradeFromBook } from './bookGrade';
 import { COMPREHENSION } from './comprehension';
 import { competitionPoems } from './competitionPoems';
 import { catalogPoems } from './catalogPoems';
@@ -599,11 +599,13 @@ export const seedPoems: Poem[] = [
   if (!genre) throw new Error(`诗库缺少题材标签：${p.id}`);
   if (!comprehension) throw new Error(`诗库缺少理解难度：${p.id}`);
 
+  const grade = catalog?.grade || p.grade;
+
   return {
     ...p,
     source: p.source === '课内' || catalog?.source === '课内' ? '课内' : '拓展',
-    grade: catalog?.grade || p.grade,
-    schoolGrade: catalog?.schoolGrade ?? bookGrade[p.id] ?? null,
+    grade,
+    schoolGrade: catalog?.schoolGrade ?? bookGrade[p.id] ?? schoolGradeFromBook(grade) ?? recommendedSchoolGrade[p.id] ?? null,
     themes: [...new Set([...p.themes, ...(catalog?.themes ?? [])])],
     season: catalog?.season !== undefined ? catalog.season : poemMeta[p.id]?.season ?? null,
     genre,
