@@ -128,6 +128,44 @@ export default function Today() {
         </div>
       </section>
 
+      {plan.fresh.length > 0 && (
+        <section>
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <h2 className="section-title">今天的新诗</h2>
+            <span className="text-[11px] text-muted">
+              {plan.occasion.icon} {plan.occasion.label} 应景优先
+            </span>
+          </div>
+          <div className="card divide-y divide-line">
+            {plan.fresh.map((poem) => (
+              <Link
+                key={poem.id}
+                to={`/learn/${poem.id}`}
+                className="flex items-center justify-between gap-3 px-4 py-3.5"
+              >
+                <div className="min-w-0">
+                  <p className="font-poem text-xl">{poem.title}</p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    {poem.dynasty} · {poem.author}
+                    {poem.grade ? ` · ${poem.grade}` : ''}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <div className="flex flex-wrap justify-end gap-1">
+                    {(plan.freshReasons[poem.id] ?? []).slice(0, 3).map((reason) => (
+                      <span key={reason} className="chip chip-active chip-sm">
+                        {reason}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-[11px] text-muted">L{poem.level}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="card p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -218,66 +256,7 @@ export default function Today() {
         </p>
       </section>
 
-      <CollectionProgress poems={poems} reviews={reviews} />
-
-      {plan.fresh.length > 0 && (
-        <section>
-          <div className="mb-2.5 flex items-center justify-between gap-2">
-            <h2 className="section-title">今天的新诗</h2>
-            <span className="text-[11px] text-muted">
-              {plan.occasion.icon} {plan.occasion.label} 应景优先
-            </span>
-          </div>
-          <div className="card divide-y divide-line">
-            {plan.fresh.map((poem) => (
-              <Link
-                key={poem.id}
-                to={`/learn/${poem.id}`}
-                className="flex items-center justify-between gap-3 px-4 py-3.5"
-              >
-                <div className="min-w-0">
-                  <p className="font-poem text-xl">{poem.title}</p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {poem.dynasty} · {poem.author}
-                    {poem.grade ? ` · ${poem.grade}` : ''}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <div className="flex flex-wrap justify-end gap-1">
-                    {(plan.freshReasons[poem.id] ?? []).slice(0, 3).map((reason) => (
-                      <span key={reason} className="chip chip-active chip-sm">
-                        {reason}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="text-[11px] text-muted">L{poem.level}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section>
-        <h2 className="section-title mb-2.5">学习进度</h2>
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="card px-3 py-3 text-center">
-            <p className="text-xl font-semibold tabular-nums">{reviews.length}</p>
-            <p className="mt-1 text-[11px] text-muted">已学</p>
-          </div>
-          <div className="card px-3 py-3 text-center">
-            <p className="text-xl font-semibold tabular-nums text-jade">{mastered}</p>
-            <p className="mt-1 text-[11px] text-muted">已掌握</p>
-          </div>
-          <div className="card px-3 py-3 text-center">
-            <p className="text-xl font-semibold tabular-nums">{plan.dueTotal}</p>
-            <p className="mt-1 text-[11px] text-muted">待复习</p>
-          </div>
-        </div>
-        <p className="mt-2.5 text-xs leading-relaxed text-muted">
-          已掌握 = 间隔超过 60 天仍能背出。数字不必每天涨，复习不塌才重要。
-        </p>
-      </section>
+      <CollectionProgress poems={poems} reviews={reviews} variant="strip" />
 
       <PenguinPet />
       <CheckinWatcher

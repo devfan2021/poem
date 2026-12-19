@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import CollectionProgress from '../components/CollectionProgress';
 import PoemCard from '../components/PoemCard';
 import { db } from '../db/db';
 import type { Comprehension, Genre, Level, SchoolGrade, Season } from '../data/types';
@@ -131,6 +132,8 @@ export default function Library() {
           <h1 className="mt-1 font-poem text-3xl">诗库</h1>
         </div>
       </header>
+
+      <CollectionProgress poems={poems} reviews={reviews} collapsible />
 
       <Link
         to="/knowledge"
