@@ -39,6 +39,8 @@ export default function Learn() {
   const [phase, setPhase] = useState<Phase>('study');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [verification, setVerification] = useState<VerificationRecord | null>(null);
+  const [hintStep, setHintStep] = useState(0);
+  const [hintLine, setHintLine] = useState(0);
   const pinyinInitialized = useRef(false);
 
   useEffect(() => {
@@ -54,6 +56,8 @@ export default function Learn() {
     setPhase('study');
     setQuestions([]);
     setVerification(null);
+    setHintStep(0);
+    setHintLine(0);
   }, [id]);
 
   if (!poem) {
@@ -100,6 +104,8 @@ export default function Learn() {
   }
 
   function startRecite() {
+    setHintStep(0);
+    setHintLine(0);
     setPhase('recite');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -131,6 +137,8 @@ export default function Learn() {
     setResult(null);
     setVerification(null);
     setQuestions([]);
+    setHintStep(0);
+    setHintLine(0);
     setPhase('recite');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -144,6 +152,10 @@ export default function Learn() {
   const dueText = days <= 0 ? '今天' : days === 1 ? '明天' : `${days} 天后`;
   const speechSupported = canSpeak();
   const image = poemImageUrl(poem.id, 'full');
+  const firstChars = poem.lines
+    .map((line) => line.trim().match(/[\u4e00-\u9fa5A-Za-z0-9]/)?.[0] ?? '')
+    .filter(Boolean);
+  const hasHint = !!poem.hint.trim();
 
   const titleBlock = (
     <div className="text-center">
@@ -232,6 +244,86 @@ export default function Learn() {
           <button type="button" className="btn btn-primary w-full" onClick={startCheck}>
             背完了，开始抽查
           </button>
+
+          <details
+            className="card px-4 py-3"
+            onToggle={(event) => {
+              if (event.currentTarget.open) {
+                setHintStep((step) => Math.max(step, 1));
+              } else {
+                setHintStep(0);
+                setHintLine(0);
+              }
+            }}
+          >
+            <summary className="cursor-pointer text-sm font-medium">卡住了，给点提示</summary>
+            <div className="mt-3 space-y-2.5">
+              {hintStep >= 1 && (
+                <>
+                  <p className="text-xs text-muted">每句的第一个字</p>
+                  <p className="rounded-xl bg-paper px-3 py-2.5 text-center font-poem text-lg leading-relaxed tracking-[0.3em] text-ink">
+                    {firstChars.join(' · ')}
+                  </p>
+                </>
+              )}
+
+              {hasHint && hintStep === 1 && (
+                <button
+                  type="button"
+                  className="btn btn-ghost w-full"
+                  onClick={() => setHintStep(2)}
+                >
+                  还是想不起来，看画面
+                </button>
+              )}
+              {hasHint && hintStep >= 2 && (
+                <p className="rounded-xl bg-paper px-3 py-2.5 text-sm leading-relaxed text-muted">
+                  {poem.hint}
+                </p>
+              )}
+
+              {hintStep === (hasHint ? 2 : 1) && (
+                <button
+                  type="button"
+                  className="btn btn-ghost w-full"
+                  onClick={() => setHintStep(hasHint ? 3 : 2)}
+                >
+                  实在卡住，看一句原文
+                </button>
+              )}
+              {hintStep >= (hasHint ? 3 : 2) && (
+                <div className="rounded-xl bg-paper px-3 py-2.5">
+                  <p className="text-center font-poem text-base leading-relaxed text-ink">
+                    {poem.lines[hintLine]}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between text-xs text-muted">
+                    <button
+                      type="button"
+                      className="px-2 py-1 disabled:opacity-30"
+                      disabled={hintLine === 0}
+                      onClick={() => setHintLine((line) => Math.max(0, line - 1))}
+                    >
+                      上一句
+                    </button>
+                    <span>
+                      {hintLine + 1} / {poem.lines.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="px-2 py-1 disabled:opacity-30"
+                      disabled={hintLine >= poem.lines.length - 1}
+                      onClick={() =>
+                        setHintLine((line) => Math.min(poem.lines.length - 1, line + 1))
+                      }
+                    >
+                      下一句
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </details>
+
           <button type="button" className="btn btn-ghost w-full" onClick={() => setPhase('study')}>
             再看一眼原文
           </button>
@@ -277,13 +369,6 @@ export default function Learn() {
             <summary className="cursor-pointer text-sm font-medium">这句诗是什么意思</summary>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               {poem.translation || '这首诗的白话解释暂未整理。'}
-            </p>
-          </details>
-
-          <details className="card px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium">怎么记住它</summary>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              {poem.hint || '可以先读几遍，想象诗里的画面，再合上原文试着背一遍。'}
             </p>
           </details>
 
