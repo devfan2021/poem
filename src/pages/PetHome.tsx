@@ -27,6 +27,8 @@ import {
   PET_REMINDER_MINUTES,
   PET_TEMPERAMENTS,
   countCompanionDays,
+  shouldShowPetReminder,
+  addVisibleTime,
 } from '../lib/petProgress';
 import {
   PET_DECOR_MAX,
@@ -453,6 +455,47 @@ export default function PetHome() {
     );
   }, [settings, days]);
 
+  // —— 家长可选的小院时长提醒（§12.2）：连续待满 N 分钟 → 非打断横幅，点到「知道了」当次不再提示。
+  // 后台暂停：页面不可见的时间不累计（§12.3 前台计时、后台暂停）——
+  // 只累加可见期间；visibilitychange 回来时重置基准，后台时长不计入。
+  const [reminderDismissed, setReminderDismissed] = useState(false);
+  const [tick, setTick] = useState(0);
+  const timeRef = useRef({ visibleMs: 0, lastTickMs: Date.now() });
+  const reminderMinutes = settings?.petSessionReminderMinutes ?? 0;
+  useEffect(() => {
+    if (reminderMinutes <= 0 || reminderDismissed) return;
+    const onVisibility = () => {
+      const now = Date.now();
+      timeRef.current = addVisibleTime(timeRef.current, now, document.visibilityState === 'visible');
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    const t = window.setInterval(() => {
+      const now = Date.now();
+      timeRef.current = addVisibleTime(
+        timeRef.current,
+        now,
+        document.visibilityState === 'visible',
+      );
+      setTick((n) => n + 1);
+    }, 5000);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.clearInterval(t);
+    };
+  }, [reminderMinutes, reminderDismissed]);
+  void tick;
+  const showReminder =
+    reminderMinutes > 0 &&
+    shouldShowPetReminder({
+      elapsedMs:
+        timeRef.current.visibleMs +
+        (document.visibilityState === 'visible'
+          ? Date.now() - timeRef.current.lastTickMs
+          : 0),
+      minutes: reminderMinutes,
+      dismissed: reminderDismissed,
+    });
+
   if (!settings) return <div className="page">加载中…</div>;
 
   async function saveCustom(draft: {
@@ -558,6 +601,22 @@ export default function PetHome() {
         </Link>
         <h1>小诗鹅 · 小院</h1>
       </header>
+
+      {showReminder && (
+        <div className="pet-reminder" data-testid="pet-reminder" role="status">
+          <span>
+            在小院待满 {reminderMinutes} 分钟啦，休息一下，去读一首诗或伸展一下？
+          </span>
+          <button
+            type="button"
+            className="btn ghost"
+            data-testid="reminder-dismiss"
+            onClick={() => setReminderDismissed(true)}
+          >
+            知道了
+          </button>
+        </div>
+      )}
 
       <nav className="pet-home-tabs" role="tablist" data-testid="pet-tabs">
         {TABS.map((t) => (

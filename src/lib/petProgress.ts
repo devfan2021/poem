@@ -81,6 +81,36 @@ export const PET_TEMPERAMENTS = ['curious', 'calm', 'lively'] as const;
 export const PET_ACCESSORY_COLORS = ['cinnabar', 'jade', 'indigo'] as const;
 export const PET_REMINDER_MINUTES = [0, 3, 5, 10] as const;
 
+/**
+ * 家长可选的小院时长提醒（§12.2）：连续待满 N 分钟后提示一次。
+ * 纯函数：minutes <= 0 关闭；已点「知道了」当次不再提示。
+ */
+export function shouldShowPetReminder(args: {
+  elapsedMs: number;
+  minutes: number;
+  dismissed: boolean;
+}): boolean {
+  const { elapsedMs, minutes, dismissed } = args;
+  if (minutes <= 0 || dismissed || elapsedMs <= 0) return false;
+  return elapsedMs >= minutes * 60_000;
+}
+
+/**
+ * 前台计时 / 后台暂停（§12.3）：纯函数累计可见时长。
+ * 页面不可见的 tick 不累计，且推进基准时间（后台时段丢弃）。
+ */
+export function addVisibleTime(
+  state: { visibleMs: number; lastTickMs: number },
+  nowMs: number,
+  visible: boolean,
+): { visibleMs: number; lastTickMs: number } {
+  const delta = Math.max(0, nowMs - state.lastTickMs);
+  return {
+    visibleMs: state.visibleMs + (visible ? delta : 0),
+    lastTickMs: nowMs,
+  };
+}
+
 function isOneOf<T extends string | number>(value: unknown, options: readonly T[]): value is T {
   return options.includes(value as T);
 }

@@ -386,3 +386,17 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--pet-accent, #b5462f) 25%, transparent);
   }
 }
+
+/* ===== T12 时长提醒（非打断横幅）===== */
+.pet-reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #e7dfd1;
+  background: #fff8ef;
+  font-size: 13px;
+  color: #5a5347;
+}

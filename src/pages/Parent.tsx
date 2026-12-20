@@ -8,6 +8,8 @@ import { addDaysStr, todayStr } from '../lib/date';
 import { isMastered } from '../lib/srs';
 import { importPoems, parsePoemCsv } from '../lib/csv';
 import { backupFilename, downloadBlob, exportBackup, restoreBackup } from '../lib/backup';
+import { PET_REMINDER_MINUTES } from '../lib/petProgress';
+import type { PetSessionReminderMinutes } from '../data/types';
 import { isVerificationPassed } from '../lib/recitation';
 import { hashPin } from '../lib/pin';
 import { setSoundEnabled } from '../lib/sound';
@@ -141,6 +143,9 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
   const [busy, setBusy] = useState(false);
   const [soundOn, setSoundOnState] = useState(settings.soundOn ?? true);
   const [quizOn, setQuizOnState] = useState(settings.quizOn !== false);
+  const [petReminder, setPetReminder] = useState<PetSessionReminderMinutes>(
+    settings.petSessionReminderMinutes ?? 0,
+  );
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<string | undefined>(settings.ttsVoice);
 
@@ -155,7 +160,15 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
     setSoundOnState(settings.soundOn ?? true);
     setQuizOnState(settings.quizOn !== false);
     setSelectedVoice(settings.ttsVoice);
-  }, [settings.newPerDay, settings.reviewPerDay, settings.soundOn, settings.quizOn, settings.ttsVoice]);
+    setPetReminder(settings.petSessionReminderMinutes ?? 0);
+  }, [
+    settings.newPerDay,
+    settings.reviewPerDay,
+    settings.soundOn,
+    settings.quizOn,
+    settings.ttsVoice,
+    settings.petSessionReminderMinutes,
+  ]);
 
   // 语音列表异步加载：进入页面时取一次，并监听 voiceschanged 刷新
   useEffect(() => {
@@ -173,6 +186,15 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
     setSoundEnabled(next);
     await db.settings.put({ ...settings, soundOn: next });
     setMessage(next ? '练习音效已开启' : '练习音效已关闭');
+  }
+
+  async function savePetReminder(minutes: PetSessionReminderMinutes) {
+    const latest = (await db.settings.get('app')) ?? settings;
+    await db.settings.put({ ...latest, petSessionReminderMinutes: minutes });
+    setPetReminder(minutes);
+    setMessage(
+      minutes === 0 ? '小院时长提醒已关闭' : `已在后台保存：小院玩满 ${minutes} 分钟会轻声提醒休息`,
+    );
   }
 
   async function toggleQuiz() {
@@ -637,6 +659,31 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
           </div>
         </section>
       )}
+
+      <section>
+        <h2 className="section-title mb-2.5">小诗鹅相伴</h2>
+        <div className="card space-y-3 p-4">
+          <p className="text-xs leading-relaxed text-muted">
+            可选：孩子在<code className="rounded bg-paper px-1">小院</code>连续待满一定时间后，
+            小诗鹅会轻声提醒休息（不是弹窗，不打断）。默认关闭。
+          </p>
+          <div className="space-y-1.5">
+            {PET_REMINDER_MINUTES.map((minutes) => (
+              <label key={minutes} className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="pet-session-reminder"
+                  data-testid={`reminder-${minutes}`}
+                  checked={petReminder === minutes}
+                  onChange={() => void savePetReminder(minutes)}
+                  className="h-4 w-4 accent-[#B5462F]"
+                />
+                {minutes === 0 ? '不提醒（默认）' : `玩满 ${minutes} 分钟提醒一次`}
+              </label>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section>
         <h2 className="section-title mb-2.5">备份与恢复</h2>
