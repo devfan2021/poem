@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 900" width="1560" height="900" role="img" aria-labelledby="petPersonaTitle petPersonaDesc">
+  <title id="petPersonaTitle">小诗鹅三性格视觉基准</title>
+  <desc id="petPersonaDesc">好奇派、沉静派、活泼派的主形象剪影、五官放大、重心位置与关键姿态对照。三种性格拥有独立外轮廓，不共用同一鹅身。</desc>
+
+  <rect width="1560" height="900" fill="#FBF7EF"/>
+
+  <g font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="#2B2B2B">
+    <text x="30" y="42" font-size="24" font-weight="700">小诗鹅三性格视觉基准 · 站姿 / 五官 / 重心 / 关键姿态</text>
+    <text x="30" y="68" font-size="13" fill="#7A7065">三种性格只共用变换原点命名与动画接口，不共用外轮廓；配饰颜色仅切换 CSS 变量，不作为性格差异。</text>
+  </g>
+
+  <g stroke="#E2D8C6" stroke-width="1">
+    <line x1="30" y1="420" x2="1530" y2="420"/>
+    <line x1="30" y1="610" x2="1530" y2="610"/>
+    <line x1="520" y1="88" x2="520" y2="860"/>
+    <line x1="1040" y1="88" x2="1040" y2="860"/>
+  </g>
+
+  <!-- ============ 好奇派 ============ -->
+  <g transform="translate(270 0)" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="0" y="96" font-size="17" font-weight="700" text-anchor="middle">好奇派</text>
+    <text x="0" y="118" font-size="11" fill="#7A7065" text-anchor="middle">前倾探看 · 先看诗签再看人 · 0.9–1.1 秒两连跳</text>
+
+    <!-- 主形象：前倾 12°，举小叶镜 -->
+    <g fill="#211D18">
+      <g transform="rotate(-12 0 360)">
+        <ellipse cx="0" cy="306" rx="48" ry="46"/>
+        <ellipse cx="-40" cy="310" rx="16" ry="26"/>
+        <path d="M6 270 L24 214 L46 220 L28 278 Z"/>
+        <circle cx="42" cy="196" r="34"/>
+        <path d="M74 196 L100 203 L74 212 Z"/>
+        <path d="M30 268 C54 254 62 226 56 200 C54 190 64 188 68 198 C78 234 70 272 44 286 Z"/>
+      </g>
+      <circle cx="82" cy="176" r="15"/>
+      <path d="M70 188 L82 178 L84 190 Z"/>
+      <path d="M-20 392 h26 v10 h-26 z"/>
+      <path d="M4 392 h26 v10 h-26 z"/>
+    </g>
+
+    <!-- 五官放大 -->
+    <g>
+      <circle cx="-78" cy="508" r="48" fill="#FBF7EF" stroke="#D9CDB8"/>
+      <ellipse cx="-84" cy="512" rx="19" ry="21" fill="#211D18"/>
+      <circle cx="-90" cy="504" r="6" fill="#FBF7EF"/>
+      <path d="M-108 482 C-96 470 -74 470 -62 480" stroke="#211D18" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <text x="-78" y="574" font-size="11" fill="#4A423A" text-anchor="middle">圆眼偏上 + 挑眉</text>
+      <text x="-78" y="590" font-size="10" fill="#7A7065" text-anchor="middle">视线先落诗签</text>
+
+      <circle cx="52" cy="508" r="40" fill="#FBF7EF" stroke="#D9CDB8"/>
+      <path d="M22 506 L82 498 L80 512 Z" fill="#211D18"/>
+      <path d="M30 518 L74 520 L70 528 Z" fill="#211D18"/>
+      <text x="52" y="574" font-size="11" fill="#4A423A" text-anchor="middle">尖喙微张</text>
+      <text x="52" y="590" font-size="10" fill="#7A7065" text-anchor="middle">像在发问</text>
+
+      <!-- 重心 -->
+      <g transform="translate(150 0)">
+        <ellipse cx="0" cy="536" rx="18" ry="17" fill="#211D18"/>
+        <circle cx="4" cy="510" r="12" fill="#211D18"/>
+        <path d="M-12 553 h12 v7 h-12 z"/>
+        <path d="M2 553 h12 v7 h-12 z"/>
+        <line x1="10" y1="466" x2="10" y2="566" stroke="#B5462F" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <circle cx="10" cy="546" r="4" fill="#B5462F"/>
+        <text x="18" y="470" font-size="10" fill="#B5462F">重心前移 12°</text>
+      </g>
+    </g>
+
+    <!-- 关键姿态 -->
+    <text x="0" y="634" font-size="13" font-weight="700" text-anchor="middle">关键姿态</text>
+    <text x="-100" y="656" font-size="10" fill="#7A7065" text-anchor="middle">I 发现诗签</text>
+    <text x="70" y="656" font-size="10" fill="#7A7065" text-anchor="middle">II 快速两连跳</text>
+
+    <g transform="translate(-100 830) scale(0.5)" fill="#211D18">
+      <g transform="rotate(-18 0 0)">
+        <ellipse cx="0" cy="-92" rx="52" ry="44"/>
+        <circle cx="46" cy="-176" r="34"/>
+        <path d="M76 -176 L104 -168 L76 -160 Z"/>
+        <path d="M-30 -120 C-72 -150 -96 -186 -96 -210 C-80 -176 -60 -152 -22 -136 Z"/>
+        <path d="M-22 -6 h26 v10 h-26 z"/>
+        <path d="M6 -6 h26 v10 h-26 z"/>
+      </g>
+    </g>
+    <g transform="translate(70 830) scale(0.5)" fill="#211D18">
+      <ellipse cx="0" cy="-150" rx="50" ry="44"/>
+      <circle cx="8" cy="-222" r="32"/>
+      <path d="M38 -222 L64 -216 L38 -208 Z"/>
+      <path d="M-40 -168 C-74 -180 -92 -206 -96 -228 C-76 -206 -58 -188 -30 -180 Z"/>
+      <path d="M36 -168 C70 -180 88 -206 92 -228 C72 -206 54 -188 26 -180 Z"/>
+      <path d="M-24 -112 L-40 -84 L-18 -80 L-4 -108 Z"/>
+      <path d="M12 -112 L26 -84 L48 -80 L32 -108 Z"/>
+    </g>
+  </g>
+
+  <!-- ============ 沉静派 ============ -->
+  <g transform="translate(780 0)" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="0" y="96" font-size="17" font-weight="700" text-anchor="middle">沉静派</text>
+    <text x="0" y="118" font-size="11" fill="#7A7065" text-anchor="middle">直立抱书 · 视线稳定 · 1.2–1.4 秒慢点头</text>
+
+    <!-- 主形象：直立，翅抱书 -->
+    <g fill="#211D18">
+      <ellipse cx="0" cy="304" rx="46" ry="46"/>
+      <path d="M-4 268 L-2 212 L24 212 L24 272 Z"/>
+      <circle cx="10" cy="192" r="33"/>
+      <path d="M40 192 L64 199 L40 207 Z"/>
+      <path d="M-40 280 C-54 296 -50 320 -30 330 L-30 318 C-42 308 -44 292 -34 284 Z"/>
+      <path d="M32 278 C48 294 46 320 26 330 L26 318 C38 306 40 292 30 282 Z"/>
+      <g transform="rotate(4 -2 300)">
+        <rect x="-22" y="292" width="56" height="16" rx="2"/>
+      </g>
+      <path d="M6 308 L6 336 L14 328 L22 336 L22 308 Z"/>
+      <path d="M-18 392 h24 v10 h-24 z"/>
+      <path d="M4 392 h24 v10 h-24 z"/>
+    </g>
+
+    <!-- 五官放大 -->
+    <g>
+      <circle cx="-78" cy="508" r="48" fill="#FBF7EF" stroke="#D9CDB8"/>
+      <path d="M-108 510 C-100 496 -84 492 -66 500 C-74 514 -96 518 -108 510 Z" fill="#211D18"/>
+      <path d="M-108 482 C-96 478 -74 478 -62 482" stroke="#211D18" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <text x="-78" y="574" font-size="11" fill="#4A423A" text-anchor="middle">半垂杏眼 + 平眉</text>
+      <text x="-78" y="590" font-size="10" fill="#7A7065" text-anchor="middle">视线稳定不游移</text>
+
+      <circle cx="52" cy="508" r="40" fill="#FBF7EF" stroke="#D9CDB8"/>
+      <path d="M24 508 L82 502 L82 508 L24 512 Z" fill="#211D18"/>
+      <text x="52" y="574" font-size="11" fill="#4A423A" text-anchor="middle">闭合细喙</text>
+      <text x="52" y="590" font-size="10" fill="#7A7065" text-anchor="middle">说话轻缓</text>
+
+      <g transform="translate(150 0)">
+        <ellipse cx="0" cy="536" rx="17" ry="17" fill="#211D18"/>
+        <circle cx="2" cy="510" r="12" fill="#211D18"/>
+        <path d="M-12 553 h12 v7 h-12 z"/>
+        <path d="M2 553 h12 v7 h-12 z"/>
+        <line x1="2" y1="466" x2="2" y2="566" stroke="#B5462F" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <circle cx="2" cy="538" r="4" fill="#B5462F"/>
+        <text x="10" y="470" font-size="10" fill="#B5462F">重心居中偏低</text>
+      </g>
+    </g>
+
+    <text x="0" y="634" font-size="13" font-weight="700" text-anchor="middle">关键姿态</text>
+    <text x="-100" y="656" font-size="10" fill="#7A7065" text-anchor="middle">I 合书点头</text>
+    <text x="70" y="656" font-size="10" fill="#7A7065" text-anchor="middle">II 翻页细看</text>
+
+    <g transform="translate(-100 830) scale(0.5)" fill="#211D18">
+      <g transform="rotate(8 0 0)">
+        <ellipse cx="0" cy="-96" rx="50" ry="46"/>
+        <circle cx="10" cy="-186" r="34"/>
+        <path d="M40 -196 L66 -192 L40 -184 Z"/>
+        <path d="M-34 -110 C-46 -132 -30 -150 -6 -152 L-6 -140 C-24 -138 -32 -126 -24 -114 Z"/>
+        <path d="M30 -110 C42 -132 26 -150 2 -152 L2 -140 C20 -138 28 -126 20 -114 Z"/>
+        <rect x="-18" y="-140" width="40" height="12" rx="2"/>
+        <path d="M-22 -6 h22 v10 h-22 z"/>
+        <path d="M2 -6 h22 v10 h-22 z"/>
+      </g>
+    </g>
+    <g transform="translate(70 830) scale(0.5)" fill="#211D18">
+      <ellipse cx="0" cy="-96" rx="50" ry="46"/>
+      <circle cx="14" cy="-186" r="34"/>
+      <path d="M44 -186 L70 -180 L44 -174 Z"/>
+      <path d="M26 -120 C48 -146 44 -176 26 -196 C22 -180 30 -156 14 -136 Z"/>
+      <g transform="rotate(-8 0 -130)">
+        <rect x="-26" y="-140" width="60" height="14" rx="2"/>
+      </g>
+      <path d="M-22 -6 h22 v10 h-22 z"/>
+      <path d="M2 -6 h22 v10 h-22 z"/>
+    </g>
+  </g>
+
+  <!-- ============ 活泼派 ============ -->
+  <g transform="translate(1290 0)" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="0" y="96" font-size="17" font-weight="700" text-anchor="middle">活泼派</text>
+    <text x="0" y="118" font-size="11" fill="#7A7065" text-anchor="middle">开翅邀玩 · 重心偏高 · 0.8–0.9 秒三段节拍</text>
+
+    <!-- 主形象：开翅，飘带弧线，单脚踮起 -->
+    <g fill="#211D18">
+      <g transform="rotate(6 0 344)">
+        <ellipse cx="0" cy="300" rx="46" ry="44"/>
+        <path d="M-16 258 L-18 204 L8 204 L6 262 Z"/>
+        <circle cx="-8" cy="188" r="33"/>
+        <path d="M22 188 L48 194 L22 203 Z"/>
+        <path d="M-24 272 C-56 260 -82 244 -92 228 C-84 254 -80 268 -72 280 C-58 274 -44 280 -30 288 Z"/>
+        <path d="M22 268 C50 256 74 244 84 228 C78 254 72 268 64 280 C50 274 38 280 24 286 Z"/>
+      </g>
+      <path d="M-14 344 L-26 392 L-2 396 L4 348 Z"/>
+      <path d="M14 344 L24 366 L44 370 L30 342 Z"/>
+    </g>
+    <path d="M-30 300 C-50 336 -22 360 6 350 C32 341 48 356 42 376" fill="none" stroke="#B5462F" stroke-width="7" stroke-linecap="round"/>
+    <path d="M42 376 L26 380 L36 392 Z" fill="#B5462F"/>
+
+    <!-- 五官放大 -->
+    <g>
+      <circle cx="-78" cy="508" r="48" fill="#FBF7EF" stroke="#D9CDB8"/>
+      <path d="M-104 512 C-96 490 -60 490 -52 512" stroke="#211D18" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M-110 476 C-96 464 -72 464 -58 474" stroke="#211D18" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <text x="-78" y="574" font-size="11" fill="#4A423A" text-anchor="middle">弯月笑眼 + 拱眉</text>
+      <text x="-78" y="590" font-size="10" fill="#7A7065" text-anchor="middle">先看人再说话</text>
+
+      <circle cx="52" cy="508" r="40" fill="#FBF7EF" stroke="#D9CDB8"/>
+      <path d="M22 504 L76 498 L74 510 Z" fill="#211D18"/>
+      <path d="M26 516 L72 513 L68 524 Z" fill="#211D18"/>
+      <text x="52" y="574" font-size="11" fill="#4A423A" text-anchor="middle">上扬开喙</text>
+      <text x="52" y="590" font-size="10" fill="#7A7065" text-anchor="middle">像在邀请</text>
+
+      <g transform="translate(150 0)">
+        <ellipse cx="0" cy="534" rx="17" ry="15" fill="#211D18"/>
+        <circle cx="-4" cy="508" r="12" fill="#211D18"/>
+        <path d="M-16 548 h10 v7 h-10 z"/>
+        <path d="M0 548 h10 v7 h-10 z"/>
+        <path d="M10 540 L18 556 L6 550 Z" fill="#211D18"/>
+        <line x1="-4" y1="466" x2="-4" y2="566" stroke="#B5462F" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <circle cx="-4" cy="520" r="4" fill="#B5462F"/>
+        <text x="4" y="470" font-size="10" fill="#B5462F">重心偏高</text>
+      </g>
+    </g>
+
+    <text x="0" y="634" font-size="13" font-weight="700" text-anchor="middle">关键姿态</text>
+    <text x="-100" y="656" font-size="10" fill="#7A7065" text-anchor="middle">I 飘带弧线</text>
+    <text x="70" y="656" font-size="10" fill="#7A7065" text-anchor="middle">II 稳稳落地</text>
+
+    <g transform="translate(-100 830) scale(0.5)" fill="#211D18">
+      <g transform="rotate(-10 0 0)">
+        <ellipse cx="0" cy="-110" rx="46" ry="42"/>
+        <circle cx="-10" cy="-190" r="32"/>
+        <path d="M18 -190 L44 -184 L18 -176 Z"/>
+        <path d="M-28 -130 C-70 -150 -96 -190 -96 -214 C-74 -186 -52 -160 -14 -146 Z"/>
+        <path d="M22 -124 C46 -134 58 -150 60 -164 C44 -150 30 -144 16 -138 Z"/>
+        <path d="M-10 -70 L-24 -22 L0 -18 L8 -66 Z"/>
+      </g>
+      <path d="M-16 -60 C-44 -30 -72 -14 -96 -16 C-70 -2 -40 -4 -16 -26 Z" fill="#B5462F"/>
+    </g>
+    <g transform="translate(70 830) scale(0.5)" fill="#211D18">
+      <ellipse cx="0" cy="-100" rx="46" ry="42"/>
+      <circle cx="4" cy="-180" r="32"/>
+      <path d="M32 -180 L58 -174 L32 -166 Z"/>
+      <path d="M-26 -118 C-64 -124 -86 -140 -94 -158 C-74 -140 -50 -132 -18 -134 Z"/>
+      <path d="M26 -118 C60 -126 82 -140 90 -158 C72 -140 50 -132 18 -134 Z"/>
+      <path d="M-22 -20 L-40 -6 L-16 0 L2 -18 Z"/>
+      <path d="M18 -20 L34 -6 L54 -2 L34 -20 Z"/>
+    </g>
+  </g>
+
+  <g font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="#7A7065" font-size="11">
+    <text x="30" y="884">验收：黑色剪影下可辨性格；眼睛形状、眉毛高度、喙部开合、重心位置与标志动作均不同，不得只换配色或配饰。</text>
+  </g>
+</svg>

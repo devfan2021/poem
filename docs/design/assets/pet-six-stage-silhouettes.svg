@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 520" width="1560" height="520" role="img" aria-labelledby="petSixTitle petSixDesc">
+  <title id="petSixTitle">小诗鹅六阶段黑色剪影</title>
+  <desc id="petSixDesc">六个成长阶段的纯黑外轮廓对照：绒绒期、好奇期、学伴期、吟诗期、风雅期、自在期。每格标注等级、相伴天数与最小轮廓差，用于开发前视觉验收。</desc>
+
+  <rect width="1560" height="520" fill="#FBF7EF"/>
+
+  <g font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="#2B2B2B">
+    <text x="30" y="42" font-size="24" font-weight="700">小诗鹅六阶段黑色剪影 · 视觉基准</text>
+    <text x="30" y="68" font-size="13" fill="#7A7065">仅凭外轮廓区分阶段：不得靠配色、帽子、围巾或内部纹样辨认；不得用等比缩放上一阶段代替新轮廓。</text>
+  </g>
+
+  <!-- 参考基线 -->
+  <g stroke="#E2D8C6" stroke-width="1">
+    <line x1="30" y1="406" x2="1536" y2="406" stroke-dasharray="4 6"/>
+    <line x1="276" y1="90" x2="276" y2="410"/>
+    <line x1="528" y1="90" x2="528" y2="410"/>
+    <line x1="780" y1="90" x2="780" y2="410"/>
+    <line x1="1032" y1="90" x2="1032" y2="410"/>
+    <line x1="1284" y1="90" x2="1284" y2="410"/>
+  </g>
+
+  <g fill="#211D18" font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+
+    <!-- 1 绒绒期 L1–L2 0–2 天：头身近同高，颈部完全被圆身遮住，翅膀短小 -->
+    <g transform="translate(153 0)">
+      <ellipse cx="0" cy="350" rx="62" ry="50"/>
+      <ellipse cx="-56" cy="348" rx="18" ry="24"/>
+      <circle cx="4" cy="292" r="44"/>
+      <path d="M46 292 L74 300 L46 308 Z"/>
+      <path d="M-26 398 h28 v10 h-28 z"/>
+      <path d="M0 398 h28 v10 h-28 z"/>
+    </g>
+
+    <!-- 2 好奇期 L3–L4 3–13 天：颈部外露 36px（0.47 头高），躯干前倾 10°，诗囊单侧外凸 -->
+    <g transform="translate(405 0)">
+      <g transform="rotate(-10 0 380)">
+        <ellipse cx="0" cy="344" rx="54" ry="56"/>
+        <ellipse cx="-46" cy="342" rx="20" ry="30"/>
+        <path d="M4 292 L34 248 L60 256 L30 300 Z"/>
+        <circle cx="52" cy="214" r="38"/>
+        <path d="M86 214 L114 222 L86 232 Z"/>
+        <circle cx="-66" cy="330" r="26"/>
+      </g>
+      <path d="M-24 398 h26 v10 h-26 z"/>
+      <path d="M2 398 h26 v10 h-26 z"/>
+    </g>
+
+    <!-- 3 学伴期 L5–L6 14–44 天：前方横书形成方角，翅膀与书本之间留可辨负形 -->
+    <g transform="translate(657 0)">
+      <ellipse cx="0" cy="330" rx="56" ry="58"/>
+      <ellipse cx="-52" cy="328" rx="16" ry="32"/>
+      <path d="M6 278 L14 208 L44 212 L36 284 Z"/>
+      <circle cx="30" cy="194" r="36"/>
+      <path d="M62 194 L90 202 L62 212 Z"/>
+      <path d="M20 276 C40 288 52 306 54 330 L40 334 C36 310 26 294 12 286 Z"/>
+      <g transform="rotate(-6 84 340)">
+        <rect x="42" y="330" width="86" height="20" rx="3"/>
+      </g>
+      <path d="M-22 396 h26 v10 h-26 z"/>
+      <path d="M4 396 h26 v10 h-26 z"/>
+    </g>
+
+    <!-- 4 吟诗期 L7–L8 45–99 天：披肩形成三角外缘，举起的一侧翅膀在身外形成独立高点 -->
+    <g transform="translate(909 0)">
+      <ellipse cx="0" cy="328" rx="50" ry="60"/>
+      <path d="M4 276 L8 218 L36 220 L32 280 Z"/>
+      <circle cx="22" cy="204" r="34"/>
+      <path d="M52 204 L80 210 L52 220 Z"/>
+      <path d="M-6 286 L-76 372 L-30 388 L18 330 Z"/>
+      <path d="M30 300 C56 288 66 256 60 226 C58 216 68 214 72 224 C82 260 74 302 48 318 Z"/>
+      <path d="M-20 396 h26 v10 h-26 z"/>
+      <path d="M6 396 h26 v10 h-26 z"/>
+    </g>
+
+    <!-- 5 风雅期 L9–L10 100–189 天：三枚尾羽构成左侧阶梯外缘，曲颈与卷轴构成右侧轮廓 -->
+    <g transform="translate(1161 0)">
+      <ellipse cx="0" cy="336" rx="52" ry="54"/>
+      <path d="M-46 314 L-104 286 L-96 266 L-52 294 Z"/>
+      <path d="M-48 330 L-112 320 L-108 300 L-52 310 Z"/>
+      <path d="M-46 348 L-108 358 L-104 378 L-50 366 Z"/>
+      <path d="M20 304 C48 294 60 262 56 228 L78 226 C84 268 68 306 34 320 Z"/>
+      <circle cx="70" cy="212" r="32"/>
+      <path d="M100 212 L124 218 L100 226 Z"/>
+      <g transform="rotate(-4 125 337)">
+        <rect x="96" y="328" width="58" height="18" rx="9"/>
+        <circle cx="96" cy="337" r="9"/>
+        <circle cx="154" cy="337" r="9"/>
+      </g>
+      <path d="M-22 396 h24 v10 h-24 z"/>
+      <path d="M2 396 h24 v10 h-24 z"/>
+    </g>
+
+    <!-- 6 自在期 L11–L12 190–250 天：展翼 220px 为体宽 104px 的 2.1 倍，左右不对称 -->
+    <g transform="translate(1413 0)">
+      <g transform="rotate(-8 0 350)">
+        <ellipse cx="0" cy="328" rx="52" ry="54"/>
+        <path d="M-24 296 C-58 286 -92 266 -108 248 C-100 276 -96 292 -86 306 C-70 300 -52 308 -34 316 Z"/>
+        <path d="M24 294 C56 280 90 268 112 250 C104 278 98 296 86 308 C68 300 50 306 32 312 Z"/>
+        <path d="M8 280 C10 240 12 220 16 208 L40 210 C36 224 32 250 30 286 Z"/>
+        <circle cx="24" cy="190" r="34"/>
+        <path d="M10 160 L22 138 L34 162 Z"/>
+        <path d="M56 190 L84 196 L56 206 Z"/>
+      </g>
+      <path d="M-18 376 L-30 400 L-12 404 L2 380 Z"/>
+      <path d="M18 376 L26 394 L42 398 L34 374 Z"/>
+    </g>
+  </g>
+
+  <g font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" text-anchor="middle">
+    <g fill="#2B2B2B">
+      <text x="153" y="440" font-size="15" font-weight="700">绒绒期</text>
+      <text x="405" y="440" font-size="15" font-weight="700">好奇期</text>
+      <text x="657" y="440" font-size="15" font-weight="700">学伴期</text>
+      <text x="909" y="440" font-size="15" font-weight="700">吟诗期</text>
+      <text x="1161" y="440" font-size="15" font-weight="700">风雅期</text>
+      <text x="1413" y="440" font-size="15" font-weight="700">自在期</text>
+    </g>
+    <g fill="#7A7065" font-size="11">
+      <text x="153" y="459">L1–L2 · 0–2 天</text>
+      <text x="405" y="459">L3–L4 · 3–13 天</text>
+      <text x="657" y="459">L5–L6 · 14–44 天</text>
+      <text x="909" y="459">L7–L8 · 45–99 天</text>
+      <text x="1161" y="459">L9–L10 · 100–189 天</text>
+      <text x="1413" y="459">L11–L12 · 190–250 天</text>
+    </g>
+    <g fill="#4A423A" font-size="10">
+      <text x="153" y="480">头身近同高</text>
+      <text x="153" y="495">颈部不外露</text>
+      <text x="405" y="480">颈外露 0.47 头高</text>
+      <text x="405" y="495">前倾 10° · 诗囊外凸</text>
+      <text x="657" y="480">横书成方角</text>
+      <text x="657" y="495">翅与书留负形</text>
+      <text x="909" y="480">披肩三角外缘</text>
+      <text x="909" y="495">举翼独立高点</text>
+      <text x="1161" y="480">三枚尾羽阶梯</text>
+      <text x="1161" y="495">曲颈 + 卷轴</text>
+      <text x="1413" y="480">展翼 2.1 倍体宽</text>
+      <text x="1413" y="495">左右不对称站姿</text>
+    </g>
+  </g>
+</svg>
