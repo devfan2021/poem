@@ -3,6 +3,8 @@ target/
 __pycache__/
 .env
 dist/
+test-results/
+playwright-report/
 *.log
 .DS_Store
 .uploads/

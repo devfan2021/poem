@@ -213,6 +213,7 @@ export default function PenguinPet() {
       <div className="pet-dock">
         <button
           type="button"
+          data-testid="pet-dock"
           onClick={onTap}
           aria-label={`查看${settings?.petName ?? '小诗鹅'}的成长图鉴`}
           data-skill={skill ?? 'idle'}

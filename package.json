@@ -14,7 +14,9 @@
     "validate:quiz": "tsx scripts/validate-quiz.ts",
     "validate:pinyin": "tsx scripts/validate-pinyin.ts",
     "validate:occasion": "tsx scripts/validate-occasion.ts",
-    "validate:knowledge": "tsx scripts/validate-knowledge.ts"
+    "validate:knowledge": "tsx scripts/validate-knowledge.ts",
+    "test:pet": "tsx --test tests/pet/*.test.ts",
+    "test:pet:e2e": "playwright test e2e/pet"
   },
   "dependencies": {
     "dexie": "^4.0.10",
@@ -26,12 +28,14 @@
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/papaparse": "^5.3.15",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "fake-indexeddb": "^6.2.9",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "tsx": "^4.19.2",
