@@ -1,0 +1,70 @@
+/* 小诗鹅视觉变量（§12.2 色彩边界：仅配饰区与强调色，不改变鹅的整体灰白基调）。
+   三套配色只切变量，不增加 SVG / PNG 数量（§7.4）。 */
+
+.pet-figure {
+  /* 结构色（三套配色共用，保持灰白鹅形） */
+  --pet-outline: #6b6257;
+  --pet-body: #f7f3ea;
+  --pet-shade: #e6dfd2;
+  --pet-shadow: rgba(96, 128, 160, 0.22);
+  --pet-beak: #e8a13c;
+  --pet-beak-dark: #c9822a;
+
+  /* 强调色：随配饰色变量切换 */
+  --pet-accent: #b5462f;
+  --pet-accent-soft: #f0d9d2;
+  --pet-blush: rgba(210, 120, 110, 0.4);
+
+  --pet-dur: 1.6s;
+}
+
+.pet-palette-cinnabar {
+  --pet-accent: #b5462f;
+  --pet-accent-soft: #f0d9d2;
+  --pet-blush: rgba(210, 120, 110, 0.4);
+}
+
+.pet-palette-jade {
+  --pet-accent: #3a7d5c;
+  --pet-accent-soft: #d7e8dd;
+  --pet-blush: rgba(150, 160, 130, 0.35);
+}
+
+.pet-palette-indigo {
+  --pet-accent: #3d4e8c;
+  --pet-accent-soft: #d9ddec;
+  --pet-blush: rgba(130, 130, 170, 0.35);
+}
+
+/* 部件基础样式 */
+.pet-figure .pf-stroke {
+  stroke: var(--pet-outline);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pet-figure .pf-body {
+  fill: var(--pet-body);
+}
+.pet-feature {
+  fill: none;
+}
+.pet-ink {
+  fill: var(--pet-outline);
+  stroke: none;
+}
+.pet-accent-fill {
+  fill: var(--pet-accent);
+  stroke: var(--pet-accent);
+}
+.pet-accent-stroke {
+  fill: none;
+  stroke: var(--pet-accent);
+}
+
+/* 减动效 */
+@media (prefers-reduced-motion: reduce) {
+  .pet-figure .pf-anim {
+    animation: none !important;
+  }
+}

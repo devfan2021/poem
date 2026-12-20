@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小诗鹅资产预览（测试 harness）</title>
+    <style>
+      body { margin: 0; background: #fbf7ef; color: #4a4238; font-family: system-ui, sans-serif; }
+      h1 { font-size: 18px; padding: 12px 16px 0; }
+      h2 { font-size: 15px; margin: 18px 16px 4px; }
+      .grid { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px; }
+      .cell { background: #fff; border: 1px solid #e8e0d2; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; align-items: center; }
+      .cell .label { font-size: 11px; margin-top: 4px; color: #8a7f70; }
+      .pet-figure.silhouette .pet-ink, .pet-figure.silhouette .pet-accent-fill, .pet-figure.silhouette .pet-accent-stroke, .pet-figure.silhouette .pet-feature, .pet-figure.silhouette .pet-blush, .pet-figure.silhouette .pf-blush { display: none; }
+      .pet-figure.silhouette .pf-body { fill: #111 !important; stroke: #111 !important; }
+      .pet-figure.silhouette ellipse { fill: #ccc !important; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
