@@ -164,6 +164,8 @@ export interface Settings {
   petLastSeenBondLevel?: number;
   /** 首页当日开心反馈实际展示过的日期（YYYY-MM-DD），防刷新重复庆祝 */
   petLastCelebratedDate?: string;
+  /** Dock「认识一下」浮层已跳过（true 后点击 Dock 直接进小院） */
+  petIntroDismissed?: boolean;
 }
 
 /** 新版宠物性格（三套独立轮廓与动作，不是换色） */

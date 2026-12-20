@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import CollectionProgress from '../components/CollectionProgress';
-import PenguinPet from '../components/PenguinPet';
+import PetDock from '../components/pet/PetDock';
 import { useMilestoneCheck } from '../components/CelebrationProvider';
 import { DEFAULT_SETTINGS, db } from '../db/db';
 import { formatCn, todayStr, weekdayCn } from '../lib/date';
@@ -258,7 +258,7 @@ export default function Today() {
 
       <CollectionProgress poems={poems} reviews={reviews} variant="strip" />
 
-      <PenguinPet />
+      <PetDock />
       <CheckinWatcher
         learnedToday={new Set(todaySessions.filter((s) => s.mode === 'learn').map((s) => s.poemId)).size}
         newPerDay={activeSettings.newPerDay}
