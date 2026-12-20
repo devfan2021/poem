@@ -261,43 +261,22 @@ export default function Today() {
       <PetDock />
       <CheckinWatcher
         learnedToday={new Set(todaySessions.filter((s) => s.mode === 'learn').map((s) => s.poemId)).size}
-        newPerDay={activeSettings.newPerDay}
-        remainingUnseen={plan.freshTotal}
-        dueIds={plan.due.map((p) => p.id)}
-        doneIds={todaySessions.map((s) => s.poemId)}
+        reviewedToday={todayReviewed}
       />
     </div>
   );
 }
 
 /**
- * 完成今日计划后自动打卡（一天一条，重复写入无副作用）。
- * 判定：今日新诗额度用完（或已无未学的诗）+ 今天到期的复习都做过。
- * 计划为空（没到期、没新诗额度）时也算打卡，休息日不惩罚。
+ * 相伴日自动记录（一天一条，重复写入无副作用）。
+ * 新设计（pet-companion-redesign §4）：当天至少完成一次学习或复习 = 相伴一天；
+ * 不要求清空整个今日计划；额外练习不会多记一天（petDays 以日期为键）。
  */
-function CheckinWatcher({
-  learnedToday,
-  newPerDay,
-  remainingUnseen,
-  dueIds,
-  doneIds,
-}: {
-  learnedToday: number;
-  newPerDay: number;
-  remainingUnseen: number;
-  dueIds: string[];
-  doneIds: string[];
-}) {
-  const dueKey = dueIds.join(',');
-  const doneKey = doneIds.join(',');
-
+function CheckinWatcher({ learnedToday, reviewedToday }: { learnedToday: number; reviewedToday: number }) {
   useEffect(() => {
-    const done = new Set(doneKey ? doneKey.split(',') : []);
-    const freshDone = remainingUnseen === 0 || learnedToday >= newPerDay;
-    const dueDone = (dueKey ? dueKey.split(',') : []).every((id) => done.has(id));
-    if (!freshDone || !dueDone) return;
+    if (learnedToday + reviewedToday < 1) return;
     void db.petDays.put({ date: todayStr(), completed: true, source: 'auto' });
-  }, [learnedToday, newPerDay, remainingUnseen, dueKey, doneKey]);
+  }, [learnedToday, reviewedToday]);
 
   return null;
 }

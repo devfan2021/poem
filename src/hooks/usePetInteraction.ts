@@ -96,18 +96,37 @@ export function usePetInteraction(options: UsePetInteractionOptions): PetInterac
     setSnapshot(rebuilt.snapshot());
   }, [personality, stage, reducedMotion, idleMotion]);
 
-  // rAF 时钟：持续 step（idle 呼吸 / 眨眼 / 动作推进）
+  // rAF 时钟：持续 step（idle 呼吸 / 眨眼 / 动作推进）。
+  // 静置优化（T14）：idleMotion=false（如首页 Dock）且机器处于 idle 时
+  // 完全暂停循环（无空转 rAF）；play / 回前台 / 状态变化时再 kick 恢复。
+  const idleMotionRef = useRef(idleMotion);
+  idleMotionRef.current = idleMotion;
+  const rafActiveRef = useRef(false);
+
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
-    let running = !document.hidden;
-    const loop = (now: number) => {
+    const kick = () => {
+      if (rafActiveRef.current) return;
+      rafActiveRef.current = true;
+      last = performance.now();
       raf = requestAnimationFrame(loop);
-      const dt = now - last;
-      last = now;
-      if (!running) return; // 后台不推进
+    };
+    const loop = (now: number) => {
       const m = machineRef.current;
-      if (!m) return;
+      if (!m || document.hidden) {
+        rafActiveRef.current = false;
+        return;
+      }
+      const active = m.snapshot().kind !== 'idle';
+      // 不呼吸且无动作 → 停帧，等下次 kick
+      if (!idleMotionRef.current && !active) {
+        rafActiveRef.current = false;
+        return;
+      }
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(now - last, 1000);
+      last = now;
       // 机器内部完成进化转场 → 通知调用方提交新阶段
       if (m.stage !== lastMachineStageRef.current) {
         lastMachineStageRef.current = m.stage;
@@ -122,11 +141,18 @@ export function usePetInteraction(options: UsePetInteractionOptions): PetInterac
       lastKindRef.current = next.kind;
       setSnapshot((prev) => (snapshotChanged(prev, next) ? next : prev));
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    kickRef.current = kick;
+    kick();
+    return () => {
+      cancelAnimationFrame(raf);
+      rafActiveRef.current = false;
+      kickRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 页面隐藏 → 立即稳定 idle；回前台不补播（dt 截断 100ms 兜底）
+  const kickRef = useRef<(() => void) | null>(null);
   useEffect(() => {
     const onVisibility = () => {
       if (document.hidden) {
@@ -136,6 +162,8 @@ export function usePetInteraction(options: UsePetInteractionOptions): PetInterac
           lastKindRef.current = 'idle';
           setSnapshot(m.reset());
         }
+      } else {
+        kickRef.current?.(); // 回前台：恢复循环（idle 呼吸场景）
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
@@ -145,6 +173,7 @@ export function usePetInteraction(options: UsePetInteractionOptions): PetInterac
   const play = useCallback((kind: PetMotionKind, targetStage?: PetStageId) => {
     const m = machineRef.current;
     if (!m) return false;
+    kickRef.current?.();
     const ok = m.request(kind, targetStage);
     if (ok) lastActionRef.current = kind;
     const next = m.snapshot();
