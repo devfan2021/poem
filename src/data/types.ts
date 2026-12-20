@@ -127,13 +127,13 @@ export interface Settings {
   lastMilestone?: number;
   /** 朗读音色（SpeechSynthesisVoice.name），为空时自动选第一个中文语音 */
   ttsVoice?: string;
-  /** 宠物名字，默认「小诗鹅」 */
+  /** 宠物名字，默认「小诗鹅」（旧版字段；petDataVersion=2 重置后仍保留该名字） */
   petName?: string;
-  /** 领养的时间戳，未领养时为空 */
+  /** 领养的时间戳，未领养时为空（旧版字段；重置时重置为新版领养时间） */
   petAdoptedAt?: number;
-  /** 上次已经庆祝过的等级，避免重复弹升级卡 */
+  /** 上次已经庆祝过的等级，避免重复弹升级卡（旧版 30 级字段；重置时删除，新版用 petLastSeenBondLevel） */
   lastSeenLevel?: number;
-  /** 剩余补签卡数量 */
+  /** 剩余补签卡数量（旧版字段；重置时删除，新版无补签玩法） */
   repairCards?: number;
   /** 复习前是否出现背诵抽查，默认开 */
   quizOn?: boolean;
@@ -141,7 +141,39 @@ export interface Settings {
   quizDate?: string;
   /** 对应 quizDate 的当日最好成绩 */
   quizBest?: number;
+
+  /* ===== 新版宠物（petDataVersion = 2） ===== */
+  /**
+   * 宠物数据大版本。缺失 = 1（旧版）；启动时不等于 2 则触发一次性重置。
+   * 升级路径禁止删库，只清 petDays 表与旧宠物设置字段。
+   */
+  petDataVersion?: number;
+  /** 新版宠物性格：好奇派 / 沉静派 / 活泼派 */
+  petTemperament?: PetTemperament;
+  /** 新版宠物强调色：朱砂 / 青玉 / 黛蓝，对应 CSS 变量组 */
+  petAccessoryColor?: PetAccessoryColor;
+  /** 新版宠物配饰纹样 id（随等级解锁；空串 = 默认素色） */
+  petAccessoryPattern?: string;
+  /** 小院场景预设 id（随等级解锁；空串 = 默认场景） */
+  petDecorPreset?: string;
+  /** 宠物默认动画开关，默认开；关 = 最小动画（静态呈现） */
+  petMotionEnabled?: boolean;
+  /** 在小院停留满 N 分钟后的家长轻提醒；0 = 关闭 */
+  petSessionReminderMinutes?: PetSessionReminderMinutes;
+  /** 已庆祝过的默契等级，避免同等级重复弹升级卡 */
+  petLastSeenBondLevel?: number;
+  /** 首页当日开心反馈实际展示过的日期（YYYY-MM-DD），防刷新重复庆祝 */
+  petLastCelebratedDate?: string;
 }
+
+/** 新版宠物性格（三套独立轮廓与动作，不是换色） */
+export type PetTemperament = 'curious' | 'calm' | 'lively';
+
+/** 新版宠物强调色（三套 CSS 变量组） */
+export type PetAccessoryColor = 'cinnabar' | 'jade' | 'indigo';
+
+/** 小院时长提醒档位（分钟），0 表示关闭 */
+export type PetSessionReminderMinutes = 0 | 3 | 5 | 10;
 
 /* ===== 诗词素养（诗词小课堂） ===== */
 

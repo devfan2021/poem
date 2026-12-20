@@ -52,6 +52,13 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const SEED_VERSION = 10;
 
+/**
+ * 宠物数据大版本。v1 = 旧 30 级 / 五阶段 / 技能体系；v2 = 12 级默契体系。
+ * 缺失或 ≠ 2 时启动执行一次性宠物重置（见 petProgress.ensurePetDataReset）。
+ * 只影响宠物字段与 petDays 表；只增版本位，不加表不改 SEED_VERSION。
+ */
+export const PET_DATA_VERSION = 2;
+
 export async function ensureSeeded(): Promise<void> {
   if ((await db.poems.count()) === 0) {
     await db.poems.bulkPut(seedPoems);
