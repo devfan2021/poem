@@ -37,6 +37,14 @@ import {
 import { usePetInteraction } from '../hooks/usePetInteraction';
 import { pickDialogue } from '../lib/petDialogue';
 import { fetchPoemSign, type PoemSign } from '../lib/petSign';
+import {
+  HIDE_SPOTS,
+  clickSpot,
+  newHideSeekRound,
+  shouldHint,
+  type HideSpot,
+  type HideSeekRound,
+} from '../lib/petHideSeek';
 import { PetAvatar } from '../components/pet/PetAvatar';
 import '../components/pet/pet.css';
 
@@ -412,6 +420,9 @@ export default function PetHome() {
   const [signOpen, setSignOpen] = useState(false);
   const [sign, setSign] = useState<PoemSign | null>(null);
   const [signRevealed, setSignRevealed] = useState(false);
+  const [seekOpen, setSeekOpen] = useState(false);
+  const [seekRound, setSeekRound] = useState<HideSeekRound | null>(null);
+  const hintShownRef = useRef(false);
   const bubbleTimer = useRef(0);
 
   const showBubbleRef = useRef<(text: string) => void>(() => {});
@@ -511,6 +522,34 @@ export default function PetHome() {
     void drawSign();
   };
 
+  // —— 诗签捉迷藏（§10.4，L6 解锁；只读，无货币无抽奖）——
+  const seekUnlocked = isPetRewardUnlocked('hide-seek', days);
+  async function startSeek() {
+    const next = await fetchPoemSign();
+    if (!next) return;
+    hintShownRef.current = false;
+    setSeekRound(newHideSeekRound(next));
+  }
+  const onSeek = () => {
+    if (!seekUnlocked) return;
+    setSeekOpen(true);
+    void startSeek();
+  };
+  const onSpot = (spot: HideSpot) => {
+    setSeekRound((r) => {
+      if (!r || r.found) return r;
+      const next = clickSpot(r, spot);
+      if (shouldHint(next) && !hintShownRef.current) {
+        hintShownRef.current = true;
+        const label = HIDE_SPOTS.find((x) => x.id === next.spot)?.label ?? '';
+        showBubbleRef.current(
+          pickDialogue('hideSeekHint', personality).replace('{spot}', label),
+        );
+      }
+      return next;
+    });
+  };
+
   return (
     <div className="page pet-home" data-testid="pet-home">
       <header className="pet-home-header">
@@ -573,6 +612,16 @@ export default function PetHome() {
                 title={signUnlocked ? undefined : 'L5 解锁'}
               >
                 诗签{signUnlocked ? '' : '（L5 解锁）'}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                data-testid="seek-btn"
+                disabled={!seekUnlocked}
+                onClick={onSeek}
+                title={seekUnlocked ? undefined : 'L6 解锁'}
+              >
+                捉迷藏{seekUnlocked ? '' : '（L6 解锁）'}
               </button>
             </div>
             {signOpen && (
@@ -642,6 +691,67 @@ export default function PetHome() {
                           </button>
                         </>
                       )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+            {seekOpen && (
+              <div className="pet-seek-panel" data-testid="seek-panel">
+                {seekRound == null ? (
+                  <p className="pet-sign-empty" data-testid="seek-empty">
+                    等一起读过一首诗，我就能藏诗签啦
+                  </p>
+                ) : seekRound.found ? (
+                  <>
+                    <p className="pet-sign-text" data-testid="seek-found-sign">
+                      {seekRound.sign.sign}
+                    </p>
+                    <p className="pet-sign-answer" data-testid="seek-found-answer">
+                      《{seekRound.sign.title}》· {seekRound.sign.author}
+                    </p>
+                    <div className="pet-sign-actions">
+                      <button
+                        type="button"
+                        className="btn"
+                        data-testid="seek-again"
+                        onClick={() => void startSeek()}
+                      >
+                        再玩一次
+                      </button>
+                      <button
+                        type="button"
+                        className="btn ghost"
+                        data-testid="seek-close"
+                        onClick={() => setSeekOpen(false)}
+                      >
+                        回小院
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="pet-seek-hintline">
+                      诗签藏在三处之一，前两次没找到我会指给你
+                    </p>
+                    <div className="pet-seek-spots">
+                      {HIDE_SPOTS.map((sp) => {
+                        const url = decorUrl(`decor-${sp.id}`);
+                        const hinted = shouldHint(seekRound) && seekRound.spot === sp.id;
+                        return (
+                          <button
+                            key={sp.id}
+                            type="button"
+                            className={`pet-spot${hinted ? ' pet-hinted' : ''}`}
+                            data-testid={`spot-${sp.id}`}
+                            data-hinted={hinted ? 'true' : 'false'}
+                            onClick={() => onSpot(sp.id)}
+                          >
+                            {url ? <img src={url} alt="" /> : null}
+                            <span>{sp.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </>
                 )}

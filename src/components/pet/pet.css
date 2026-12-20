@@ -323,3 +323,66 @@
   display: flex;
   gap: 8px;
 }
+
+/* ===== T11 诗签捉迷藏 ===== */
+.pet-seek-panel {
+  width: 100%;
+  max-width: 320px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #e7dfd1;
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.pet-seek-hintline {
+  margin: 0;
+  font-size: 12px;
+  color: #7a7065;
+}
+.pet-seek-spots {
+  display: flex;
+  gap: 10px;
+}
+.pet-spot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid #e7dfd1;
+  background: #fdfaf3;
+  cursor: pointer;
+  font-size: 12px;
+  color: #2b2b2b;
+}
+.pet-spot img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+/* 提示态：只用 box-shadow 脉动，不位移（保证点击命中区域稳定，
+   e2e 可点击；reduced-motion 下为静态描边） */
+.pet-spot.pet-hinted {
+  border-color: var(--pet-accent, #b5462f);
+  animation: pet-hint-pulse 1.2s ease-in-out infinite;
+}
+@keyframes pet-hint-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--pet-accent, #b5462f) 30%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--pet-accent, #b5462f) 18%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-spot.pet-hinted {
+    animation: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pet-accent, #b5462f) 25%, transparent);
+  }
+}

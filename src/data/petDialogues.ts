@@ -11,6 +11,7 @@ export type DialogueKind =
   | 'highfive' // 今日完成击掌（L2）
   | 'poemSignHit' // 诗签核对想起（L5）
   | 'poemSignMiss' // 诗签没答出（L5）
+  | 'hideSeekHint' // 捉迷藏方向提示（L6，含 {spot} 占位）
   | 'night'; // 晚间场景
 
 export const PET_DIALOGUES: Record<PetTemperament, Record<DialogueKind, string[]>> = {
@@ -23,6 +24,7 @@ export const PET_DIALOGUES: Record<PetTemperament, Record<DialogueKind, string[]
     highfive: ['你找到诗里的秘密啦！', '击掌！我们都在进步。'],
     poemSignHit: ['这个线索被你发现了！', '哇，你一下就记起来了。'],
     poemSignMiss: ['再看看前半句？', '差一点点，再读一遍。'],
+    hideSeekHint: ['咦咦，在{spot}那边！', '肯定在{spot}，我保证。'],
     night: ['月亮会不会也在读诗？', '读完这一页就休息吧。'],
   },
   calm: {
@@ -34,6 +36,7 @@ export const PET_DIALOGUES: Record<PetTemperament, Record<DialogueKind, string[]
     highfive: ['今天这一页，读得很稳。', '嗯，一起走过的。'],
     poemSignHit: ['嗯，这一句我们记住了。', '记起来了，就好。'],
     poemSignMiss: ['没关系，再读一遍。', '慢一点，字都还在。'],
+    hideSeekHint: ['在{spot}那边，不急。', '你看，{spot}那里。'],
     night: ['读一小页，就准备休息吧。', '月亮很安静。'],
   },
   lively: {
@@ -45,6 +48,7 @@ export const PET_DIALOGUES: Record<PetTemperament, Record<DialogueKind, string[]
     highfive: ['今天也要开心击掌！', '耶！完成啦！'],
     poemSignHit: ['接得漂亮！', '厉害厉害！'],
     poemSignMiss: ['差一点，我们再试试！', '没关系，下次一定！'],
+    hideSeekHint: ['在{spot}！快一点！', '冲冲冲，{spot}！'],
     night: ['最后抱一下，晚安。', '梦里也在读诗吧。'],
   },
 };
