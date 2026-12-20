@@ -246,3 +246,43 @@
   font-size: 14px;
   line-height: 1;
 }
+
+/* ===== T09 轻互动 ===== */
+.pet-bubble-line {
+  position: absolute;
+  top: -14%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 220px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid #e7dfd1;
+  background: #fffdf8;
+  box-shadow: 0 4px 14px rgba(43, 43, 43, 0.1);
+  font-size: 13px;
+  line-height: 1.4;
+  color: #2b2b2b;
+  text-align: center;
+  white-space: normal;
+}
+.pet-growth-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.pet-scene-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.pet-action-row {
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .pet-growth-layout {
+    grid-template-columns: 1fr;
+  }
+}

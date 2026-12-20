@@ -21,6 +21,8 @@ export interface UsePetInteractionOptions {
   idleMotion?: boolean;
   /** 进化转场中点（轮廓切换时刻）回调：调用方在此提交新阶段 */
   onStageChange?: (stage: PetStageId) => void;
+  /** 一次动作播完（回到 idle）时回调；页面隐藏导致的 reset 不触发 */
+  onActionEnd?: (kind: PetMotionKind) => void;
 }
 
 export interface PetInteraction {
@@ -73,6 +75,10 @@ export function usePetInteraction(options: UsePetInteractionOptions): PetInterac
   }
   const onStageChangeRef = useRef(options.onStageChange);
   onStageChangeRef.current = options.onStageChange;
+  const onActionEndRef = useRef(options.onActionEnd);
+  onActionEndRef.current = options.onActionEnd;
+  const lastActionRef = useRef<PetMotionKind | null>(null);
+  const lastKindRef = useRef<MotionSnapshot['kind']>('idle');
   const lastMachineStageRef = useRef(stage);
   const stagePropRef = useRef(stage);
   stagePropRef.current = stage;
@@ -108,6 +114,12 @@ export function usePetInteraction(options: UsePetInteractionOptions): PetInterac
         onStageChangeRef.current?.(m.stage);
       }
       const next = m.step(dt);
+      // 动作播完 → 回 idle：触发一次 onActionEnd（页面隐藏的 reset 不触发）
+      if (lastKindRef.current !== 'idle' && next.kind === 'idle' && lastActionRef.current) {
+        onActionEndRef.current?.(lastActionRef.current);
+        lastActionRef.current = null;
+      }
+      lastKindRef.current = next.kind;
       setSnapshot((prev) => (snapshotChanged(prev, next) ? next : prev));
     };
     raf = requestAnimationFrame(loop);
@@ -119,7 +131,11 @@ export function usePetInteraction(options: UsePetInteractionOptions): PetInterac
     const onVisibility = () => {
       if (document.hidden) {
         const m = machineRef.current;
-        if (m) setSnapshot(m.reset());
+        if (m) {
+          lastActionRef.current = null; // 隐藏中断：不算“播完”
+          lastKindRef.current = 'idle';
+          setSnapshot(m.reset());
+        }
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
@@ -130,7 +146,10 @@ export function usePetInteraction(options: UsePetInteractionOptions): PetInterac
     const m = machineRef.current;
     if (!m) return false;
     const ok = m.request(kind, targetStage);
-    setSnapshot(m.snapshot());
+    if (ok) lastActionRef.current = kind;
+    const next = m.snapshot();
+    lastKindRef.current = next.kind;
+    setSnapshot(next);
     return ok;
   }, []);
 

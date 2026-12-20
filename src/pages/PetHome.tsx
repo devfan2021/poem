@@ -2,7 +2,7 @@
 // - Settings（§12.2）是唯一配置源；decoration 表只存「槽位 + 陈设 id」。
 // - 保存个性化 = 一次动作；放置/移除陈设 = 一次动作；不可拖拽，仅固定槽位。
 // - 不进 SEED_VERSION，不改诗词数据。
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db, getSettings } from '../db/db';
 import type {
@@ -35,6 +35,7 @@ import {
   removeDecoration,
 } from '../lib/petDecor';
 import { usePetInteraction } from '../hooks/usePetInteraction';
+import { pickDialogue } from '../lib/petDialogue';
 import { PetAvatar } from '../components/pet/PetAvatar';
 import '../components/pet/pet.css';
 
@@ -84,6 +85,7 @@ function GardenScene(props: {
   motion: ReturnType<typeof usePetInteraction>['snapshot'];
   reducedMotion: boolean;
   decorations: Decoration[];
+  bubble?: string | null;
   size?: number;
 }) {
   const size = props.size ?? 320;
@@ -93,6 +95,11 @@ function GardenScene(props: {
       style={{ position: 'relative', width: size, height: size, margin: '0 auto' }}
     >
       <div style={{ position: 'absolute', inset: '8% 14%' }}>
+        {props.bubble ? (
+          <div className="pet-bubble-line" role="status" aria-live="polite" data-testid="pet-bubble">
+            {props.bubble}
+          </div>
+        ) : null}
         <PetAvatar
           personality={props.personality}
           stage={props.stage as never}
@@ -400,12 +407,36 @@ export default function PetHome() {
     return getPetProgress(daysRef).stage.id;
   }, [settings, daysRef]);
   const personality = (settings?.petTemperament ?? 'curious') as PetTemperament;
+  const [bubble, setBubble] = useState<string | null>(null);
+  const bubbleTimer = useRef(0);
+
+  const showBubbleRef = useRef<(text: string) => void>(() => {});
+  showBubbleRef.current = (text: string) => {
+    window.clearTimeout(bubbleTimer.current);
+    setBubble(text);
+    bubbleTimer.current = window.setTimeout(() => setBubble(null), 4200);
+  };
+
   const { snapshot, play, reducedMotion } = usePetInteraction({
     personality,
     stage: stageId,
     appReducedMotion: settings?.petMotionEnabled === false,
     idleMotion: true,
+    onActionEnd: (kind) => {
+      if (kind === 'signature1' || kind === 'signature2' || kind === 'signature3') {
+        showBubbleRef.current(pickDialogue(kind, personality));
+      }
+    },
   });
+
+  const greetedRef = useRef(false);
+  useEffect(() => {
+    if (!settings || greetedRef.current || days < 1) return;
+    greetedRef.current = true;
+    showBubbleRef.current(
+      pickDialogue('greeting', (settings.petTemperament ?? 'curious') as PetTemperament),
+    );
+  }, [settings, days]);
 
   if (!settings) return <div className="page">加载中…</div>;
 
@@ -440,6 +471,24 @@ export default function PetHome() {
     play('signature1');
   }
 
+  // —— 轻互动（§10）：摸头全程可用；玩一下 = 当前已解锁的最高标志动作 ——
+  const level = getPetProgress(days).level;
+  const SIG_REWARDS = [
+    ['signature-move-3', 'signature3'],
+    ['signature-move-2', 'signature2'],
+    ['signature-move-1', 'signature1'],
+  ] as const;
+  const sigUnlocked =
+    SIG_REWARDS.find(([rid]) => isPetRewardUnlocked(rid, level))?.[1] ?? null;
+  const onPetHead = () => {
+    play('headpat'); // 连点 = 重新触发同一短动作（机器内不排队）
+    showBubbleRef.current(pickDialogue('petHead', personality));
+  };
+  const onPlay = () => {
+    if (!sigUnlocked) return;
+    play(sigUnlocked);
+  };
+
   return (
     <div className="page pet-home" data-testid="pet-home">
       <header className="pet-home-header">
@@ -465,7 +514,38 @@ export default function PetHome() {
       </nav>
 
       {tab === 'growth' && (
-        <GrowthTab days={days} onReplay={() => play('bloom')} />
+        <div className="pet-growth-layout">
+          <div className="pet-scene-col">
+            <GardenScene
+              personality={personality}
+              stage={stageId}
+              expression="default"
+              palette={(settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor}
+              pattern={settings.petAccessoryPattern ?? ''}
+              motion={snapshot}
+              reducedMotion={reducedMotion}
+              decorations={decorations}
+              bubble={bubble}
+              size={300}
+            />
+            <div className="pet-action-row" data-testid="pet-actions">
+              <button type="button" className="btn" data-testid="pet-head-btn" onClick={onPetHead}>
+                摸摸头
+              </button>
+              <button
+                type="button"
+                className="btn"
+                data-testid="play-btn"
+                disabled={!sigUnlocked}
+                onClick={onPlay}
+                title={sigUnlocked ? undefined : 'L3 解锁'}
+              >
+                玩一下{sigUnlocked ? '' : '（L3 解锁）'}
+              </button>
+            </div>
+          </div>
+          <GrowthTab days={days} onReplay={() => play('bloom')} />
+        </div>
       )}
       {tab === 'custom' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 24 }}>
