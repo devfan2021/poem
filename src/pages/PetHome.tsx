@@ -36,6 +36,7 @@ import {
 } from '../lib/petDecor';
 import { usePetInteraction } from '../hooks/usePetInteraction';
 import { pickDialogue } from '../lib/petDialogue';
+import { fetchPoemSign, type PoemSign } from '../lib/petSign';
 import { PetAvatar } from '../components/pet/PetAvatar';
 import '../components/pet/pet.css';
 
@@ -408,6 +409,9 @@ export default function PetHome() {
   }, [settings, daysRef]);
   const personality = (settings?.petTemperament ?? 'curious') as PetTemperament;
   const [bubble, setBubble] = useState<string | null>(null);
+  const [signOpen, setSignOpen] = useState(false);
+  const [sign, setSign] = useState<PoemSign | null>(null);
+  const [signRevealed, setSignRevealed] = useState(false);
   const bubbleTimer = useRef(0);
 
   const showBubbleRef = useRef<(text: string) => void>(() => {});
@@ -472,14 +476,14 @@ export default function PetHome() {
   }
 
   // —— 轻互动（§10）：摸头全程可用；玩一下 = 当前已解锁的最高标志动作 ——
-  const level = getPetProgress(days).level;
+  // 注意：isPetRewardUnlocked 第二参是「相伴天数」，不是等级
   const SIG_REWARDS = [
     ['signature-move-3', 'signature3'],
     ['signature-move-2', 'signature2'],
     ['signature-move-1', 'signature1'],
   ] as const;
   const sigUnlocked =
-    SIG_REWARDS.find(([rid]) => isPetRewardUnlocked(rid, level))?.[1] ?? null;
+    SIG_REWARDS.find(([rid]) => isPetRewardUnlocked(rid, days))?.[1] ?? null;
   const onPetHead = () => {
     play('headpat'); // 连点 = 重新触发同一短动作（机器内不排队）
     showBubbleRef.current(pickDialogue('petHead', personality));
@@ -487,6 +491,24 @@ export default function PetHome() {
   const onPlay = () => {
     if (!sigUnlocked) return;
     play(sigUnlocked);
+  };
+
+  // —— 诗签（§10.3，L5 解锁，严格只读）——
+  const signUnlocked = isPetRewardUnlocked('poem-sign', days);
+  async function drawSign() {
+    for (let i = 0; i < 4; i += 1) {
+      const next = await fetchPoemSign();
+      if (!next || next.poemId !== sign?.poemId) {
+        setSign(next);
+        setSignRevealed(false);
+        return;
+      }
+    }
+  }
+  const onSign = () => {
+    if (!signUnlocked) return;
+    setSignOpen(true);
+    void drawSign();
   };
 
   return (
@@ -542,7 +564,89 @@ export default function PetHome() {
               >
                 玩一下{sigUnlocked ? '' : '（L3 解锁）'}
               </button>
+              <button
+                type="button"
+                className="btn"
+                data-testid="sign-btn"
+                disabled={!signUnlocked}
+                onClick={onSign}
+                title={signUnlocked ? undefined : 'L5 解锁'}
+              >
+                诗签{signUnlocked ? '' : '（L5 解锁）'}
+              </button>
             </div>
+            {signOpen && (
+              <div className="pet-sign-panel" data-testid="sign-panel">
+                {sign == null ? (
+                  <>
+                    <p className="pet-sign-empty" data-testid="sign-empty">
+                      等一起读过一首诗，我就能给你递诗签啦
+                    </p>
+                    <Link className="btn ghost" to="/">
+                      回去读一首
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <p className="pet-sign-text" data-testid="sign-text">
+                      {sign.sign}
+                    </p>
+                    {signRevealed ? (
+                      <p className="pet-sign-answer" data-testid="sign-answer">
+                        《{sign.title}》· {sign.author}
+                      </p>
+                    ) : null}
+                    <div className="pet-sign-actions">
+                      {!signRevealed ? (
+                        <>
+                          <button
+                            type="button"
+                            className="btn"
+                            data-testid="sign-remember"
+                            onClick={() => {
+                              setSignRevealed(true);
+                              showBubbleRef.current(pickDialogue('poemSignHit', personality));
+                            }}
+                          >
+                            我想起来了
+                          </button>
+                          <button
+                            type="button"
+                            className="btn ghost"
+                            data-testid="sign-reveal"
+                            onClick={() => {
+                              setSignRevealed(true);
+                              showBubbleRef.current(pickDialogue('poemSignMiss', personality));
+                            }}
+                          >
+                            点开答案
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="btn"
+                            data-testid="sign-again"
+                            onClick={() => void drawSign()}
+                          >
+                            换一张
+                          </button>
+                          <button
+                            type="button"
+                            className="btn ghost"
+                            data-testid="sign-close"
+                            onClick={() => setSignOpen(false)}
+                          >
+                            回小院
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
           <GrowthTab days={days} onReplay={() => play('bloom')} />
         </div>

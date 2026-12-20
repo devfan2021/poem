@@ -69,7 +69,7 @@ test.describe('T09 摸头与玩一下', () => {
     expect(CURIOUS_PETHEAD).toContain(text);
   });
 
-  test('12 天（L5）：玩一下解锁，动作结束出对应短句', async ({ page }) => {
+  test('12 天（L4）：玩一下已解锁（L3 起），动作结束出对应短句', async ({ page }) => {
     await seedCompanionDays(page, 12);
     await page.goto('/#/pet');
     await expect(page.locator('[data-testid="play-btn"]')).toBeEnabled();
