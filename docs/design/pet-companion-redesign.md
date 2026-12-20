@@ -307,6 +307,14 @@
 
 源文件：[01 情绪](assets/reference/penguin-reference-01-emotion.png)、[02 道具](assets/reference/penguin-reference-02-props.png)、[03 日常](assets/reference/penguin-reference-03-moments.png)。
 
+#### 画风样张（待确认）
+
+按上述参考重画的三性格主形象样张，用于先确认画风，确认后再铺开六阶段：
+
+![小诗鹅三性格手绘风主形象样张](assets/pet-personality-handdrawn.svg)
+
+源文件：[pet-personality-handdrawn.svg](assets/pet-personality-handdrawn.svg)。确认点：线条粗细、明暗层数、投影形状、点状眼与腮红的使用比例；三性格是否一眼可辨。
+
 #### 提取出的画风约束
 
 | 维度 | 参考图表现 | 本项目落地要求 |
@@ -328,6 +336,7 @@
 #### 与现有两张 SVG 的关系
 
 - §7.1 的两张 SVG 是几何剪影基准，负责锁定轮廓差异与阶段差异，继续有效。
+- 本节样张负责锁定线条、明暗、五官与投影的画法；六阶段重绘时沿用同一画法。
 - 正式落地（T05）时按本节画风重绘：先保留已验证的外轮廓差异，再替换线条、明暗和五官画法。
 - 重绘验收：三性格与六阶段缩到 48 × 56 px 时仍可区分，且不依赖道具或颜色。
 

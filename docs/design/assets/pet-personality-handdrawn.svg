@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 620" width="1240" height="620" role="img" aria-labelledby="hdTitle hdDesc">
+  <title id="hdTitle">小诗鹅三性格手绘风主形象（样张）</title>
+  <desc id="hdDesc">按手绘参考的线条、明暗与投影重画的三性格主形象：好奇派举小叶镜前倾，沉静派抱书直立，活泼派开翅踏飘带。用于确认画风，确认后再铺开六阶段。</desc>
+
+  <rect width="1240" height="620" fill="#FFFFFF"/>
+
+  <g font-family="'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="#23201D">
+    <text x="40" y="44" font-size="22" font-weight="700">小诗鹅 · 三性格手绘风主形象（画风样张）</text>
+    <text x="40" y="68" font-size="12" fill="#8E8A84">轮廓 1.6px 灰褐 · 单层浅灰明暗 · 单个蓝色椭圆投影 · 点状眼不画高光 · 柔粉只做情绪点</text>
+  </g>
+
+  <g stroke="#EFEBE3" stroke-width="1">
+    <line x1="40" y1="96" x2="1200" y2="96"/>
+    <line x1="410" y1="110" x2="410" y2="450"/>
+    <line x1="830" y1="110" x2="830" y2="450"/>
+    <line x1="40" y1="556" x2="1200" y2="556"/>
+  </g>
+
+  <!-- ========== 好奇派 ========== -->
+  <g transform="translate(225 436)">
+    <ellipse cx="0" cy="8" rx="60" ry="8" fill="#C9D6E8" opacity="0.5"/>
+    <g transform="rotate(-10 0 -60)" stroke="#8E8A84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <!-- 尾羽 -->
+      <path d="M-64 -46 L-90 -60 L-72 -72 Z" fill="#FBF8F2"/>
+      <!-- 身体 -->
+      <path d="M0 -104 C-42 -104 -70 -76 -70 -44 C-70 -14 -46 2 -10 2 L14 2 C50 2 70 -16 70 -44 C70 -78 42 -106 0 -104 Z" fill="#FBF8F2"/>
+      <path d="M-54 -62 C-62 -40 -54 -14 -30 -6 L-12 -2 L-14 -16 C-40 -22 -48 -42 -44 -60 Z" fill="#E6E2DA" stroke="none"/>
+      <!-- 举起的翅膀 -->
+      <path d="M42 -96 C60 -104 68 -122 64 -140 C62 -150 72 -152 76 -144 C88 -120 78 -96 56 -86 Z" fill="#FBF8F2"/>
+      <!-- 头 -->
+      <path d="M6 -194 C36 -194 52 -174 52 -148 C52 -120 32 -106 6 -106 C-22 -106 -40 -124 -40 -148 C-40 -174 -24 -194 6 -194 Z" fill="#FBF8F2"/>
+      <!-- 眼睛与挑眉 -->
+      <circle cx="-4" cy="-156" r="3.6" fill="#23201D" stroke="none"/>
+      <circle cx="22" cy="-158" r="3.6" fill="#23201D" stroke="none"/>
+      <path d="M-12 -168 C-8 -175 -1 -175 3 -170" fill="none" stroke-width="2"/>
+      <path d="M16 -172 C20 -179 28 -179 32 -174" fill="none" stroke-width="2"/>
+      <!-- 腮红 -->
+      <ellipse cx="34" cy="-140" rx="7" ry="4" fill="#F0959B" stroke="none" opacity="0.75"/>
+      <!-- 喙 -->
+      <path d="M26 -146 L45 -140 L26 -133 Z" fill="#B5462F"/>
+      <!-- 小叶镜 -->
+      <path d="M70 -138 L82 -148" fill="none" stroke="#B5462F" stroke-width="3"/>
+      <circle cx="92" cy="-162" r="13" fill="#FBF8F2"/>
+      <circle cx="92" cy="-162" r="8" fill="none" stroke="#C9D6E8" stroke-width="1.4"/>
+    </g>
+    <rect x="-36" y="4" width="24" height="8" rx="4" fill="#D08A45"/>
+    <rect x="8" y="4" width="24" height="8" rx="4" fill="#D08A45"/>
+    <text x="0" y="52" font-size="17" font-weight="700" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#23201D">好奇派</text>
+    <text x="0" y="74" font-size="11" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#8E8A84">前倾 10° · 先看诗签再看人</text>
+    <text x="0" y="94" font-size="11" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#8E8A84">标志物：小叶镜 · 圆眼挑眉</text>
+  </g>
+
+  <!-- ========== 沉静派 ========== -->
+  <g transform="translate(620 436)">
+    <ellipse cx="0" cy="8" rx="58" ry="8" fill="#C9D6E8" opacity="0.5"/>
+    <g stroke="#8E8A84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-66 -50 L-90 -60 L-74 -72 Z" fill="#FBF8F2"/>
+      <path d="M0 -100 C-46 -100 -72 -72 -72 -42 C-72 -12 -48 2 -12 2 L12 2 C48 2 72 -14 72 -42 C72 -74 44 -100 0 -100 Z" fill="#FBF8F2"/>
+      <path d="M-56 -58 C-64 -36 -54 -12 -30 -4 L-12 0 L-14 -14 C-40 -20 -50 -40 -46 -58 Z" fill="#E6E2DA" stroke="none"/>
+      <!-- 抱书翅膀 -->
+      <path d="M-72 -78 C-60 -96 -40 -96 -32 -84 L-34 -68 C-44 -78 -58 -80 -68 -70 Z" fill="#FBF8F2"/>
+      <path d="M72 -78 C60 -96 40 -96 32 -84 L34 -68 C44 -78 58 -80 68 -70 Z" fill="#FBF8F2"/>
+      <!-- 头 -->
+      <path d="M0 -190 C30 -190 48 -170 48 -144 C48 -116 28 -102 0 -102 C-30 -102 -48 -120 -48 -144 C-48 -170 -30 -190 0 -190 Z" fill="#FBF8F2"/>
+      <circle cx="-14" cy="-152" r="3.4" fill="#23201D" stroke="none"/>
+      <circle cx="14" cy="-152" r="3.4" fill="#23201D" stroke="none"/>
+      <path d="M-22 -158 L-7 -158" fill="none" stroke-width="2"/>
+      <path d="M7 -158 L22 -158" fill="none" stroke-width="2"/>
+      <path d="M0 -142 L8 -136 L0 -130 L-8 -136 Z" fill="#B5462F"/>
+      <!-- 书本 -->
+      <rect x="-30" y="-96" width="60" height="30" rx="3" fill="#FBF8F2"/>
+      <path d="M0 -96 L0 -66" fill="none" stroke-width="1.2"/>
+      <path d="M7 -96 L7 -74 L13 -80 L19 -74 L19 -96 Z" fill="#B5462F"/>
+    </g>
+    <rect x="-32" y="4" width="22" height="8" rx="4" fill="#D08A45"/>
+    <rect x="10" y="4" width="22" height="8" rx="4" fill="#D08A45"/>
+    <text x="0" y="52" font-size="17" font-weight="700" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#23201D">沉静派</text>
+    <text x="0" y="74" font-size="11" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#8E8A84">直立居中 · 视线稳定 · 慢点头</text>
+    <text x="0" y="94" font-size="11" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#8E8A84">标志物：小书 · 半垂眼平眉</text>
+  </g>
+
+  <!-- ========== 活泼派 ========== -->
+  <g transform="translate(1020 436)">
+    <ellipse cx="0" cy="8" rx="62" ry="8" fill="#C9D6E8" opacity="0.5"/>
+    <!-- 飘带 -->
+    <path d="M-120 -150 C-70 -184 44 -188 100 -150" fill="none" stroke="#B5462F" stroke-width="5" stroke-linecap="round"/>
+    <path d="M100 -150 L82 -154 L92 -168 Z" fill="#B5462F"/>
+    <g transform="rotate(4 0 -50)" stroke="#8E8A84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <!-- 展开的双翅 -->
+      <path d="M-58 -86 C-92 -92 -112 -110 -116 -132 C-98 -114 -78 -106 -56 -106 Z" fill="#FBF8F2"/>
+      <path d="M58 -86 C92 -92 112 -110 116 -132 C98 -114 78 -106 56 -106 Z" fill="#FBF8F2"/>
+      <!-- 身体 -->
+      <path d="M0 -100 C-46 -100 -74 -70 -74 -40 C-74 -8 -48 4 -10 4 L14 4 C50 4 72 -14 72 -40 C72 -72 46 -100 0 -100 Z" fill="#FBF8F2"/>
+      <path d="M-56 -56 C-64 -32 -52 -8 -26 -2 L-12 2 L-14 -12 C-40 -18 -50 -38 -46 -56 Z" fill="#E6E2DA" stroke="none"/>
+      <!-- 头 -->
+      <path d="M-4 -190 C28 -190 46 -170 46 -144 C46 -116 26 -102 -4 -102 C-34 -102 -52 -120 -52 -144 C-52 -170 -34 -190 -4 -190 Z" fill="#FBF8F2"/>
+      <!-- 弯月眼 -->
+      <path d="M-26 -150 C-20 -159 -9 -159 -3 -150" fill="none" stroke-width="3"/>
+      <path d="M10 -152 C16 -161 27 -161 33 -152" fill="none" stroke-width="3"/>
+      <!-- 腮红 -->
+      <ellipse cx="-30" cy="-140" rx="7" ry="4" fill="#F0959B" stroke="none" opacity="0.8"/>
+      <ellipse cx="22" cy="-142" rx="7" ry="4" fill="#F0959B" stroke="none" opacity="0.8"/>
+      <!-- 上扬开喙 -->
+      <path d="M-4 -142 L12 -134 L-4 -128 Z" fill="#B5462F"/>
+      <path d="M-2 -128 L12 -126 L-2 -120 Z" fill="#B5462F" opacity="0.85"/>
+    </g>
+    <rect x="-30" y="-2" width="22" height="8" rx="4" fill="#D08A45" transform="rotate(-12 -19 2)"/>
+    <rect x="12" y="6" width="22" height="8" rx="4" fill="#D08A45"/>
+    <text x="0" y="52" font-size="17" font-weight="700" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#23201D">活泼派</text>
+    <text x="0" y="74" font-size="11" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#8E8A84">开翅 · 重心偏高 · 单脚踮起</text>
+    <text x="0" y="94" font-size="11" text-anchor="middle" font-family="'Noto Sans SC','PingFang SC',sans-serif" fill="#8E8A84">标志物：飘带 · 弯月眼上扬喙</text>
+  </g>
+
+  <!-- ========== 色板 ========== -->
+  <g font-family="'Noto Sans SC','PingFang SC',sans-serif" font-size="10" fill="#8E8A84">
+    <text x="40" y="582" font-size="11" fill="#23201D" font-weight="700">画风色板</text>
+    <g transform="translate(120 570)">
+      <rect width="22" height="22" rx="4" fill="#23201D"/>
+      <text x="0" y="38">墨 #23201D</text>
+      <g transform="translate(96 0)">
+        <rect width="22" height="22" rx="4" fill="#FBF8F2" stroke="#8E8A84" stroke-width="1.2"/>
+        <text x="0" y="38">米白 #FBF8F2</text>
+      </g>
+      <g transform="translate(196 0)">
+        <rect width="22" height="22" rx="4" fill="#E6E2DA"/>
+        <text x="0" y="38">浅灰 #E6E2DA</text>
+      </g>
+      <g transform="translate(300 0)">
+        <rect width="22" height="22" rx="4" fill="#8E8A84"/>
+        <text x="0" y="38">描边 #8E8A84</text>
+      </g>
+      <g transform="translate(404 0)">
+        <rect width="22" height="22" rx="4" fill="#C9D6E8"/>
+        <text x="0" y="38">投影 #C9D6E8</text>
+      </g>
+      <g transform="translate(508 0)">
+        <rect width="22" height="22" rx="4" fill="#B5462F"/>
+        <text x="0" y="38">朱砂 #B5462F</text>
+      </g>
+      <g transform="translate(608 0)">
+        <rect width="22" height="22" rx="4" fill="#F0959B"/>
+        <text x="0" y="38">柔粉 #F0959B</text>
+      </g>
+      <g transform="translate(706 0)">
+        <rect width="22" height="22" rx="4" fill="#D08A45"/>
+        <text x="0" y="38">脚 #D08A45</text>
+      </g>
+    </g>
+  </g>
+</svg>
