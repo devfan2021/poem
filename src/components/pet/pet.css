@@ -68,3 +68,10 @@
     animation: none !important;
   }
 }
+
+/* 进化转场光效：柔光 / 绽放（颜色只来自变量） */
+.pet-glow { opacity: 0.14; filter: blur(6px); }
+.pet-glow-bloom { opacity: 0.2; }
+@media (prefers-reduced-motion: reduce) {
+  .pet-glow { filter: none; }
+}

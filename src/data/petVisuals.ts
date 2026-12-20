@@ -37,7 +37,14 @@ export const PET_EXPRESSION_LABEL: Record<PetExpressionId, string> = {
 };
 
 /** 动作：idle 待机 / headpat 摸头 / signature 1–3 性格标志动作（L3 / L7 / L10 解锁） */
-export type PetActionId = 'idle' | 'headpat' | 'signature1' | 'signature2' | 'signature3';
+export type PetActionId =
+  | 'idle'
+  | 'headpat'
+  | 'signature1'
+  | 'signature2'
+  | 'signature3'
+  /** 进化转场专用（运行时合成姿态，不占 §7.4 的 48 关键姿态配额） */
+  | 'evolve';
 
 // ---------------------------------------------------------------------------
 // 几何构造器：参数化贝塞尔，产出稳定 path 字符串。
@@ -716,6 +723,54 @@ export function poseOf(
     PET_POSES.find((p) => p.personality === personality && p.action === action && p.key === key) ??
     null
   );
+}
+
+// ---------------------------------------------------------------------------
+// 姿态插值（T06 动作状态机在关键帧之间逐帧过渡用）
+// ---------------------------------------------------------------------------
+
+/** 某一性格的静止姿态（部位零偏移、body 缩放 1） */
+export function identityPose(
+  personality: PetTemperament,
+  action: PetActionId = 'idle',
+): PetPose {
+  return {
+    id: `pose-${personality}-identity`,
+    personality,
+    action,
+    key: 0,
+    head: [0, 0, 0],
+    wingL: [0, 0, 0],
+    wingR: [0, 0, 0],
+    body: [1, 0, 0],
+    expression: null,
+  };
+}
+
+/**
+ * 线性混合两个姿态。body 第一维是缩放（1 = 不变），其余维度是角度/位移。
+ * 表情在 t 跨过 0.5 时切换到目标姿态的表情。
+ */
+export function lerpPose(a: PetPose, b: PetPose, t: number): PetPose {
+  const mix = (x: number[], y: number[]) => {
+    const k = Math.max(0, Math.min(1, t));
+    return [
+      r(x[0] + (y[0] - x[0]) * k),
+      r(x[1] + (y[1] - x[1]) * k),
+      r(x[2] + (y[2] - x[2]) * k),
+    ] as [number, number, number];
+  };
+  return {
+    id: b.id,
+    personality: b.personality,
+    action: b.action,
+    key: b.key,
+    head: mix(a.head, b.head),
+    wingL: mix(a.wingL, b.wingL),
+    wingR: mix(a.wingR, b.wingR),
+    body: mix(a.body, b.body),
+    expression: t < 0.5 ? a.expression : b.expression,
+  };
 }
 
 // ---------------------------------------------------------------------------

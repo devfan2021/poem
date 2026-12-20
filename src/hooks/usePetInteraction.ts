@@ -1,0 +1,141 @@
+// usePetInteraction：把纯逻辑动作状态机（petMotion）接到 React。
+// 职责：rAF 时钟、系统减动效监听、页面隐藏即回 idle（不补播）、卸载清理。
+// 不在这里读数据库 / 写设置——性格、阶段、减动效开关都由调用方传入。
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createPetMotionMachine,
+  type MotionSnapshot,
+  type PetMotionKind,
+  type PetMotionMachine,
+} from '../lib/petMotion';
+import type { PetStageId } from '../lib/pet';
+import type { PetTemperament } from '../data/types';
+
+export interface UsePetInteractionOptions {
+  personality: PetTemperament;
+  stage: PetStageId;
+  /** 应用级减动效（如小院开关）；系统级在内部监听 prefers-reduced-motion */
+  appReducedMotion?: boolean;
+  /** 是否允许 idle 呼吸循环（小院 = true，首页 = false） */
+  idleMotion?: boolean;
+  /** 进化转场中点（轮廓切换时刻）回调：调用方在此提交新阶段 */
+  onStageChange?: (stage: PetStageId) => void;
+}
+
+export interface PetInteraction {
+  /** 当前动作快照（插值姿态 + 眨眼 + 粒子 + 转场目标） */
+  snapshot: MotionSnapshot;
+  /** 请求动作；返回 false = 被忽略（另一动作进行中） */
+  play: (kind: PetMotionKind, targetStage?: PetStageId) => boolean;
+  /** 生效的减动效（系统 或 应用级） */
+  reducedMotion: boolean;
+}
+
+function useSystemReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+}
+
+/** 快照浅比较：姿态数值 / 眨眼 / 粒子 / 转场任一变化才重渲染 */
+function snapshotChanged(a: MotionSnapshot, b: MotionSnapshot): boolean {
+  if (a.kind !== b.kind) return true;
+  if (a.blinking !== b.blinking) return true;
+  if (a.pendingStage !== b.pendingStage) return true;
+  if (a.glow !== b.glow) return true;
+  if (a.particles.length !== b.particles.length) return true;
+  const pa = a.pose;
+  const pb = b.pose;
+  return (
+    pa.head.some((v, i) => v !== pb.head[i]) ||
+    pa.wingL.some((v, i) => v !== pb.wingL[i]) ||
+    pa.wingR.some((v, i) => v !== pb.wingR[i]) ||
+    pa.body.some((v, i) => v !== pb.body[i])
+  );
+}
+
+export function usePetInteraction(options: UsePetInteractionOptions): PetInteraction {
+  const systemReduced = useSystemReducedMotion();
+  const reducedMotion = systemReduced || (options.appReducedMotion ?? false);
+  const { personality, stage, idleMotion } = options;
+
+  const machineRef = useRef<PetMotionMachine | null>(null);
+  if (machineRef.current === null) {
+    machineRef.current = createPetMotionMachine({ personality, stage, reducedMotion, idleMotion });
+  }
+  const onStageChangeRef = useRef(options.onStageChange);
+  onStageChangeRef.current = options.onStageChange;
+  const lastMachineStageRef = useRef(stage);
+  const stagePropRef = useRef(stage);
+  stagePropRef.current = stage;
+
+  const [snapshot, setSnapshot] = useState<MotionSnapshot>(() => machineRef.current!.snapshot());
+
+  // 配置变化时重建机器；阶段由机器自持（进化转场自己切换），
+  // 仅当外部 stage 与机器不一致且机器不在通往该阶段的转场中时才重建。
+  useEffect(() => {
+    const m = machineRef.current;
+    if (m && m.stage === stage) return; // 进化转场已把机器带到目标阶段，勿打断
+    const rebuilt = createPetMotionMachine({ personality, stage, reducedMotion, idleMotion });
+    machineRef.current = rebuilt;
+    lastMachineStageRef.current = rebuilt.stage;
+    setSnapshot(rebuilt.snapshot());
+  }, [personality, stage, reducedMotion, idleMotion]);
+
+  // rAF 时钟：持续 step（idle 呼吸 / 眨眼 / 动作推进）
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    let running = !document.hidden;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      const dt = now - last;
+      last = now;
+      if (!running) return; // 后台不推进
+      const m = machineRef.current;
+      if (!m) return;
+      // 机器内部完成进化转场 → 通知调用方提交新阶段
+      if (m.stage !== lastMachineStageRef.current) {
+        lastMachineStageRef.current = m.stage;
+        onStageChangeRef.current?.(m.stage);
+      }
+      const next = m.step(dt);
+      setSnapshot((prev) => (snapshotChanged(prev, next) ? next : prev));
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // 页面隐藏 → 立即稳定 idle；回前台不补播（dt 截断 100ms 兜底）
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) {
+        const m = machineRef.current;
+        if (m) setSnapshot(m.reset());
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const play = useCallback((kind: PetMotionKind, targetStage?: PetStageId) => {
+    const m = machineRef.current;
+    if (!m) return false;
+    const ok = m.request(kind, targetStage);
+    setSnapshot(m.snapshot());
+    return ok;
+  }, []);
+
+  return useMemo(
+    () => ({ snapshot, play, reducedMotion }),
+    [snapshot, play, reducedMotion],
+  );
+}

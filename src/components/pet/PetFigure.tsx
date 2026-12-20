@@ -12,6 +12,7 @@ import {
   type PetExpressionId,
   type PetPose,
 } from '../../data/petVisuals';
+import type { PetParticle } from '../../lib/petMotion';
 
 export interface PetFigureProps {
   personality: PetTemperament;
@@ -21,6 +22,11 @@ export interface PetFigureProps {
   pattern?: string | null;
   /** 当前姿态快照（分层 transform）；null = 基准姿态 */
   pose?: PetPose | null;
+  /** 呼吸 / 眨眼 / 粒子等一次性表现层（由 usePetInteraction 快照驱动） */
+  blinking?: boolean;
+  particles?: PetParticle[];
+  /** 进化转场光效 */
+  glow?: 'soft' | 'bloom' | null;
   /** 渲染宽度（px） */
   size?: number;
   className?: string;
@@ -34,6 +40,9 @@ export function PetFigure({
   palette,
   pattern,
   pose = null,
+  blinking = false,
+  particles,
+  glow = null,
   size = 180,
   className,
   label,
@@ -67,6 +76,17 @@ export function PetFigure({
     >
       {/* 地面投影（结构色，不随配饰变化） */}
       <ellipse cx="0" cy="10" rx="86" ry="12" fill="var(--pet-shadow)" />
+
+      {/* 进化转场光效（CSS 变量驱动的颜色） */}
+      {glow && (
+        <circle
+          cx="0"
+          cy="-80"
+          r={glow === 'bloom' ? 120 : 95}
+          className={`pet-glow pet-glow-${glow}`}
+          fill="var(--pet-accent)"
+        />
+      )}
 
       {/* 身体组：姿态 squash 以脚底为轴 */}
       <g transform={`translate(${bDx} ${bDy}) scale(1 ${squashY}) rotate(${outline.tilt} 0 -40)`}>
@@ -112,6 +132,12 @@ export function PetFigure({
             </g>
           )}
           <g transform={`translate(${cx} ${cy}) scale(${faceScale} ${faceScale})`}>
+            {blinking && (
+              <g className="pet-ink">
+                <path d="M-30 -6 Q-22 2 -14 -6" fill="none" />
+                <path d="M14 -6 Q22 2 30 -6" fill="none" />
+              </g>
+            )}
             {face.paths.map((p, i) =>
               p.kind === 'blush' ? (
                 <path key={i} d={p.d} fill="var(--pet-blush)" />
@@ -123,6 +149,22 @@ export function PetFigure({
             )}
           </g>
         </g>
+
+        {/* 一次性粒子（进化 / 庆祝） */}
+        {particles && particles.length > 0 && (
+          <g>
+            {particles.map((pt) => (
+              <circle
+                key={pt.id}
+                cx={pt.x}
+                cy={pt.y}
+                r={3 + 2 * (pt.age / pt.life)}
+                fill="var(--pet-accent)"
+                opacity={Math.max(0, 1 - pt.age / pt.life) * 0.8}
+              />
+            ))}
+          </g>
+        )}
       </g>
     </svg>
   );

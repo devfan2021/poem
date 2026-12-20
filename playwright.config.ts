@@ -31,13 +31,13 @@ export default defineConfig({
       name: 'chromium',
       // 用系统 Google Chrome（Chromium 内核），避免 CI/本机重复下载 194MB 浏览器包
       use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-      testIgnore: /pet\/assets/,
+      testIgnore: /pet\/(assets|visual-matrix|motion)\.spec\.ts/,
     },
     {
       // 视觉资产预览页（独立 Vite harness，不进生产入口）
       name: 'harness',
       use: { ...devices['Desktop Chrome'], channel: 'chrome', baseURL: harnessUrl },
-      testMatch: /pet\/assets/,
+      testMatch: /pet\/(assets|visual-matrix|motion)\.spec\.ts/,
     },
   ],
   webServer: [
