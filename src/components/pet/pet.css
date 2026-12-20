@@ -75,3 +75,174 @@
 @media (prefers-reduced-motion: reduce) {
   .pet-glow { filter: none; }
 }
+
+/* ===== T08 小院页面 ===== */
+.pet-home {
+  max-width: 760px;
+}
+.pet-home-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pet-home-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--pet-ink, #4a4038);
+  margin-bottom: 16px;
+}
+.pet-home-tabs button {
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--pet-ink, #4a4038);
+}
+.pet-home-tabs button.active {
+  border-bottom-color: var(--pet-accent, #b5443c);
+  font-weight: 600;
+}
+.pet-home-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pet-home-stats {
+  display: flex;
+  gap: 24px;
+}
+.pet-home-stats .stat {
+  display: flex;
+  flex-direction: column;
+}
+.pet-home-stats .stat b {
+  font-size: 24px;
+}
+.pet-home-stats .stat span {
+  font-size: 12px;
+  color: #7a7068;
+}
+.pet-home-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pet-home-progress .bar {
+  height: 10px;
+  border-radius: 5px;
+  background: #e8e0d5;
+  overflow: hidden;
+}
+.pet-home-progress .bar-fill {
+  height: 100%;
+  background: var(--pet-accent, #b5443c);
+  border-radius: 5px;
+  transition: width 0.6s ease;
+}
+.hint {
+  font-size: 12px;
+  color: #7a7068;
+}
+.pet-home-timeline {
+  display: flex;
+  gap: 4px;
+}
+.tl-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #7a7068;
+  padding-top: 8px;
+  border-top: 2px solid #e8e0d5;
+  position: relative;
+}
+.tl-item em {
+  font-style: normal;
+}
+.tl-item .tl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e8e0d5;
+  position: absolute;
+  top: -6px;
+}
+.tl-item.current {
+  color: var(--pet-ink, #4a4038);
+  font-weight: 600;
+  border-top-color: var(--pet-accent, #b5443c);
+}
+.tl-item.current .tl-dot {
+  background: var(--pet-accent, #b5443c);
+}
+.pet-home-rewards {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pet-home-rewards li {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  font-size: 13px;
+  padding: 6px 10px;
+  border: 1px solid #e8e0d5;
+  border-radius: 8px;
+}
+.pet-home-rewards li.locked {
+  opacity: 0.45;
+}
+.pet-home-rewards li em {
+  font-style: normal;
+  font-size: 12px;
+}
+.banner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pet-accent, #b5443c) 12%, transparent);
+  font-size: 13px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.pet-decor {
+  pointer-events: none;
+  user-select: none;
+}
+.slot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  border-bottom: 1px dashed #e8e0d5;
+  font-size: 13px;
+}
+.slot-row select {
+  margin-left: auto;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--pet-accent, #b5443c);
+  border-radius: 12px;
+  font-size: 12px;
+}
+.chip button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}

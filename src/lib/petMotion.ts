@@ -23,7 +23,8 @@ export type PetMotionKind =
   | 'signature1'
   | 'signature2'
   | 'signature3'
-  | 'evolve';
+  | 'evolve'
+  | 'bloom'; // 回看当前阶段（展翼 + 柔光脉冲）
 
 export interface PetParticle {
   id: string;
@@ -64,12 +65,12 @@ export interface PetMotionOptions {
 interface Segment {
   to: PetPose;
   durationMs: number;
-  /** 段中点触发的副作用标记 */
-  mid?: 'switch-stage';
+  /** 段中点触发的副作用 */
+  mid?: { switchStage?: true; glow?: 'soft' | 'bloom' };
 }
 
 /** 各动作单段时长（ms）；总时长约 1–1.5 s，符合「短、少、可被打断」 */
-const SEGMENT_MS: Record<Exclude<PetMotionKind, 'evolve'>, number> = {
+const SEGMENT_MS: Record<Exclude<PetMotionKind, 'evolve' | 'bloom'>, number> = {
   headpat: 320,
   signature1: 360,
   signature2: 380,
@@ -149,7 +150,21 @@ export function createPetMotionMachine(options: PetMotionOptions): PetMotionMach
 
   function buildSegments(m: PetMotionKind, target?: PetStageId): Segment[] | null {
     const p = options.personality;
-    if (m === 'evolve') {
+    if (m === 'bloom') {
+    // 展翼 + 柔光脉冲（运行时合成姿态，不占 §7.4 的 48 姿态配额）
+    const open: PetPose = {
+      ...identityPose(options.personality, 'bloom'),
+      head: [0, 0, -3],
+      wingL: [-14, 0, -6],
+      wingR: [14, 0, -6],
+      expression: 'happy',
+    };
+    return [
+      { to: open, durationMs: 420, mid: { glow: 'bloom' } },
+      { to: identityPose(options.personality, 'bloom'), durationMs: 260 },
+    ];
+  }
+  if (m === 'evolve') {
       if (!target || target === stage) return null;
       const t = transitionOf(stage, target);
       if (!t) return null;
@@ -157,7 +172,7 @@ export function createPetMotionMachine(options: PetMotionOptions): PetMotionMach
       const id = { ...identityPose(p, 'evolve' as PetActionId) };
       return [
         { to: coverPose(p), durationMs: Math.round(d * 0.4) },
-        { to: revealPose(p, t.glow), durationMs: Math.round(d * 0.3), mid: 'switch-stage' },
+        { to: revealPose(p, t.glow), durationMs: Math.round(d * 0.3), mid: { switchStage: true } },
         { to: whiskPose(p), durationMs: Math.round(d * 0.2) },
         { to: id, durationMs: 200 },
       ];
@@ -264,14 +279,15 @@ export function createPetMotionMachine(options: PetMotionOptions): PetMotionMach
     const k = Math.min(1, segT / seg.durationMs);
     currentPose = lerpPose(fromPose, seg.to, k);
 
-    if (seg.mid === 'switch-stage' && !midFired && k >= 0.5) {
+    if (seg.mid && !midFired && k >= 0.5) {
       midFired = true;
-      if (pendingStage) {
+      if (seg.mid.switchStage && pendingStage) {
         stage = pendingStage;
         pendingStage = null;
         glow = null;
+        spawnParticles(6);
       }
-      spawnParticles(6);
+      if (seg.mid.glow) glow = seg.mid.glow;
     }
 
     if (k >= 1) {

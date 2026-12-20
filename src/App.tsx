@@ -7,6 +7,7 @@ import Learn from './pages/Learn';
 import Library from './pages/Library';
 import Arena from './pages/Arena';
 import Parent from './pages/Parent';
+import PetHome from './pages/PetHome';
 import Play from './pages/Play';
 import Review from './pages/Review';
 import Today from './pages/Today';
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="/play" element={<Play />} />
             <Route path="/arena" element={<Arena />} />
             <Route path="/parent" element={<Parent />} />
+            <Route path="/pet" element={<PetHome />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

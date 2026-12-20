@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import { seedPoems } from '../data/seedPoems';
 import type {
   KnowledgeProgress,
+  Decoration,
   PetDay,
   Poem,
   Recording,
@@ -18,6 +19,7 @@ class PoemDB extends Dexie {
   settings!: Table<Settings, string>;
   petDays!: Table<PetDay, string>;
   knowledgeProgress!: Table<KnowledgeProgress, string>;
+  decoration!: Table<Decoration, number>;
 
   constructor() {
     super('poem-study');
@@ -35,6 +37,10 @@ class PoemDB extends Dexie {
     // v3：诗词素养独立进度表（只新增表，不改动任何已有表）
     this.version(3).stores({
       knowledgeProgress: 'poemId, nextRecallDate',
+    });
+    // v4：花园陈设（T08；只新增表）
+    this.version(4).stores({
+      decoration: '++id, slot',
     });
   }
 }

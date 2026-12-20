@@ -1,0 +1,499 @@
+// 小院（T08）：成长 / 个性化 / 花园陈设 三标签单页。
+// - Settings（§12.2）是唯一配置源；decoration 表只存「槽位 + 陈设 id」。
+// - 保存个性化 = 一次动作；放置/移除陈设 = 一次动作；不可拖拽，仅固定槽位。
+// - 不进 SEED_VERSION，不改诗词数据。
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { db, getSettings } from '../db/db';
+import type {
+  Decoration,
+  PetAccessoryColor,
+  PetDecorSlot,
+  PetSessionReminderMinutes,
+  PetTemperament,
+  Settings,
+} from '../data/types';
+import { PET_PERSONALITIES } from '../data/petPersonalities';
+import { PET_DECOR, PET_PALETTES, PET_PATTERNS } from '../data/petVisuals';
+import {
+  PET_LEVEL_REWARDS,
+  PET_MAX_LEVEL,
+  PET_STAGES,
+  getPetProgress,
+  isPetRewardUnlocked,
+} from '../lib/pet';
+import {
+  PET_ACCESSORY_COLORS,
+  PET_REMINDER_MINUTES,
+  PET_TEMPERAMENTS,
+  countCompanionDays,
+} from '../lib/petProgress';
+import {
+  PET_DECOR_MAX,
+  listDecorations,
+  placeDecoration,
+  removeDecoration,
+} from '../lib/petDecor';
+import { usePetInteraction } from '../hooks/usePetInteraction';
+import { PetAvatar } from '../components/pet/PetAvatar';
+import '../components/pet/pet.css';
+
+/* 陈设独立 SVG 资产（vite 资源 URL；按文件名映射 id） */
+const DECOR_ASSETS = import.meta.glob('../components/pet/assets/*.svg', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+function decorUrl(itemId: string): string | null {
+  const ref = PET_DECOR.find((d) => d.id === itemId);
+  if (!ref) return null;
+  // 按 glob 键（源文件相对路径）匹配，不受构建 hash / 小文件 data-URI 内联影响
+  return Object.entries(DECOR_ASSETS).find(([k]) => k.endsWith(`/${ref.file}`))?.[1] ?? null;
+}
+
+const TABS = [
+  { id: 'growth', label: '我的成长' },
+  { id: 'custom', label: '宠物个性化' },
+  { id: 'decor', label: '花园陈设' },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
+const SLOTS: { id: PetDecorSlot; label: string }[] = [
+  { id: 'left', label: '左侧' },
+  { id: 'right', label: '右侧' },
+  { id: 'back', label: '身后' },
+  { id: 'head', label: '头顶' },
+  { id: 'bottom', label: '脚下' },
+];
+
+/** 槽位在场景里的固定坐标（不可拖拽；% 相对场景容器） */
+const SLOT_POS: Record<PetDecorSlot, { left: string; top: string; width: string; zIndex: number }> = {
+  back: { left: '52%', top: '26%', width: '34%', zIndex: 0 },
+  left: { left: '4%', top: '50%', width: '20%', zIndex: 2 },
+  right: { left: '74%', top: '50%', width: '20%', zIndex: 2 },
+  head: { left: '41%', top: '4%', width: '17%', zIndex: 2 },
+  bottom: { left: '34%', top: '86%', width: '26%', zIndex: 2 },
+};
+
+/** 花园场景：宠物 + 固定槽位陈设 */
+function GardenScene(props: {
+  personality: PetTemperament;
+  stage: string;
+  expression: string;
+  palette: PetAccessoryColor;
+  pattern: string;
+  motion: ReturnType<typeof usePetInteraction>['snapshot'];
+  reducedMotion: boolean;
+  decorations: Decoration[];
+  size?: number;
+}) {
+  const size = props.size ?? 320;
+  return (
+    <div
+      data-testid="garden-scene"
+      style={{ position: 'relative', width: size, height: size, margin: '0 auto' }}
+    >
+      <div style={{ position: 'absolute', inset: '8% 14%' }}>
+        <PetAvatar
+          personality={props.personality}
+          stage={props.stage as never}
+          expression={props.expression as never}
+          palette={props.palette}
+          pattern={props.pattern}
+          motion={props.motion}
+          reducedMotion={props.reducedMotion}
+          size={size * 0.72}
+        />
+      </div>
+      {props.decorations.map((d) => {
+        const url = decorUrl(d.item);
+        if (!url) return null;
+        const pos = SLOT_POS[d.slot];
+        const ref = PET_DECOR.find((x) => x.id === d.item);
+        return (
+          <img
+            key={d.id}
+            src={url}
+            alt={ref?.label ?? d.item}
+            data-testid={`decor-${d.slot}-${d.item}`}
+            style={{ position: 'absolute', ...pos }}
+            className="pet-decor"
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------- 标签一：我的成长 ---------------- */
+function GrowthTab(props: { days: number; onReplay: () => void }) {
+  const { days, onReplay } = props;
+  const progress = useMemo(() => getPetProgress(days), [days]);
+  const pct = progress.nextLevelAt
+    ? Math.min(100, Math.round((days / progress.nextLevelAt) * 100))
+    : 100;
+  const allRewards = useMemo(() => {
+    const rows: { level: number; id: string; label: string; unlocked: boolean }[] = [];
+    for (let lv = 1; lv <= PET_MAX_LEVEL; lv++) {
+      for (const r of PET_LEVEL_REWARDS[lv] ?? []) {
+        rows.push({
+          level: lv,
+          id: r.id,
+          label: r.label,
+          unlocked: isPetRewardUnlocked(r.id, days),
+        });
+      }
+    }
+    return rows;
+  }, [days]);
+
+  return (
+    <div className="pet-home-tab">
+      <div className="pet-home-stats" data-testid="growth-stats">
+        <div className="stat">
+          <b data-testid="growth-level">{progress.level}</b>
+          <span>等级 / {PET_MAX_LEVEL}</span>
+        </div>
+        <div className="stat">
+          <b data-testid="growth-stage">{progress.stage.name}</b>
+          <span>当前阶段</span>
+        </div>
+        <div className="stat">
+          <b>{days}</b>
+          <span>相伴天数</span>
+        </div>
+      </div>
+
+      <div className="pet-home-progress">
+        <div className="bar" data-testid="growth-progress">
+          <div className="bar-fill" style={{ width: `${pct}%` }} />
+        </div>
+        <span className="hint">
+          {progress.maxed
+            ? '已到达最高默契等级'
+            : `距离 Lv${progress.nextLevel} 还差 ${progress.remainingDays} 天`}
+          {progress.nextReward ? ` · 下一奖励：${progress.nextReward.label}` : ''}
+        </span>
+      </div>
+
+      <div className="pet-home-timeline" data-testid="growth-timeline">
+        {PET_STAGES.map((st) => (
+          <div
+            key={st.id}
+            className={st.id === progress.stage.id ? 'tl-item current' : 'tl-item'}
+            data-testid={`stage-${st.id}`}
+          >
+            <div className="tl-dot" />
+            <span>{st.name}</span>
+            <em>Lv{st.range[0]}–{st.range[1]}</em>
+          </div>
+        ))}
+      </div>
+
+      <button className="btn" data-testid="replay-animation" onClick={onReplay}>
+        回看当前阶段动画
+      </button>
+
+      <h3>奖励一览（按等级解锁）</h3>
+      <ul className="pet-home-rewards" data-testid="growth-rewards">
+        {allRewards.map((r) => (
+          <li key={r.id} className={r.unlocked ? 'unlocked' : 'locked'} data-testid={`reward-${r.id}`}>
+            <span>Lv{r.level}</span>
+            <span>{r.label}</span>
+            <em>{r.unlocked ? '已解锁' : '未解锁'}</em>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------------- 标签二：宠物个性化 ---------------- */
+function CustomTab(props: {
+  settings: Settings;
+  stageId: string;
+  onSaved: (draft: {
+    personality: PetTemperament;
+    palette: PetAccessoryColor;
+    pattern: string;
+    reminder: PetSessionReminderMinutes;
+  }) => void;
+}) {
+  const { settings, stageId, onSaved } = props;
+  const [draft, setDraft] = useState({
+    personality: (settings.petTemperament ?? 'curious') as PetTemperament,
+    palette: (settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor,
+    pattern: settings.petAccessoryPattern ?? '',
+    reminder: (settings.petSessionReminderMinutes ?? 0) as PetSessionReminderMinutes,
+  });
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <div className="pet-home-tab">
+      {stageId === 'ease' && (
+        <p className="banner" data-testid="ease-mode-banner">
+          小诗鹅已进入「自在期」：它已是诗园里的常驻伙伴，随时来陪读就好。
+        </p>
+      )}
+      <label className="field">
+        性格
+        <select
+          value={draft.personality}
+          onChange={(e) => setDraft({ ...draft, personality: e.target.value as PetTemperament })}
+        >
+          {PET_TEMPERAMENTS.map((p) => (
+            <option key={p} value={p}>
+              {PET_PERSONALITIES[p].name}（{PET_PERSONALITIES[p].tagline}）
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        强调色
+        <select
+          value={draft.palette}
+          onChange={(e) => setDraft({ ...draft, palette: e.target.value as PetAccessoryColor })}
+        >
+          {PET_ACCESSORY_COLORS.map((c) => (
+            <option key={c} value={c}>
+              {PET_PALETTES[c].label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        配饰纹样
+        <select
+          value={draft.pattern}
+          onChange={(e) => setDraft({ ...draft, pattern: e.target.value })}
+        >
+          <option value="">素色（默认）</option>
+          {PET_PATTERNS.map((pt) => (
+            <option key={pt.id} value={pt.id}>
+              {pt.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        停留时长轻提醒
+        <select
+          value={draft.reminder}
+          onChange={(e) =>
+            setDraft({ ...draft, reminder: Number(e.target.value) as PetSessionReminderMinutes })
+          }
+        >
+          {PET_REMINDER_MINUTES.map((m) => (
+            <option key={m} value={m}>
+              {m === 0 ? '关闭' : `${m} 分钟后提醒`}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        className="btn"
+        data-testid="save-custom"
+        onClick={() => {
+          onSaved(draft);
+          setSaved(true);
+        }}
+      >
+        保存个性化
+      </button>
+      {saved && <span className="hint" data-testid="custom-saved">已保存 ✓</span>}
+    </div>
+  );
+}
+
+/* ---------------- 标签三：花园陈设 ---------------- */
+function DecorTab(props: {
+  settings: Settings;
+  stageId: string;
+  decorations: Decoration[];
+  motion: ReturnType<typeof usePetInteraction>['snapshot'];
+  reducedMotion: boolean;
+  onPlace: (slot: PetDecorSlot, item: string) => void;
+  onRemove: (id: number) => void;
+}) {
+  const { settings, stageId, decorations, onPlace, onRemove } = props;
+  const full = decorations.length >= PET_DECOR_MAX;
+  return (
+    <div className="pet-home-tab" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 20 }}>
+      <GardenScene
+        personality={(settings.petTemperament ?? 'curious') as PetTemperament}
+        stage={stageId}
+        expression="default"
+        palette={(settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor}
+        pattern={settings.petAccessoryPattern ?? ''}
+        motion={props.motion}
+        reducedMotion={props.reducedMotion}
+        decorations={decorations}
+        size={300}
+      />
+      <div>
+        <p className="hint" data-testid="decor-count">
+          已放置 {decorations.length} / {PET_DECOR_MAX} 件（固定槽位，不可拖拽）
+        </p>
+        {SLOTS.map((slot) => {
+          const items = decorations.filter((d) => d.slot === slot.id);
+          return (
+            <div key={slot.id} className="slot-row" data-testid={`slot-${slot.id}`}>
+              <b>{slot.label}</b>
+              {items.map((d) => (
+                <span key={d.id} className="chip">
+                  {PET_DECOR.find((x) => x.id === d.item)?.label ?? d.item}
+                  <button aria-label="移除" data-testid={`decor-remove-${d.id}`} onClick={() => { if (d.id != null) onRemove(d.id); }}>
+                    ×
+                  </button>
+                </span>
+              ))}
+              <select
+                disabled={full}
+                value=""
+                data-testid={`slot-add-${slot.id}`}
+                onChange={(e) => {
+                  if (e.target.value) onPlace(slot.id, e.target.value);
+                  e.target.value = '';
+                }}
+              >
+                <option value="">＋ 添加陈设…</option>
+                {PET_DECOR.map((d) => (
+                  <option key={d.id} value={d.id} disabled={items.some((x) => x.item === d.id)}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 页面 ---------------- */
+export default function PetHome() {
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [days, setDays] = useState(0);
+  const [decorations, setDecorations] = useState<Decoration[]>([]);
+  const [tab, setTab] = useState<TabId>('growth');
+
+  async function refreshDecor() {
+    setDecorations(await listDecorations());
+  }
+
+  useEffect(() => {
+    (async () => {
+      const [s, d, decos] = await Promise.all([
+        getSettings(),
+        countCompanionDays(),
+        db.decoration.toArray(),
+      ]);
+      setSettings(s);
+      setDays(d);
+      setDecorations(decos);
+    })();
+  }, []);
+
+  const daysRef = useMemo(() => days, [days]);
+  const stageId = useMemo(() => {
+    if (settings == null) return 'fluff';
+    return getPetProgress(daysRef).stage.id;
+  }, [settings, daysRef]);
+  const personality = (settings?.petTemperament ?? 'curious') as PetTemperament;
+  const { snapshot, play, reducedMotion } = usePetInteraction({
+    personality,
+    stage: stageId,
+    appReducedMotion: settings?.petMotionEnabled === false,
+    idleMotion: true,
+  });
+
+  if (!settings) return <div className="page">加载中…</div>;
+
+  async function saveCustom(draft: {
+    personality: PetTemperament;
+    palette: PetAccessoryColor;
+    pattern: string;
+    reminder: PetSessionReminderMinutes;
+  }) {
+    const next = {
+      ...settings!,
+      petTemperament: draft.personality,
+      petAccessoryColor: draft.palette,
+      petAccessoryPattern: draft.pattern,
+      petSessionReminderMinutes: draft.reminder,
+    };
+    await db.settings.put(next);
+    setSettings(next);
+    play('signature1'); // 保存 = 一次标志动作（§14.3）
+  }
+
+  async function place(slot: PetDecorSlot, item: string) {
+    const ok = await placeDecoration(slot, item); // 库内兜底 8 件上限
+    if (!ok) return;
+    await refreshDecor();
+    play('signature1'); // 放置 = 一次动作（§14.3）
+  }
+
+  async function remove(id: number) {
+    await removeDecoration(id);
+    await refreshDecor();
+    play('signature1');
+  }
+
+  return (
+    <div className="page pet-home" data-testid="pet-home">
+      <header className="pet-home-header">
+        <Link className="btn back" to="/">
+          ← 返回
+        </Link>
+        <h1>小诗鹅 · 小院</h1>
+      </header>
+
+      <nav className="pet-home-tabs" role="tablist" data-testid="pet-tabs">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            className={tab === t.id ? 'active' : ''}
+            data-testid={`tab-${t.id}`}
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === 'growth' && (
+        <GrowthTab days={days} onReplay={() => play('bloom')} />
+      )}
+      {tab === 'custom' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 24 }}>
+          <GardenScene
+            personality={personality}
+            stage={stageId}
+            expression="default"
+            palette={(settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor}
+            pattern={settings.petAccessoryPattern ?? ''}
+            motion={snapshot}
+            reducedMotion={reducedMotion}
+            decorations={decorations}
+            size={260}
+          />
+          <CustomTab settings={settings} stageId={stageId} onSaved={saveCustom} />
+        </div>
+      )}
+      {tab === 'decor' && (
+        <DecorTab
+          settings={settings}
+          stageId={stageId}
+          decorations={decorations}
+          motion={snapshot}
+          reducedMotion={reducedMotion}
+          onPlace={place}
+          onRemove={remove}
+        />
+      )}
+    </div>
+  );
+}

@@ -239,6 +239,18 @@ export type KnowledgeRecallResult = 'remembered' | 'revisit';
  * 诗词素养独立进度（Dexie knowledgeProgress 表）：
  * 与背诵 SRS（reviews / sessions）完全分离，读写这里不会改动背诵状态。
  */
+/** 花园陈设固定槽位（T08：不可拖拽，仅固定位置 + 自由组合） */
+export type PetDecorSlot = 'left' | 'right' | 'back' | 'head' | 'bottom';
+
+/** 花园陈设放置记录（§10.2 decoration 数据层；最多 8 件） */
+export interface Decoration {
+  /** 自增主键（'++id'） */
+  id?: number;
+  slot: PetDecorSlot;
+  /** petVisuals PET_DECOR 中的资产 id（如 decor-fan） */
+  item: string;
+}
+
 export interface KnowledgeProgress {
   poemId: string;
   /** 首次探索时间戳 */
