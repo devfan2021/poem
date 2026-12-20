@@ -310,8 +310,10 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
     try {
       const result = await restoreBackup(await file.text());
       setMessage(
-        `恢复完成：诗 ${result.poems} 首，复习记录 ${result.reviews} 条，练习记录 ${result.sessions} 条` +
-          `，打卡 ${result.petDays} 天，小课堂进度 ${result.knowledgeProgress} 条` +
+        `恢复完成：诗 ${result.poems} 首，复习记录 ${result.reviews} 条，练习记录 ${result.sessions} 条，小课堂进度 ${result.knowledgeProgress} 条` +
+          (result.petStatus === 'new'
+            ? `；宠物相伴日已恢复（${result.petDays} 天）`
+            : '；备份是旧版格式，宠物已重新从新版默认开始（学习记录不受影响）') +
           (result.settings > 0 ? '，设置与家长密码以备份为准' : ''),
       );
       localStorage.setItem('poem-migrated', '1');

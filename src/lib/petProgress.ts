@@ -56,6 +56,102 @@ export async function ensurePetDataReset(): Promise<void> {
   });
 }
 
+export function isValidPetDayDate(date: unknown): date is string {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const [y, m, d] = date.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
+/** 合法相伴日：日期可构造 + completed = true + source 合法 + 按日期去重（只保留第一条） */
+export function validCompanionDays(rows: readonly PetDay[]): PetDay[] {
+  const seen = new Set<string>();
+  const out: PetDay[] = [];
+  for (const row of rows) {
+    if (!row || row.completed !== true || !isValidPetDayDate(row.date) || seen.has(row.date)) continue;
+    seen.add(row.date);
+    const source = row.source === 'repaired' ? 'repaired' : 'auto';
+    out.push({ date: row.date, completed: true, source });
+  }
+  return out;
+}
+
+/** 新版宠物设置的合法值域（备份校验用） */
+export const PET_TEMPERAMENTS = ['curious', 'calm', 'lively'] as const;
+export const PET_ACCESSORY_COLORS = ['cinnabar', 'jade', 'indigo'] as const;
+export const PET_REMINDER_MINUTES = [0, 3, 5, 10] as const;
+
+function isOneOf<T extends string | number>(value: unknown, options: readonly T[]): value is T {
+  return options.includes(value as T);
+}
+
+/**
+ * 净化备份里的宠物设置字段（§12.3）：
+ * - 旧版备份（未同时带 version=2 与 petDataVersion=2）：宠物字段全部丢弃，写回新版默认；
+ * - 新版备份：逐字段校验，非法值回退对应默认项，不污染本地数据。
+ * 非宠物字段原样返回（由调用方按现有规则与本地合并）。
+ */
+export function sanitizeBackupPetSettings(
+  incoming: Settings,
+  isNewPetBackup: boolean,
+): Settings {
+  const name = incoming.petName;
+  const base: Settings = { ...incoming };
+  // 旧版宠物字段在任何备份里都不恢复
+  delete base.petName;
+  delete base.petAdoptedAt;
+  delete base.lastSeenLevel;
+  delete base.repairCards;
+
+  if (!isNewPetBackup) {
+    delete base.petDataVersion;
+    delete base.petTemperament;
+    delete base.petAccessoryColor;
+    delete base.petAccessoryPattern;
+    delete base.petDecorPreset;
+    delete base.petMotionEnabled;
+    delete base.petSessionReminderMinutes;
+    delete base.petLastSeenBondLevel;
+    delete base.petLastCelebratedDate;
+    return { ...base, ...newPetSettingsDefaults() };
+  }
+
+  const defaults = newPetSettingsDefaults();
+  base.petDataVersion = PET_DATA_VERSION;
+  base.petName =
+    typeof name === 'string' && name.trim().length > 0 && [...name.trim()].length <= 8
+      ? name.trim()
+      : defaults.petName!;
+  base.petAdoptedAt =
+    typeof base.petAdoptedAt === 'number' && Number.isFinite(base.petAdoptedAt)
+      ? base.petAdoptedAt
+      : newPetSettingsDefaults().petAdoptedAt!;
+  base.petTemperament = isOneOf(base.petTemperament, PET_TEMPERAMENTS)
+    ? base.petTemperament
+    : 'curious';
+  base.petAccessoryColor = isOneOf(base.petAccessoryColor, PET_ACCESSORY_COLORS)
+    ? base.petAccessoryColor
+    : 'cinnabar';
+  base.petAccessoryPattern = typeof base.petAccessoryPattern === 'string' ? base.petAccessoryPattern : '';
+  base.petDecorPreset = typeof base.petDecorPreset === 'string' ? base.petDecorPreset : '';
+  base.petMotionEnabled = typeof base.petMotionEnabled === 'boolean' ? base.petMotionEnabled : true;
+  base.petSessionReminderMinutes = isOneOf(base.petSessionReminderMinutes, PET_REMINDER_MINUTES)
+    ? base.petSessionReminderMinutes
+    : 0;
+  base.petLastSeenBondLevel =
+    typeof base.petLastSeenBondLevel === 'number' &&
+    Number.isInteger(base.petLastSeenBondLevel) &&
+    base.petLastSeenBondLevel >= 1 &&
+    base.petLastSeenBondLevel <= 12
+      ? base.petLastSeenBondLevel
+      : 1;
+  base.petLastCelebratedDate = isValidPetDayDate(base.petLastCelebratedDate)
+    ? (base.petLastCelebratedDate as string)
+    : '';
+  return base;
+}
+
+
 /**
  * 有效相伴天数：重置后 `completed = true` 的 petDays 日期去重计数。
  * 同一天练习多少次都不额外增加；等级 / 阶段 / 奖励只由它派生。

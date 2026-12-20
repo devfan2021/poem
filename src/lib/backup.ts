@@ -1,4 +1,5 @@
-import { db } from '../db/db';
+import { db, PET_DATA_VERSION } from '../db/db';
+import { sanitizeBackupPetSettings, validCompanionDays } from './petProgress';
 import type {
   KnowledgeProgress,
   PetDay,
@@ -11,7 +12,10 @@ import { todayStr } from './date';
 import { mergeKnowledgeProgress } from './knowledge';
 
 interface BackupPayload {
+  /** 备份格式版本；v2 起宠物备份必须同时带 petDataVersion = 2（双标记，§12.3） */
   version: number;
+  /** 新版宠物备份第二标记：仅当 version = 2 且本字段 = 2 时按新版宠物恢复 */
+  petDataVersion?: number;
   exportedAt: string;
   poems: Poem[];
   reviews: ReviewState[];
@@ -32,7 +36,8 @@ export async function exportBackup(): Promise<Blob> {
     db.knowledgeProgress.toArray(),
   ]);
   const payload: BackupPayload = {
-    version: 1,
+    version: 2,
+    petDataVersion: PET_DATA_VERSION,
     exportedAt: new Date().toISOString(),
     poems,
     reviews,
@@ -48,9 +53,12 @@ export interface RestoreResult {
   poems: number;
   reviews: number;
   sessions: number;
+  /** 实际写回本地的相伴日数量：旧版备份恒为 0（本地宠物同步重置），新版为去重后的有效日期数 */
   petDays: number;
   settings: number;
   knowledgeProgress: number;
+  /** new = 按新版宠物恢复；legacy = 备份无宠物双标记，本地宠物已重置为新版默认 */
+  petStatus: 'new' | 'legacy';
 }
 
 function isKnowledgeProgressRow(row: unknown): row is KnowledgeProgress {
@@ -85,9 +93,12 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   const poems = (payload.poems ?? []).filter((p): p is Poem => !!p && !!p.id && Array.isArray(p.lines));
   const reviews = payload.reviews.filter((r): r is ReviewState => !!r && !!r.poemId);
   const sessions = (payload.sessions ?? []).filter((s): s is SessionLog => !!s && !!s.poemId);
-  const petDays = (payload.petDays ?? []).filter((d): d is PetDay => !!d && !!d.date);
   const settings = (payload.settings ?? []).filter((s): s is Settings => !!s && typeof s.key === 'string');
   const knowledgeProgress = (payload.knowledgeProgress ?? []).filter(isKnowledgeProgressRow);
+
+  // 宠物双标记（§12.3）：version = 2 且 petDataVersion = 2 才是新版宠物备份，
+  // 不能仅凭 settings.petDataVersion 判断；否则备份里的宠物一律不恢复
+  const isNewPetBackup = (payload.version ?? 0) === 2 && payload.petDataVersion === PET_DATA_VERSION;
 
   await db.transaction(
     'rw',
@@ -96,13 +107,23 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
       if (poems.length) await db.poems.bulkPut(poems);
       if (reviews.length) await db.reviews.bulkPut(reviews);
       if (sessions.length) await db.sessions.bulkPut(sessions);
-      if (petDays.length) await db.petDays.bulkPut(petDays);
+
+      if (isNewPetBackup) {
+        // 新版：只接受合法日期 + completed 的去重 petDays，事务内替换（不与本地累加）
+        const days = validCompanionDays((payload.petDays ?? []) as PetDay[]);
+        await db.petDays.clear();
+        if (days.length) await db.petDays.bulkPut(days);
+      } else {
+        // 旧版备份：petDays 全部忽略，本地同步清空（学习数据不受影响）
+        await db.petDays.clear();
+      }
+
       if (settings.length) {
-        // 旧备份可能缺少后来新增的设置字段，合并而不是整条覆盖
+        // 宠物字段先净化再合并：非法值回退默认；非宠物字段沿用现有合并规则
         const merged = await Promise.all(
           settings.map(async (incoming) => ({
             ...(await db.settings.get(incoming.key)),
-            ...incoming,
+            ...sanitizeBackupPetSettings(incoming, isNewPetBackup),
           })),
         );
         await db.settings.bulkPut(merged);
@@ -119,13 +140,18 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
     },
   );
 
+  const restoredPetDays = isNewPetBackup
+    ? validCompanionDays((payload.petDays ?? []) as PetDay[]).length
+    : 0;
+
   return {
     poems: poems.length,
     reviews: reviews.length,
     sessions: sessions.length,
-    petDays: petDays.length,
+    petDays: restoredPetDays,
     settings: settings.length,
     knowledgeProgress: knowledgeProgress.length,
+    petStatus: isNewPetBackup ? 'new' : 'legacy',
   };
 }
 
