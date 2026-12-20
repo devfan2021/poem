@@ -33,7 +33,8 @@ function buildTime(): string {
 }
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? '/poem/' : '/',
+  // 部署基路径：可用 APP_BASE 覆盖（如 nginx 目录部署 /poem-exam/）；GitHub Pages 固定 /poem/
+  base: process.env.APP_BASE || (process.env.GITHUB_ACTIONS ? '/poem/' : '/'),
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __GIT_SHA__: JSON.stringify(gitSha()),
