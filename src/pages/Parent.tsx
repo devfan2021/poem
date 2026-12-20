@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../db/db';
+import { db, LOCAL_KEY_PREFIX } from '../db/db';
 import { SHOW_ADMIN_TOOLS } from '../lib/features';
 import type { Poem, SchoolGrade, Settings } from '../data/types';
 import { addDaysStr, todayStr } from '../lib/date';
@@ -127,7 +127,7 @@ function PinGate({ settings, onUnlock }: { settings: Settings; onUnlock: () => v
 
 function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => void }) {
   const [migrated, setMigrated] = useState(
-    () => typeof localStorage !== 'undefined' && localStorage.getItem('poem-migrated') === '1',
+    () => typeof localStorage !== 'undefined' && localStorage.getItem(LOCAL_KEY_PREFIX + 'poem-migrated') === '1',
   );
   const poems = useLiveQuery(() => db.poems.toArray(), []) ?? [];
   const reviews = useLiveQuery(() => db.reviews.toArray(), []) ?? [];
@@ -338,7 +338,7 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
             : '；备份是旧版格式，宠物已重新从新版默认开始（学习记录不受影响）') +
           (result.settings > 0 ? '，设置与家长密码以备份为准' : ''),
       );
-      localStorage.setItem('poem-migrated', '1');
+      localStorage.setItem(LOCAL_KEY_PREFIX + 'poem-migrated', '1');
       setMigrated(true);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : '恢复失败');
@@ -346,7 +346,7 @@ function ParentPanel({ settings, onLock }: { settings: Settings; onLock: () => v
   }
 
   function dismissMigration() {
-    localStorage.setItem('poem-migrated', '1');
+    localStorage.setItem(LOCAL_KEY_PREFIX + 'poem-migrated', '1');
     setMigrated(true);
   }
 

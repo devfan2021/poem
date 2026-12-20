@@ -11,6 +11,14 @@ import type {
   Settings,
 } from '../data/types';
 
+// 开发演示站 /poem-exam/ 与正式站 /poem/ 同源部署，必须隔离 IndexedDB 与本地标记，
+// 否则开发分支的 v4 表结构/一次性宠物重置会影响正式站已有数据。
+const IS_EXAM_SITE =
+  typeof window !== 'undefined' && window.location.pathname.startsWith('/poem-exam');
+
+export const DB_NAME = IS_EXAM_SITE ? 'poem-study-exam' : 'poem-study';
+export const LOCAL_KEY_PREFIX = IS_EXAM_SITE ? 'poem-exam:' : '';
+
 class PoemDB extends Dexie {
   poems!: Table<Poem, string>;
   reviews!: Table<ReviewState, string>;
@@ -22,7 +30,7 @@ class PoemDB extends Dexie {
   decoration!: Table<Decoration, number>;
 
   constructor() {
-    super('poem-study');
+    super(DB_NAME);
     this.version(1).stores({
       poems: 'id, level, grade, source, title',
       reviews: 'poemId, dueDate, stage',
