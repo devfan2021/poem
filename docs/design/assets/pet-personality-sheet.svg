@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="900" viewBox="0 0 1560 900" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">小诗鹅三性格角色设定卡</title>
+  <desc id="svg-desc">三列纸墨风专业角色设定卡。好奇派前倾十度、头倾十二度，使用大圆眼、疑问眉和小叶镜；沉静派中轴直立、抱书，使用窄眼、水平眉和圆眼镜；活泼派双翅展开、单脚点地，使用弯月笑眼、张口笑和飘带。每列包含彩色主形象、黑色小轮廓、五官放大、重心说明与四关键姿态时长。</desc>
+  <defs>
+    <pattern id="sheet-paper" width="52" height="44" patternUnits="userSpaceOnUse">
+      <path d="M5 12h9M34 33h6M20 23h3" fill="none" stroke="#9C907E" stroke-width="0.55" opacity="0.11" stroke-linecap="round"/>
+      <circle cx="45" cy="9" r="0.6" fill="#9C907E" opacity="0.1"/>
+      <circle cx="13" cy="38" r="0.5" fill="#9C907E" opacity="0.1"/>
+    </pattern>
+    <style>
+      .serif{font-family:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",STSong,serif}
+      .sans{font-family:"Noto Sans CJK SC","Source Han Sans SC","PingFang SC",sans-serif}
+      .card{fill:#FBF8F1;stroke:#D8D0C2;stroke-width:1.2}
+      .subcard{fill:#F7F3EA;stroke:#DED6C8;stroke-width:1}
+      .name{fill:#272620;font-size:28px;font-weight:700;letter-spacing:3px}
+      .subtitle{fill:#777064;font-size:12px;letter-spacing:1.2px}
+      .section{fill:#797165;font-size:11px;font-weight:600;letter-spacing:1.3px}
+      .bodycopy{fill:#4F4B43;font-size:12.5px}
+      .tiny{fill:#847C6F;font-size:10px;letter-spacing:.4px}
+      .time{fill:#4D4941;font-size:10.5px;font-weight:600}
+      .pet{fill:#FFF9EC;stroke:#2C2A26;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .pet-light{fill:#F6EDDC;stroke:#2C2A26;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+      .line{fill:none;stroke:#2C2A26;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .detail-line{fill:none;stroke:#2C2A26;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+      .sil{fill:#25241F}
+      .mini-pet{fill:#FFF9EC;stroke:#302E29;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+      .mini-line{fill:none;stroke:#302E29;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+      .tech{fill:none;stroke:#A69B89;stroke-width:1;stroke-dasharray:3 4;stroke-linecap:round}
+      .rule{stroke:#DED6C8;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect width="1560" height="900" fill="#F3EEE3"/>
+  <rect width="1560" height="900" fill="url(#sheet-paper)"/>
+  <path d="M32 24h34" stroke="#9B4C3B" stroke-width="4" stroke-linecap="round"/>
+  <text x="80" y="48" class="serif" fill="#25241F" font-size="30" font-weight="700" letter-spacing="3">小诗鹅 · 三性格角色设定</text>
+  <text x="80" y="73" class="sans" fill="#756E62" font-size="13" letter-spacing="2">轮廓先行，五官传神｜统一墨线，不共用身体路径</text>
+  <text x="1528" y="47" text-anchor="end" class="sans" fill="#8A8173" font-size="12" letter-spacing="2">CHARACTER &amp; MOTION SHEET</text>
+
+  <!-- ================================================== -->
+  <!-- 好奇派：青玉 -->
+  <!-- ================================================== -->
+  <g id="personality-curious">
+    <rect x="32" y="96" width="484" height="772" rx="20" class="card"/>
+    <path d="M53 96H495" stroke="#4F8C7D" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="57" cy="125" r="5" fill="#4F8C7D"/>
+    <text x="74" y="141" class="serif name">好奇派</text>
+    <text x="52" y="164" class="sans subtitle">先看见细节，再发现诗里的秘密</text>
+    <text x="494" y="145" text-anchor="end" class="serif" fill="#4F8C7D" opacity="0.18" font-size="48" font-weight="700">01</text>
+    <rect x="398" y="153" width="96" height="22" rx="11" fill="#E2EEE8"/>
+    <text x="446" y="168" text-anchor="middle" class="sans" fill="#3E7568" font-size="10.5" font-weight="700" letter-spacing="1.5">青玉配饰</text>
+    <line x1="52" y1="182" x2="496" y2="182" class="rule"/>
+
+    <text x="52" y="201" class="sans section">彩色主形象 / 站姿</text>
+    <text x="352" y="201" class="sans section">黑色小轮廓</text>
+    <line x1="332" y1="195" x2="332" y2="443" class="rule"/>
+
+    <!-- 好奇派主形象：身体与头部拥有各自独立的旋转原点 -->
+    <g id="curious-main" transform="translate(55 211)">
+      <ellipse cx="116" cy="219" rx="68" ry="8" fill="#B8AD9B" opacity="0.22"/>
+      <path d="M108 5V218" class="tech" opacity="0.65"/>
+      <g id="curious-body" transform="rotate(10 110 196)">
+        <path id="curious-foot-back" d="M82 181C79 192 73 199 66 205C76 210 91 208 99 201L100 187Z" class="pet"/>
+        <path id="curious-foot-front" d="M127 184L132 202C141 207 155 204 160 198C148 197 143 190 141 180Z" class="pet"/>
+        <path id="curious-body-shape" d="M93 65C66 73 49 102 48 137C46 172 66 195 102 199C137 203 160 184 164 151C168 118 151 85 126 70C116 64 104 62 93 65Z" class="pet"/>
+        <path id="curious-belly" d="M80 115C66 136 71 169 94 179C115 188 139 176 144 153C127 161 101 150 80 115Z" fill="#F4EBDA" opacity="0.8"/>
+        <path id="curious-wing-left" d="M61 102C46 107 38 124 45 139C51 151 65 152 78 142C68 137 65 124 70 113Z" class="pet-light"/>
+        <path id="curious-wing-right" d="M139 104C153 104 166 113 174 126C170 137 157 141 146 134C137 128 133 115 139 104Z" class="pet"/>
+        <path id="curious-leaf-handle" d="M164 127L187 98" fill="none" stroke="#3E7568" stroke-width="5" stroke-linecap="round"/>
+        <path id="curious-leaf-lens" d="M181 92C172 76 181 57 204 53C210 74 202 91 185 97Z" fill="#DCEAE2" stroke="#3E7568" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M185 91L200 61M190 80L181 73M194 72L202 74" fill="none" stroke="#4F8C7D" stroke-width="1.7" stroke-linecap="round"/>
+        <path id="curious-neck-ribbon" d="M91 69C105 77 124 79 139 70L144 81C126 92 103 89 86 80Z" fill="#4F8C7D" stroke="#2C2A26" stroke-width="2.5" stroke-linejoin="round"/>
+        <path id="curious-ribbon-tail" d="M98 82L86 105L105 98L113 110L119 86Z" fill="#4F8C7D" stroke="#2C2A26" stroke-width="2.5" stroke-linejoin="round"/>
+        <g id="curious-head" transform="rotate(12 123 74)">
+          <path id="curious-head-shape" d="M94 45C92 25 107 10 129 11C151 12 165 28 161 49C158 68 143 80 123 78C105 76 96 64 94 45Z" class="pet"/>
+          <path id="curious-beak" d="M157 43C170 41 183 46 187 53C180 61 168 63 157 58C153 54 153 47 157 43Z" fill="#D5A05E" stroke="#2C2A26" stroke-width="2.7" stroke-linejoin="round"/>
+          <path d="M161 54C169 56 176 55 182 52" class="detail-line" stroke-width="1.5"/>
+          <circle id="curious-eye-left" cx="118" cy="39" r="10.5" fill="#2C2A26"/>
+          <circle id="curious-eye-right" cx="145" cy="38" r="11.5" fill="#2C2A26"/>
+          <circle cx="114.5" cy="35" r="3.4" fill="#FFF9EC"/>
+          <circle cx="141" cy="33.5" r="3.8" fill="#FFF9EC"/>
+          <circle cx="121" cy="43" r="1.4" fill="#FFF9EC" opacity="0.85"/>
+          <circle cx="149" cy="42" r="1.5" fill="#FFF9EC" opacity="0.85"/>
+          <path id="curious-brow-left" d="M105 23Q115 15 126 21" class="line" stroke-width="2.5"/>
+          <path id="curious-brow-right" d="M136 18Q148 12 156 22" class="line" stroke-width="2.5"/>
+          <path id="curious-head-tuft" d="M113 13C107 5 111 0 117 4L123 11C126 2 133 1 136 6L131 14" class="line" stroke-width="2.4"/>
+          <ellipse cx="106" cy="57" rx="7" ry="3.5" fill="#D9A58E" opacity="0.45"/>
+        </g>
+      </g>
+      <path d="M37 202A82 82 0 0 1 58 174" fill="none" stroke="#4F8C7D" stroke-width="1.4"/>
+      <text x="8" y="217" class="sans" fill="#3E7568" font-size="11" font-weight="700">前倾 10°</text>
+      <text x="179" y="17" class="sans" fill="#3E7568" font-size="11" font-weight="700">头倾 12°</text>
+    </g>
+
+    <!-- 好奇派黑色小轮廓 -->
+    <g id="curious-silhouette" class="sil" transform="translate(360 215) scale(.43)">
+      <path d="M82 181C79 192 73 199 66 205C76 210 91 208 99 201L100 187ZM127 184L132 202C141 207 155 204 160 198C148 197 143 190 141 180Z"/>
+      <g transform="rotate(10 110 196)">
+        <path d="M93 65C66 73 49 102 48 137C46 172 66 195 102 199C137 203 160 184 164 151C168 118 151 85 126 70C116 64 104 62 93 65Z"/>
+        <path d="M61 102C46 107 38 124 45 139C51 151 65 152 78 142C68 137 65 124 70 113Z"/>
+        <path d="M139 104C153 104 166 113 174 126C170 137 157 141 146 134C137 128 133 115 139 104Z"/>
+        <path d="M164 127L187 98L181 92C172 76 181 57 204 53C210 74 202 91 185 97Z"/>
+        <g transform="rotate(12 123 74)">
+          <path d="M94 45C92 25 107 10 129 11C151 12 165 28 161 49C158 68 143 80 123 78C105 76 96 64 94 45Z"/>
+          <path d="M157 43C170 41 183 46 187 53C180 61 168 63 157 58C153 54 153 47 157 43Z"/>
+          <path d="M113 13C107 5 111 0 117 4L123 11C126 2 133 1 136 6L131 14Z"/>
+        </g>
+      </g>
+    </g>
+    <line x1="352" y1="314" x2="496" y2="314" class="rule"/>
+    <text x="352" y="332" class="sans section">五官放大 × 2</text>
+    <g id="curious-face-detail" transform="translate(356 340)">
+      <circle cx="70" cy="49" r="51" fill="#E8F0E9" opacity="0.65"/>
+      <path d="M18 48C16 23 36 7 65 8C93 9 111 28 107 54C103 78 83 91 57 88C34 85 20 70 18 48Z" class="pet" stroke-width="2.5"/>
+      <path d="M103 45C116 43 130 48 134 55C127 63 114 64 104 59Z" fill="#D5A05E" stroke="#2C2A26" stroke-width="2.3"/>
+      <circle cx="51" cy="42" r="11" fill="#2C2A26"/>
+      <circle cx="81" cy="40" r="12" fill="#2C2A26"/>
+      <circle cx="47" cy="38" r="3.6" fill="#FFF9EC"/>
+      <circle cx="77" cy="35" r="4" fill="#FFF9EC"/>
+      <path d="M37 24Q49 14 61 22M72 18Q86 11 96 23" class="detail-line"/>
+      <path d="M107 55Q118 59 129 54" class="detail-line" stroke-width="1.5"/>
+      <text x="70" y="108" text-anchor="middle" class="sans tiny">大圆眼 · 疑问眉 · 微张喙</text>
+    </g>
+
+    <!-- 眼眉嘴与重心说明 -->
+    <line x1="52" y1="456" x2="496" y2="456" class="rule"/>
+    <g class="sans bodycopy">
+      <text x="52" y="480" fill="#3E7568" font-weight="700">眼</text><text x="88" y="480">大圆眼，高光朝上，视线追随诗签</text>
+      <text x="52" y="503" fill="#3E7568" font-weight="700">眉</text><text x="88" y="503">疑问眉，内端轻挑，左右不对称</text>
+      <text x="52" y="526" fill="#3E7568" font-weight="700">嘴</text><text x="88" y="526">喙部微张，像刚发现一个细节</text>
+      <text x="52" y="549" fill="#3E7568" font-weight="700">重心</text><text x="88" y="549">前倾 10°、头倾 12°，前掌承压</text>
+    </g>
+
+    <rect x="52" y="564" width="444" height="58" rx="12" fill="#E7F0EA"/>
+    <text x="68" y="586" class="sans" fill="#3E7568" font-size="10.5" font-weight="700" letter-spacing="1.2">标志动作</text>
+    <text x="68" y="608" class="serif" fill="#2F3E37" font-size="16" font-weight="700">举起小叶镜 → 发现诗签 → 两连跳</text>
+    <text x="478" y="600" text-anchor="end" class="serif" fill="#3E7568" font-size="24" font-weight="700">1.1 s</text>
+
+    <text x="52" y="647" class="sans section">四关键姿态 / 单轮时长（ms）</text>
+    <!-- 好奇 01 观察 -->
+    <g id="curious-pose-1">
+      <rect x="52" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="63" y="678" class="sans tiny">01</text>
+      <g transform="translate(72 687)">
+        <ellipse cx="34" cy="66" rx="26" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M24 24C14 29 11 43 15 54C20 65 38 67 48 58C56 50 54 35 45 27Z" class="mini-pet"/>
+        <g transform="rotate(12 38 26)"><path d="M27 16C27 7 34 2 43 3C52 4 57 11 55 20C53 27 46 31 38 29C31 28 27 23 27 16Z" class="mini-pet"/><path d="M54 14L65 18L54 22Z" fill="#D5A05E" stroke="#302E29" stroke-width="1.6"/><circle cx="42" cy="13" r="3.3" fill="#302E29"/><circle cx="50" cy="13" r="3.3" fill="#302E29"/></g>
+        <path d="M43 41L59 53M57 52C53 46 57 39 66 38C68 46 64 52 58 54Z" fill="#DCEAE2" stroke="#3E7568" stroke-width="1.8"/>
+        <path d="M25 60L22 67M43 60L47 66" class="mini-line"/>
+      </g>
+      <line x1="62" y1="765" x2="147" y2="765" class="rule"/>
+      <text x="104.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">观察</text>
+      <text x="104.5" y="812" text-anchor="middle" class="sans time">0–300 ms</text>
+      <text x="104.5" y="828" text-anchor="middle" class="sans tiny">停顿，眼睛先看</text>
+    </g>
+    <!-- 好奇 02 举镜 -->
+    <g id="curious-pose-2">
+      <rect x="165" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="176" y="678" class="sans tiny">02</text>
+      <g transform="translate(184 687)">
+        <ellipse cx="35" cy="66" rx="25" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M24 25C14 31 12 45 17 56C24 65 40 65 49 56C55 46 52 34 45 28Z" class="mini-pet"/>
+        <path d="M28 16C28 7 35 2 44 3C53 4 58 11 56 20C54 27 47 31 39 29C32 28 28 23 28 16Z" class="mini-pet"/>
+        <path d="M55 14L66 18L55 22Z" fill="#D5A05E" stroke="#302E29" stroke-width="1.6"/>
+        <circle cx="43" cy="13" r="3.2" fill="#302E29"/><circle cx="51" cy="13" r="3.2" fill="#302E29"/>
+        <path d="M43 40L57 25M55 25C49 18 53 8 64 5C69 15 65 24 57 28Z" fill="#DCEAE2" stroke="#3E7568" stroke-width="1.8"/>
+        <path d="M26 60L23 67M44 59L48 66" class="mini-line"/>
+      </g>
+      <line x1="175" y1="765" x2="260" y2="765" class="rule"/>
+      <text x="217.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">举镜</text>
+      <text x="217.5" y="812" text-anchor="middle" class="sans time">300–520 ms</text>
+      <text x="217.5" y="828" text-anchor="middle" class="sans tiny">叶镜快速抬起</text>
+    </g>
+    <!-- 好奇 03 两连跳 -->
+    <g id="curious-pose-3">
+      <rect x="278" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="289" y="678" class="sans tiny">03</text>
+      <g transform="translate(298 683)">
+        <path d="M5 63Q12 57 19 63M58 68Q66 61 74 67" fill="none" stroke="#4F8C7D" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M26 21C16 27 14 40 19 50C26 58 41 58 50 50C56 40 53 29 46 24Z" class="mini-pet"/>
+        <path d="M29 13C29 5 36 0 45 1C54 2 59 9 57 17C55 24 48 28 40 26C33 25 29 20 29 13Z" class="mini-pet"/>
+        <path d="M56 11L67 15L56 19Z" fill="#D5A05E" stroke="#302E29" stroke-width="1.6"/>
+        <circle cx="44" cy="10" r="3" fill="#302E29"/><circle cx="52" cy="10" r="3" fill="#302E29"/>
+        <path d="M23 32L9 23M49 32L64 21" class="mini-line"/>
+        <path d="M27 52L24 57L31 55M43 52L48 56L50 50" class="mini-line"/>
+        <path d="M55 29L63 17M62 17C58 11 61 4 69 2C72 10 69 16 64 19Z" fill="#DCEAE2" stroke="#3E7568" stroke-width="1.6"/>
+      </g>
+      <line x1="288" y1="765" x2="373" y2="765" class="rule"/>
+      <text x="330.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">两连跳</text>
+      <text x="330.5" y="812" text-anchor="middle" class="sans time">520–900 ms</text>
+      <text x="330.5" y="828" text-anchor="middle" class="sans tiny">快起，脚掌收起</text>
+    </g>
+    <!-- 好奇 04 落定 -->
+    <g id="curious-pose-4">
+      <rect x="391" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="402" y="678" class="sans tiny">04</text>
+      <g transform="translate(410 687)">
+        <ellipse cx="36" cy="66" rx="27" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M24 26C15 32 13 45 18 55C25 64 41 65 50 56C56 46 53 34 46 28Z" class="mini-pet"/>
+        <path d="M28 16C28 7 35 2 44 3C53 4 58 11 56 20C54 27 47 31 39 29C32 28 28 23 28 16Z" class="mini-pet"/>
+        <path d="M55 14L66 18L55 22Z" fill="#D5A05E" stroke="#302E29" stroke-width="1.6"/>
+        <path d="M38 13Q42 17 46 13M47 13Q51 17 54 13" class="mini-line" stroke-width="1.5"/>
+        <path d="M45 41L58 49M57 49C53 43 56 37 64 35C67 42 64 48 58 51Z" fill="#DCEAE2" stroke="#3E7568" stroke-width="1.7"/>
+        <path d="M26 60L23 67M44 59L49 66" class="mini-line"/>
+        <path d="M8 25h7M11.5 21.5v7" stroke="#4F8C7D" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <line x1="401" y1="765" x2="486" y2="765" class="rule"/>
+      <text x="443.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">落定</text>
+      <text x="443.5" y="812" text-anchor="middle" class="sans time">900–1100 ms</text>
+      <text x="443.5" y="828" text-anchor="middle" class="sans tiny">回稳，保留惊喜</text>
+    </g>
+    <text x="52" y="856" class="sans tiny">节奏：慢观察 / 快发现 / 轻落定</text>
+    <text x="496" y="856" text-anchor="end" class="sans tiny">主色 青玉 #4F8C7D</text>
+  </g>
+
+  <!-- ================================================== -->
+  <!-- 沉静派：黛蓝 -->
+  <!-- ================================================== -->
+  <g id="personality-calm">
+    <rect x="538" y="96" width="484" height="772" rx="20" class="card"/>
+    <path d="M559 96H1001" stroke="#526C8A" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="563" cy="125" r="5" fill="#526C8A"/>
+    <text x="580" y="141" class="serif name">沉静派</text>
+    <text x="558" y="164" class="sans subtitle">把书抱稳，把每一句话听完整</text>
+    <text x="1000" y="145" text-anchor="end" class="serif" fill="#526C8A" opacity="0.18" font-size="48" font-weight="700">02</text>
+    <rect x="904" y="153" width="96" height="22" rx="11" fill="#E5E9EF"/>
+    <text x="952" y="168" text-anchor="middle" class="sans" fill="#465F7D" font-size="10.5" font-weight="700" letter-spacing="1.5">黛蓝配饰</text>
+    <line x1="558" y1="182" x2="1002" y2="182" class="rule"/>
+
+    <text x="558" y="201" class="sans section">彩色主形象 / 站姿</text>
+    <text x="858" y="201" class="sans section">黑色小轮廓</text>
+    <line x1="838" y1="195" x2="838" y2="443" class="rule"/>
+
+    <!-- 沉静派主形象：中轴直立、方轮廓与抱书结构 -->
+    <g id="calm-main" transform="translate(563 211)">
+      <ellipse cx="112" cy="219" rx="66" ry="8" fill="#B8AD9B" opacity="0.22"/>
+      <path d="M112 0V218" class="tech"/>
+      <path id="calm-foot-left" d="M77 184L72 204C81 209 95 209 103 203L102 187Z" class="pet"/>
+      <path id="calm-foot-right" d="M124 187L125 203C134 209 149 208 156 202L145 183Z" class="pet"/>
+      <path id="calm-body-shape" d="M77 76C64 85 57 100 56 122L58 166C59 188 75 199 104 200H125C151 199 163 187 164 165L163 119C162 98 153 84 141 76C125 66 94 66 77 76Z" class="pet"/>
+      <path id="calm-belly" d="M75 113L76 173C88 187 135 188 148 173L148 113C130 124 94 124 75 113Z" fill="#F4EBDA" opacity="0.72"/>
+      <path id="calm-head-shape" d="M77 43C77 23 92 10 113 10C135 10 151 23 151 44C151 64 136 78 114 78C92 78 77 64 77 43Z" class="pet"/>
+      <path id="calm-beak" d="M146 43L174 48C180 51 179 56 173 59L147 58Z" fill="#C9985E" stroke="#2C2A26" stroke-width="2.7" stroke-linejoin="round"/>
+      <path d="M151 53H172" class="detail-line" stroke-width="1.6"/>
+      <path id="calm-brow-left" d="M87 25H105" class="line" stroke-width="2.5"/>
+      <path id="calm-brow-right" d="M121 25H139" class="line" stroke-width="2.5"/>
+      <path id="calm-eye-left" d="M89 43Q97 47 104 43" class="line" stroke-width="2.4"/>
+      <path id="calm-eye-right" d="M122 43Q130 47 137 43" class="line" stroke-width="2.4"/>
+      <g id="calm-round-glasses" fill="none" stroke="#526C8A" stroke-width="2.6">
+        <circle cx="97" cy="43" r="15"/>
+        <circle cx="130" cy="43" r="15"/>
+        <path d="M112 42H115M82 40L76 37M145 40L151 37" stroke-linecap="round"/>
+      </g>
+      <path id="calm-head-tuft" d="M101 12L105 4L112 11L119 3L124 12" class="line" stroke-width="2.3"/>
+      <path id="calm-collar" d="M78 74C98 83 128 84 148 74L151 85C130 96 97 94 75 85Z" fill="#526C8A" stroke="#2C2A26" stroke-width="2.5"/>
+      <path id="calm-collar-tail" d="M84 86L78 108L94 101L102 110L105 90Z" fill="#526C8A" stroke="#2C2A26" stroke-width="2.4"/>
+      <path id="calm-book" d="M72 119L110 125L151 118L150 172L111 179L73 171Z" fill="#DCE3EB" stroke="#2C2A26" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M111 126V177M80 132L103 136M120 135L142 130M81 143L102 147M120 146L141 141" fill="none" stroke="#526C8A" stroke-width="1.8" stroke-linecap="round"/>
+      <path id="calm-wing-left" d="M61 105L49 122L53 157L76 169L89 154L77 130Z" class="pet"/>
+      <path id="calm-wing-right" d="M159 104L174 121L169 156L148 169L135 153L148 129Z" class="pet"/>
+      <text x="123" y="14" class="sans" fill="#465F7D" font-size="11" font-weight="700">中轴 0°</text>
+      <text x="9" y="216" class="sans" fill="#465F7D" font-size="11" font-weight="700">双掌等距</text>
+    </g>
+
+    <!-- 沉静派黑色小轮廓 -->
+    <g id="calm-silhouette" class="sil" transform="translate(865 215) scale(.43)">
+      <path d="M77 184L72 204C81 209 95 209 103 203L102 187ZM124 187L125 203C134 209 149 208 156 202L145 183Z"/>
+      <path d="M77 76C64 85 57 100 56 122L58 166C59 188 75 199 104 200H125C151 199 163 187 164 165L163 119C162 98 153 84 141 76C125 66 94 66 77 76Z"/>
+      <path d="M77 43C77 23 92 10 113 10C135 10 151 23 151 44C151 64 136 78 114 78C92 78 77 64 77 43Z"/>
+      <path d="M146 43L174 48C180 51 179 56 173 59L147 58Z"/>
+      <path d="M101 12L105 4L112 11L119 3L124 12Z"/>
+      <path d="M61 105L49 122L53 157L76 169L89 154L77 130ZM159 104L174 121L169 156L148 169L135 153L148 129Z"/>
+      <path d="M72 119L110 125L151 118L150 172L111 179L73 171Z"/>
+    </g>
+    <line x1="858" y1="314" x2="1002" y2="314" class="rule"/>
+    <text x="858" y="332" class="sans section">五官放大 × 2</text>
+    <g id="calm-face-detail" transform="translate(861 340)">
+      <circle cx="70" cy="49" r="51" fill="#E7EBF0" opacity="0.8"/>
+      <path d="M18 45C18 22 37 7 65 8C92 8 109 24 109 47C109 71 90 87 65 87C39 87 18 70 18 45Z" class="pet" stroke-width="2.5"/>
+      <path d="M105 45L132 51C137 54 135 59 130 61L106 59Z" fill="#C9985E" stroke="#2C2A26" stroke-width="2.3"/>
+      <path d="M34 24H54M72 24H93" class="detail-line"/>
+      <path d="M36 46Q45 50 53 46M74 46Q83 50 91 46" class="detail-line"/>
+      <g fill="none" stroke="#526C8A" stroke-width="2.4">
+        <circle cx="45" cy="45" r="16"/><circle cx="83" cy="45" r="16"/><path d="M61 44H67M29 42L21 39M99 42L107 39"/>
+      </g>
+      <path d="M109 55H130" class="detail-line" stroke-width="1.4"/>
+      <text x="70" y="108" text-anchor="middle" class="sans tiny">窄眼 · 水平眉 · 轻合喙</text>
+    </g>
+
+    <line x1="558" y1="456" x2="1002" y2="456" class="rule"/>
+    <g class="sans bodycopy">
+      <text x="558" y="480" fill="#465F7D" font-weight="700">眼</text><text x="594" y="480">窄眼稳定平视，眨眼幅度收敛</text>
+      <text x="558" y="503" fill="#465F7D" font-weight="700">眉</text><text x="594" y="503">水平眉，眉头舒展，圆镜稳视线</text>
+      <text x="558" y="526" fill="#465F7D" font-weight="700">嘴</text><text x="594" y="526">短直喙线轻合，不抢表情焦点</text>
+      <text x="558" y="549" fill="#465F7D" font-weight="700">重心</text><text x="594" y="549">中轴直立，双掌等距，书贴近胸口</text>
+    </g>
+
+    <rect x="558" y="564" width="444" height="58" rx="12" fill="#E9EDF2"/>
+    <text x="574" y="586" class="sans" fill="#465F7D" font-size="10.5" font-weight="700" letter-spacing="1.2">标志动作</text>
+    <text x="574" y="608" class="serif" fill="#303947" font-size="16" font-weight="700">合上书页 → 认真点头 → 稳定归位</text>
+    <text x="984" y="600" text-anchor="end" class="serif" fill="#465F7D" font-size="24" font-weight="700">1.4 s</text>
+
+    <text x="558" y="647" class="sans section">四关键姿态 / 单轮时长（ms）</text>
+    <!-- 沉静 01 托书 -->
+    <g id="calm-pose-1">
+      <rect x="558" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="569" y="678" class="sans tiny">01</text>
+      <g transform="translate(578 686)">
+        <ellipse cx="35" cy="67" rx="25" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M19 27C14 35 14 53 20 59C28 66 45 65 52 58C57 48 55 34 49 27Z" class="mini-pet"/>
+        <path d="M23 15C23 6 31 1 40 2C50 2 57 9 56 18C55 27 48 31 39 30C29 30 23 24 23 15Z" class="mini-pet"/>
+        <path d="M55 14L66 18L55 21Z" fill="#C9985E" stroke="#302E29" stroke-width="1.6"/>
+        <path d="M31 14H36M43 14H48" class="mini-line" stroke-width="1.4"/>
+        <circle cx="34" cy="15" r="6" fill="none" stroke="#526C8A" stroke-width="1.4"/><circle cx="46" cy="15" r="6" fill="none" stroke="#526C8A" stroke-width="1.4"/>
+        <path d="M21 40L35 43L51 39L51 57L35 61L21 57Z" fill="#DCE3EB" stroke="#302E29" stroke-width="1.7"/>
+        <path d="M35 43V61M16 39L22 52M55 39L50 52" class="mini-line" stroke-width="1.6"/>
+        <path d="M26 61L24 67M45 61L47 67" class="mini-line"/>
+      </g>
+      <line x1="568" y1="765" x2="653" y2="765" class="rule"/>
+      <text x="610.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">托书</text>
+      <text x="610.5" y="812" text-anchor="middle" class="sans time">0–350 ms</text>
+      <text x="610.5" y="828" text-anchor="middle" class="sans tiny">慢起，书页打开</text>
+    </g>
+    <!-- 沉静 02 合书 -->
+    <g id="calm-pose-2">
+      <rect x="671" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="682" y="678" class="sans tiny">02</text>
+      <g transform="translate(691 686)">
+        <ellipse cx="35" cy="67" rx="25" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M19 27C14 35 14 53 20 59C28 66 45 65 52 58C57 48 55 34 49 27Z" class="mini-pet"/>
+        <path d="M23 15C23 6 31 1 40 2C50 2 57 9 56 18C55 27 48 31 39 30C29 30 23 24 23 15Z" class="mini-pet"/>
+        <path d="M55 14L66 18L55 21Z" fill="#C9985E" stroke="#302E29" stroke-width="1.6"/>
+        <circle cx="34" cy="15" r="6" fill="none" stroke="#526C8A" stroke-width="1.4"/><circle cx="46" cy="15" r="6" fill="none" stroke="#526C8A" stroke-width="1.4"/>
+        <path d="M31 15H36M43 15H48" class="mini-line" stroke-width="1.4"/>
+        <rect x="24" y="40" width="25" height="22" rx="2" fill="#526C8A" stroke="#302E29" stroke-width="1.7"/>
+        <path d="M28 43H45M17 40L25 53M55 39L48 52" class="mini-line" stroke-width="1.6"/>
+        <path d="M26 61L24 67M45 61L47 67" class="mini-line"/>
+      </g>
+      <line x1="681" y1="765" x2="766" y2="765" class="rule"/>
+      <text x="723.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">合书</text>
+      <text x="723.5" y="812" text-anchor="middle" class="sans time">350–700 ms</text>
+      <text x="723.5" y="828" text-anchor="middle" class="sans tiny">慢落，书页闭合</text>
+    </g>
+    <!-- 沉静 03 点头 -->
+    <g id="calm-pose-3">
+      <rect x="784" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="795" y="678" class="sans tiny">03</text>
+      <g transform="translate(804 686)">
+        <ellipse cx="35" cy="67" rx="25" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M19 29C14 37 14 53 20 59C28 66 45 65 52 58C57 48 55 36 49 29Z" class="mini-pet"/>
+        <g transform="rotate(8 39 29)"><path d="M23 17C23 8 31 3 40 4C50 4 57 11 56 20C55 29 48 33 39 32C29 32 23 26 23 17Z" class="mini-pet"/><path d="M55 16L66 20L55 23Z" fill="#C9985E" stroke="#302E29" stroke-width="1.6"/><circle cx="34" cy="17" r="6" fill="none" stroke="#526C8A" stroke-width="1.4"/><circle cx="46" cy="17" r="6" fill="none" stroke="#526C8A" stroke-width="1.4"/></g>
+        <rect x="24" y="41" width="25" height="21" rx="2" fill="#526C8A" stroke="#302E29" stroke-width="1.7"/>
+        <path d="M17 42L25 53M55 41L48 52M26 61L24 67M45 61L47 67" class="mini-line" stroke-width="1.6"/>
+        <path d="M61 4Q68 9 64 15" fill="none" stroke="#526C8A" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+      <line x1="794" y1="765" x2="879" y2="765" class="rule"/>
+      <text x="836.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">点头</text>
+      <text x="836.5" y="812" text-anchor="middle" class="sans time">700–1050 ms</text>
+      <text x="836.5" y="828" text-anchor="middle" class="sans tiny">八度内，轻点一次</text>
+    </g>
+    <!-- 沉静 04 归位 -->
+    <g id="calm-pose-4">
+      <rect x="897" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="908" y="678" class="sans tiny">04</text>
+      <g transform="translate(917 686)">
+        <ellipse cx="35" cy="67" rx="25" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M35 1V67" class="tech"/>
+        <path d="M19 27C14 35 14 53 20 59C28 66 45 65 52 58C57 48 55 34 49 27Z" class="mini-pet"/>
+        <path d="M23 15C23 6 31 1 40 2C50 2 57 9 56 18C55 27 48 31 39 30C29 30 23 24 23 15Z" class="mini-pet"/>
+        <path d="M55 14L66 18L55 21Z" fill="#C9985E" stroke="#302E29" stroke-width="1.6"/>
+        <circle cx="34" cy="15" r="6" fill="none" stroke="#526C8A" stroke-width="1.4"/><circle cx="46" cy="15" r="6" fill="none" stroke="#526C8A" stroke-width="1.4"/>
+        <path d="M31 15H36M43 15H48" class="mini-line" stroke-width="1.4"/>
+        <rect x="24" y="40" width="25" height="22" rx="2" fill="#526C8A" stroke="#302E29" stroke-width="1.7"/>
+        <path d="M17 40L25 53M55 39L48 52M26 61L24 67M45 61L47 67" class="mini-line" stroke-width="1.6"/>
+      </g>
+      <line x1="907" y1="765" x2="992" y2="765" class="rule"/>
+      <text x="949.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">归位</text>
+      <text x="949.5" y="812" text-anchor="middle" class="sans time">1050–1400 ms</text>
+      <text x="949.5" y="828" text-anchor="middle" class="sans tiny">中轴回稳，书抱近</text>
+    </g>
+    <text x="558" y="856" class="sans tiny">节奏：慢起 / 慢合 / 轻点头 / 稳归位</text>
+    <text x="1002" y="856" text-anchor="end" class="sans tiny">主色 黛蓝 #526C8A</text>
+  </g>
+
+  <!-- ================================================== -->
+  <!-- 活泼派：朱砂 -->
+  <!-- ================================================== -->
+  <g id="personality-lively">
+    <rect x="1044" y="96" width="484" height="772" rx="20" class="card"/>
+    <path d="M1065 96H1507" stroke="#B65B45" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="1069" cy="125" r="5" fill="#B65B45"/>
+    <text x="1086" y="141" class="serif name">活泼派</text>
+    <text x="1064" y="164" class="sans subtitle">把节奏张开，再邀请伙伴一起读</text>
+    <text x="1506" y="145" text-anchor="end" class="serif" fill="#B65B45" opacity="0.18" font-size="48" font-weight="700">03</text>
+    <rect x="1410" y="153" width="96" height="22" rx="11" fill="#F2E3DE"/>
+    <text x="1458" y="168" text-anchor="middle" class="sans" fill="#9F4B39" font-size="10.5" font-weight="700" letter-spacing="1.5">朱砂配饰</text>
+    <line x1="1064" y1="182" x2="1508" y2="182" class="rule"/>
+
+    <text x="1064" y="201" class="sans section">彩色主形象 / 站姿</text>
+    <text x="1364" y="201" class="sans section">黑色小轮廓</text>
+    <line x1="1344" y1="195" x2="1344" y2="443" class="rule"/>
+
+    <!-- 活泼派主形象：宽幅双翅、单脚点地与后收另一脚 -->
+    <g id="lively-main" transform="translate(1050 211)">
+      <ellipse cx="124" cy="219" rx="62" ry="8" fill="#B8AD9B" opacity="0.22"/>
+      <path id="lively-ribbon-back" d="M111 79C83 75 68 61 49 52C36 46 22 49 14 59C32 55 43 62 52 72C65 87 83 92 105 93ZM137 80C158 70 174 54 195 50C209 48 221 53 228 64C211 56 197 63 187 74C174 88 158 94 140 94Z" fill="#B65B45" stroke="#2C2A26" stroke-width="2.4" stroke-linejoin="round"/>
+      <path id="lively-foot-support" d="M110 181L108 207L96 216C104 222 120 220 127 213L124 205L126 181Z" class="pet"/>
+      <path id="lively-foot-lifted" d="M139 177C147 180 155 181 163 178C164 186 157 193 149 193C141 192 134 187 130 181Z" class="pet"/>
+      <path id="lively-body-shape" d="M105 70C86 83 79 106 82 137C84 169 98 190 122 193C147 195 163 177 164 148C166 118 154 88 137 73C128 65 114 65 105 70Z" class="pet"/>
+      <path id="lively-belly" d="M101 117C91 140 101 172 122 178C141 181 153 163 151 141C137 151 118 142 101 117Z" fill="#F4EBDA" opacity="0.75"/>
+      <path id="lively-wing-left" d="M91 91C69 85 48 70 30 49L13 28C7 21 1 25 5 34L20 60L7 49C0 43 -4 50 2 58L25 83L11 77C3 73 0 81 7 87C29 105 54 116 83 121Z" class="pet"/>
+      <path id="lively-wing-right" d="M153 91C176 80 192 62 205 40L220 15C225 7 232 11 229 20L220 48L233 32C240 24 246 31 240 40L222 67L237 57C244 52 249 60 242 67C221 91 197 109 163 122Z" class="pet"/>
+      <path id="lively-head-shape" d="M91 41C91 20 107 7 128 9C150 10 164 25 162 46C160 65 145 78 124 77C104 76 91 62 91 41Z" class="pet"/>
+      <path id="lively-beak-open" d="M157 38C171 36 187 42 192 49C187 55 177 58 160 55C170 60 177 65 178 70C167 72 157 65 153 56C150 49 152 42 157 38Z" fill="#D5A05E" stroke="#2C2A26" stroke-width="2.7" stroke-linejoin="round"/>
+      <path id="lively-mouth" d="M160 54C169 55 178 54 185 50C181 59 174 64 165 62Z" fill="#5B342D"/>
+      <path d="M167 60Q173 56 179 57" fill="none" stroke="#D98578" stroke-width="2" stroke-linecap="round"/>
+      <path id="lively-eye-left" d="M102 39Q112 28 122 39" class="line" stroke-width="3.1"/>
+      <path id="lively-eye-right" d="M132 37Q143 25 153 37" class="line" stroke-width="3.1"/>
+      <path id="lively-brow-left" d="M102 22Q112 16 121 20" class="line" stroke-width="2.2"/>
+      <path id="lively-brow-right" d="M134 19Q145 13 153 20" class="line" stroke-width="2.2"/>
+      <path id="lively-head-tuft" d="M112 10C105 2 109 -3 116 1L123 8C127 -1 135 -1 137 5L132 12" class="line" stroke-width="2.4"/>
+      <path id="lively-neck-ribbon" d="M96 72C112 82 139 82 156 70L162 81C143 96 113 96 91 83Z" fill="#B65B45" stroke="#2C2A26" stroke-width="2.5"/>
+      <circle cx="126" cy="86" r="6" fill="#B65B45" stroke="#2C2A26" stroke-width="2"/>
+      <text x="6" y="137" class="sans" fill="#9F4B39" font-size="11" font-weight="700">双翅展开</text>
+      <text x="145" y="218" class="sans" fill="#9F4B39" font-size="11" font-weight="700">单脚点地</text>
+    </g>
+
+    <!-- 活泼派黑色小轮廓 -->
+    <g id="lively-silhouette" class="sil" transform="translate(1364 222) scale(.4)">
+      <path d="M111 79C83 75 68 61 49 52C36 46 22 49 14 59C32 55 43 62 52 72C65 87 83 92 105 93ZM137 80C158 70 174 54 195 50C209 48 221 53 228 64C211 56 197 63 187 74C174 88 158 94 140 94Z"/>
+      <path d="M110 181L108 207L96 216C104 222 120 220 127 213L124 205L126 181ZM139 177C147 180 155 181 163 178C164 186 157 193 149 193C141 192 134 187 130 181Z"/>
+      <path d="M105 70C86 83 79 106 82 137C84 169 98 190 122 193C147 195 163 177 164 148C166 118 154 88 137 73C128 65 114 65 105 70Z"/>
+      <path d="M91 91C69 85 48 70 30 49L13 28C7 21 1 25 5 34L20 60L7 49C0 43 -4 50 2 58L25 83L11 77C3 73 0 81 7 87C29 105 54 116 83 121Z"/>
+      <path d="M153 91C176 80 192 62 205 40L220 15C225 7 232 11 229 20L220 48L233 32C240 24 246 31 240 40L222 67L237 57C244 52 249 60 242 67C221 91 197 109 163 122Z"/>
+      <path d="M91 41C91 20 107 7 128 9C150 10 164 25 162 46C160 65 145 78 124 77C104 76 91 62 91 41Z"/>
+      <path d="M157 38C171 36 187 42 192 49C187 55 177 58 160 55C170 60 177 65 178 70C167 72 157 65 153 56C150 49 152 42 157 38Z"/>
+      <path d="M112 10C105 2 109 -3 116 1L123 8C127 -1 135 -1 137 5L132 12Z"/>
+    </g>
+    <line x1="1364" y1="314" x2="1508" y2="314" class="rule"/>
+    <text x="1364" y="332" class="sans section">五官放大 × 2</text>
+    <g id="lively-face-detail" transform="translate(1367 340)">
+      <circle cx="70" cy="49" r="51" fill="#F2E5DF" opacity="0.8"/>
+      <path d="M17 43C17 20 36 5 64 7C92 8 109 24 108 48C106 72 87 87 61 86C36 84 18 68 17 43Z" class="pet" stroke-width="2.5"/>
+      <path d="M103 38C119 36 134 43 139 50C133 57 121 59 106 55C116 61 123 65 123 71C111 72 102 64 99 55C97 48 99 42 103 38Z" fill="#D5A05E" stroke="#2C2A26" stroke-width="2.3"/>
+      <path d="M106 54Q121 59 133 51Q127 65 113 63Z" fill="#5B342D"/>
+      <path d="M31 40Q42 27 54 40M67 38Q80 24 92 38" class="detail-line" stroke-width="3"/>
+      <path d="M31 22Q42 15 53 20M69 18Q81 11 92 19" class="detail-line" stroke-width="2"/>
+      <path d="M115 61Q121 57 127 58" fill="none" stroke="#D98578" stroke-width="2" stroke-linecap="round"/>
+      <text x="70" y="108" text-anchor="middle" class="sans tiny">弯月笑眼 · 柔弧眉 · 张口笑</text>
+    </g>
+
+    <line x1="1064" y1="456" x2="1508" y2="456" class="rule"/>
+    <g class="sans bodycopy">
+      <text x="1064" y="480" fill="#9F4B39" font-weight="700">眼</text><text x="1100" y="480">弯月笑眼，眼尾上扬，视觉更轻盈</text>
+      <text x="1064" y="503" fill="#9F4B39" font-weight="700">眉</text><text x="1100" y="503">柔弧眉随跃起轻抬，不做惊讶折角</text>
+      <text x="1064" y="526" fill="#9F4B39" font-weight="700">嘴</text><text x="1100" y="526">张口笑，上下喙与口腔层次清晰</text>
+      <text x="1064" y="549" fill="#9F4B39" font-weight="700">重心</text><text x="1100" y="549">单脚点地，另一脚后收，重心略高</text>
+    </g>
+
+    <rect x="1064" y="564" width="444" height="58" rx="12" fill="#F3E6E1"/>
+    <text x="1080" y="586" class="sans" fill="#9F4B39" font-size="10.5" font-weight="700" letter-spacing="1.2">标志动作</text>
+    <text x="1080" y="608" class="serif" fill="#49352F" font-size="16" font-weight="700">飘带画一个弧 → 展翅跃起 → 稳稳落地</text>
+    <text x="1490" y="600" text-anchor="end" class="serif" fill="#9F4B39" font-size="24" font-weight="700">0.9 s</text>
+
+    <text x="1064" y="647" class="sans section">四关键姿态 / 单轮时长（ms）</text>
+    <!-- 活泼 01 蓄势 -->
+    <g id="lively-pose-1">
+      <rect x="1064" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="1075" y="678" class="sans tiny">01</text>
+      <g transform="translate(1082 690)">
+        <ellipse cx="37" cy="63" rx="27" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M24 30C15 35 15 47 21 54C29 62 46 61 53 53C58 44 54 34 47 30Z" class="mini-pet"/>
+        <path d="M26 18C26 9 34 4 43 5C53 5 60 12 58 21C57 29 49 33 41 32C31 31 26 26 26 18Z" class="mini-pet"/>
+        <path d="M57 17L69 21L57 25Z" fill="#D5A05E" stroke="#302E29" stroke-width="1.6"/>
+        <path d="M34 18Q38 14 42 18M45 18Q49 14 53 18" class="mini-line" stroke-width="1.5"/>
+        <path d="M24 37L8 43M51 37L67 42" class="mini-line"/>
+        <path d="M29 56L23 63M47 55L53 61" class="mini-line"/>
+        <path d="M28 29C18 24 12 25 7 31M51 29C61 23 68 25 72 31" fill="none" stroke="#B65B45" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <line x1="1074" y1="765" x2="1159" y2="765" class="rule"/>
+      <text x="1116.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">蓄势</text>
+      <text x="1116.5" y="812" text-anchor="middle" class="sans time">0–180 ms</text>
+      <text x="1116.5" y="828" text-anchor="middle" class="sans tiny">身体轻蹲，翅半收</text>
+    </g>
+    <!-- 活泼 02 扬带 -->
+    <g id="lively-pose-2">
+      <rect x="1177" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="1188" y="678" class="sans tiny">02</text>
+      <g transform="translate(1193 686)">
+        <ellipse cx="39" cy="67" rx="25" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M29 28C20 34 20 50 26 58C34 65 48 64 55 56C60 46 56 34 49 29Z" class="mini-pet"/>
+        <path d="M29 16C29 7 37 2 46 3C56 3 63 10 61 19C60 27 52 31 44 30C34 29 29 24 29 16Z" class="mini-pet"/>
+        <path d="M60 15L71 19L60 23Z" fill="#D5A05E" stroke="#302E29" stroke-width="1.6"/>
+        <path d="M37 16Q41 12 45 16M48 16Q52 12 56 16" class="mini-line" stroke-width="1.5"/>
+        <path d="M27 38L9 25M54 38L70 24" class="mini-line"/>
+        <path d="M31 28C20 16 9 13 2 20C13 18 18 26 25 32M53 29C66 15 75 17 80 25" fill="none" stroke="#B65B45" stroke-width="2.7" stroke-linecap="round"/>
+        <path d="M34 60L31 67M50 59L54 65" class="mini-line"/>
+      </g>
+      <line x1="1187" y1="765" x2="1272" y2="765" class="rule"/>
+      <text x="1229.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">扬带</text>
+      <text x="1229.5" y="812" text-anchor="middle" class="sans time">180–420 ms</text>
+      <text x="1229.5" y="828" text-anchor="middle" class="sans tiny">飘带画弧，翅打开</text>
+    </g>
+    <!-- 活泼 03 跃起 -->
+    <g id="lively-pose-3">
+      <rect x="1290" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="1301" y="678" class="sans tiny">03</text>
+      <g transform="translate(1304 681)">
+        <ellipse cx="40" cy="72" rx="25" ry="3" fill="#B8AD9B" opacity="0.18"/>
+        <path d="M29 31C21 37 21 49 27 56C35 63 49 62 55 54C60 45 56 35 50 30Z" class="mini-pet"/>
+        <path d="M29 18C29 9 37 4 46 5C56 5 63 12 61 21C60 29 52 33 44 32C34 31 29 26 29 18Z" class="mini-pet"/>
+        <path d="M60 17L72 21L60 25Z" fill="#D5A05E" stroke="#302E29" stroke-width="1.6"/>
+        <path d="M37 18Q41 14 45 18M48 18Q52 14 56 18" class="mini-line" stroke-width="1.5"/>
+        <path d="M29 36L10 22L3 9M54 36L71 21L78 8" class="mini-line" stroke-width="2.5"/>
+        <path d="M34 58L28 62M49 57L57 58L53 63" class="mini-line"/>
+        <path d="M30 30C17 20 10 24 6 31M53 30C66 20 74 22 81 30" fill="none" stroke="#B65B45" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <line x1="1300" y1="765" x2="1385" y2="765" class="rule"/>
+      <text x="1342.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">跃起</text>
+      <text x="1342.5" y="812" text-anchor="middle" class="sans time">420–650 ms</text>
+      <text x="1342.5" y="828" text-anchor="middle" class="sans tiny">双翅全展，脚后收</text>
+    </g>
+    <!-- 活泼 04 落地 -->
+    <g id="lively-pose-4">
+      <rect x="1403" y="660" width="105" height="178" rx="11" class="subcard"/>
+      <text x="1414" y="678" class="sans tiny">04</text>
+      <g transform="translate(1420 686)">
+        <ellipse cx="39" cy="67" rx="28" ry="3" fill="#B8AD9B" opacity="0.25"/>
+        <path d="M29 27C20 33 20 49 26 57C34 64 49 64 56 55C61 45 57 33 50 28Z" class="mini-pet"/>
+        <path d="M29 15C29 6 37 1 46 2C56 2 63 9 61 18C60 26 52 30 44 29C34 28 29 23 29 15Z" class="mini-pet"/>
+        <path d="M60 14L72 18L60 22Z" fill="#D5A05E" stroke="#302E29" stroke-width="1.6"/>
+        <path d="M37 15Q41 11 45 15M48 15Q52 11 56 15" class="mini-line" stroke-width="1.5"/>
+        <path d="M28 37L8 30M55 37L75 28" class="mini-line" stroke-width="2.4"/>
+        <path d="M39 59L38 67L32 69M52 57Q61 60 65 54" class="mini-line"/>
+        <path d="M30 28C18 20 11 22 5 29M53 28C66 20 74 22 79 30" fill="none" stroke="#B65B45" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M8 66H22M60 67H75" stroke="#B65B45" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+      <line x1="1413" y1="765" x2="1498" y2="765" class="rule"/>
+      <text x="1455.5" y="789" text-anchor="middle" class="serif" fill="#37342E" font-size="14" font-weight="700">落地</text>
+      <text x="1455.5" y="812" text-anchor="middle" class="sans time">650–900 ms</text>
+      <text x="1455.5" y="828" text-anchor="middle" class="sans tiny">单脚点地，带尾停</text>
+    </g>
+    <text x="1064" y="856" class="sans tiny">节奏：短蓄势 / 扬飘带 / 快跃起 / 稳落地</text>
+    <text x="1508" y="856" text-anchor="end" class="sans tiny">主色 朱砂 #B65B45</text>
+  </g>
+
+  <text x="32" y="890" class="sans" fill="#7F776A" font-size="10.5" letter-spacing="1">实现约束：body / head / wing / prop 分层；只复用动画接口，不复用同一外轮廓。</text>
+  <text x="1528" y="890" text-anchor="end" class="sans" fill="#7F776A" font-size="10.5" letter-spacing="1">纸墨角色设定 · 性格与动作基准</text>
+</svg>

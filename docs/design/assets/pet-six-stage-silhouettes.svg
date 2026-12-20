@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="520" viewBox="0 0 1560 520" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">小诗鹅六阶段黑色剪影设计</title>
+  <desc id="svg-desc">米白宣纸底上的六张阶段卡片，依次为绒绒期、好奇期、学伴期、吟诗期、风雅期、自在期。每个阶段使用独立外轮廓，不依赖颜色或内部细节辨认。</desc>
+  <defs>
+    <pattern id="paper-fibre" width="46" height="38" patternUnits="userSpaceOnUse">
+      <path d="M4 9h8M29 28h5M18 19h3" fill="none" stroke="#9C907E" stroke-width="0.55" opacity="0.12" stroke-linecap="round"/>
+      <circle cx="39" cy="8" r="0.65" fill="#9C907E" opacity="0.1"/>
+      <circle cx="11" cy="32" r="0.5" fill="#9C907E" opacity="0.1"/>
+    </pattern>
+    <style>
+      .serif{font-family:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",STSong,serif}
+      .sans{font-family:"Noto Sans CJK SC","Source Han Sans SC","PingFang SC",sans-serif}
+      .ink{fill:#25241F}
+      .card{fill:#FBF8F1;stroke:#D8D0C2;stroke-width:1.2}
+      .rule{stroke:#D8D0C2;stroke-width:1}
+      .label{fill:#25241F;font-size:23px;font-weight:700;letter-spacing:2px}
+      .level{fill:#756E62;font-size:13px;font-weight:600;letter-spacing:1.8px}
+      .note{fill:#5F5A50;font-size:14px;letter-spacing:.5px}
+      .index{fill:#A39A8B;font-size:12px;font-weight:700;letter-spacing:1.5px}
+      .silhouette{fill:#25241F}
+      .negative{fill:#FBF8F1}
+    </style>
+  </defs>
+
+  <rect width="1560" height="520" fill="#F3EEE3"/>
+  <rect width="1560" height="520" fill="url(#paper-fibre)"/>
+  <path d="M32 24h34" stroke="#9B4C3B" stroke-width="4" stroke-linecap="round"/>
+  <text x="80" y="48" class="serif" fill="#25241F" font-size="30" font-weight="700" letter-spacing="3">小诗鹅 · 六段形态剪影</text>
+  <text x="80" y="73" class="sans" fill="#756E62" font-size="13" letter-spacing="2">以外轮廓辨认成长｜圆身 → 探头 → 抱书 → 举翅 → 曲颈 → 开翅</text>
+  <text x="1528" y="47" text-anchor="end" class="sans" fill="#8A8173" font-size="12" letter-spacing="2">SILHOUETTE STUDY · 01—06</text>
+
+  <!-- 01 绒绒期 -->
+  <g id="stage-card-1">
+    <rect x="32" y="96" width="236" height="364" rx="18" class="card"/>
+    <text x="52" y="124" class="sans index">01</text>
+    <text x="84" y="128" class="serif label">绒绒期</text>
+    <text x="52" y="151" class="sans level">L1–2 · 初识相伴</text>
+    <g id="stage-1-silhouette" class="silhouette" transform="translate(48 162)">
+      <!-- 圆身、短颈、贴地双掌；头身几乎连成一颗绒球 -->
+      <path id="stage-1-body" d="M99 18C84 12 69 20 65 35C49 43 39 59 38 79C26 88 27 103 35 111C25 124 31 139 42 145C38 158 52 171 67 173C84 185 116 184 135 172C153 161 162 140 157 116C154 91 143 67 126 54C131 43 126 29 115 23C110 20 105 18 99 18Z"/>
+      <path id="stage-1-beak" d="M122 41C135 39 149 44 153 50C148 57 135 60 124 56C119 53 118 46 122 41Z"/>
+      <path id="stage-1-wing-left" d="M40 91C26 91 18 103 23 115C27 124 37 126 45 120C49 111 48 100 40 91Z"/>
+      <path id="stage-1-wing-right" d="M150 97C164 100 170 113 163 123C158 130 150 128 145 121Z"/>
+      <path id="stage-1-tail" d="M151 139C167 135 175 141 172 148C168 155 157 157 148 153Z"/>
+      <path id="stage-1-foot-left" d="M67 172C62 178 55 181 51 186C58 190 75 190 82 185L83 176Z"/>
+      <path id="stage-1-foot-right" d="M116 176L118 186C126 190 141 189 146 184C138 180 132 177 130 171Z"/>
+      <path id="stage-1-down" d="M74 24C67 15 71 8 76 9C80 10 82 15 82 20C84 10 91 6 95 10C98 14 94 19 91 22Z"/>
+    </g>
+    <line x1="52" y1="378" x2="248" y2="378" class="rule"/>
+    <text x="52" y="406" class="sans note">圆身短颈 · 低重心</text>
+    <text x="52" y="430" class="sans" fill="#918879" font-size="12">短翅贴身，绒羽外缘轻起伏</text>
+  </g>
+
+  <!-- 02 好奇期 -->
+  <g id="stage-card-2">
+    <rect x="284" y="96" width="236" height="364" rx="18" class="card"/>
+    <text x="304" y="124" class="sans index">02</text>
+    <text x="336" y="128" class="serif label">好奇期</text>
+    <text x="304" y="151" class="sans level">L3–4 · 发现诗签</text>
+    <g id="stage-2-silhouette" class="silhouette" transform="translate(296 157)">
+      <!-- 独立前倾轮廓：颈部向右侧探出，诗囊在后腹形成第二凸点 -->
+      <path id="stage-2-body" d="M154 17C169 10 185 18 189 31C194 45 186 56 176 61C172 76 162 91 151 105C159 124 155 148 139 165C121 184 88 187 64 173C43 161 35 138 41 114C46 91 59 74 79 66C96 59 114 62 128 70C138 60 141 50 139 40C138 30 144 21 154 17Z"/>
+      <path id="stage-2-beak" d="M186 31C198 31 211 37 216 43C209 49 197 51 187 47C183 43 182 36 186 31Z"/>
+      <path id="stage-2-pouch" d="M45 108C31 110 23 124 27 140C30 154 42 162 56 157C66 153 70 141 65 128C61 116 55 109 45 108Z"/>
+      <path id="stage-2-pouch-knot" d="M35 110C29 101 32 95 38 99L45 107C46 98 52 96 55 101L52 112Z"/>
+      <path id="stage-2-wing" d="M83 91C69 96 66 113 75 126C84 137 100 136 112 125C101 125 94 119 93 110C92 102 89 96 83 91Z"/>
+      <path id="stage-2-foot-back" d="M70 169L63 184C70 188 84 188 91 183L88 174Z"/>
+      <path id="stage-2-foot-front" d="M125 169L133 181C142 184 157 181 161 176C151 175 143 170 139 163Z"/>
+      <path id="stage-2-brow-tuft" d="M151 19C149 10 154 4 159 8L163 16C168 8 175 8 176 13C176 17 171 20 167 22Z"/>
+    </g>
+    <line x1="304" y1="378" x2="500" y2="378" class="rule"/>
+    <text x="304" y="406" class="sans note">前倾探头 · 诗囊外凸</text>
+    <text x="304" y="430" class="sans" fill="#918879" font-size="12">头颈前伸，后腹诗囊破开轮廓</text>
+  </g>
+
+  <!-- 03 学伴期 -->
+  <g id="stage-card-3">
+    <rect x="536" y="96" width="236" height="364" rx="18" class="card"/>
+    <text x="556" y="124" class="sans index">03</text>
+    <text x="588" y="128" class="serif label">学伴期</text>
+    <text x="556" y="151" class="sans level">L5–6 · 共读一页</text>
+    <g id="stage-3-silhouette" class="silhouette" transform="translate(550 158)">
+      <!-- 方正下盘与直角抱书翅，书本以纸色负形从黑色身体中切出 -->
+      <path id="stage-3-body" d="M99 18C82 17 70 28 70 43C69 52 73 59 79 65C59 76 47 96 46 121L48 153C50 172 68 181 96 183C124 185 148 177 153 159L157 124C156 97 145 77 124 65C131 57 133 46 129 36C125 24 114 18 99 18Z"/>
+      <path id="stage-3-beak" d="M126 39L151 47C154 50 152 55 148 57L127 56Z"/>
+      <path id="stage-3-wing-left" d="M51 91L34 105L35 145L65 157L84 139L77 103Z"/>
+      <path id="stage-3-wing-right" d="M148 91L168 105L166 145L137 157L117 139L124 103Z"/>
+      <path id="stage-3-book-left-page" class="negative" d="M67 108L99 116L99 151L68 141Z"/>
+      <path id="stage-3-book-right-page" class="negative" d="M101 116L134 108L133 141L101 151Z"/>
+      <path id="stage-3-book-fold" d="M98 115H103V153H98Z"/>
+      <path id="stage-3-foot-left" d="M70 176L63 188H91L94 180Z"/>
+      <path id="stage-3-foot-right" d="M112 180L116 188H144L133 175Z"/>
+      <path id="stage-3-flat-tuft" d="M83 21L86 10L95 18L103 7L109 19Z"/>
+    </g>
+    <line x1="556" y1="378" x2="752" y2="378" class="rule"/>
+    <text x="556" y="406" class="sans note">抱书方角翅 · 书负形</text>
+    <text x="556" y="430" class="sans" fill="#918879" font-size="12">双翅形成直角，书页留作纸色</text>
+  </g>
+
+  <!-- 04 吟诗期 -->
+  <g id="stage-card-4">
+    <rect x="788" y="96" width="236" height="364" rx="18" class="card"/>
+    <text x="808" y="124" class="sans index">04</text>
+    <text x="840" y="128" class="serif label">吟诗期</text>
+    <text x="808" y="151" class="sans level">L7–8 · 声有顿挫</text>
+    <g id="stage-4-silhouette" class="silhouette" transform="translate(798 157)">
+      <!-- 高姿长颈、三角披肩与过顶举翅，纵向动势明显 -->
+      <path id="stage-4-body" d="M116 13C101 10 89 19 88 32C86 43 92 51 100 56C96 73 91 86 83 99C70 119 70 147 82 166C94 184 121 188 139 175C154 163 158 141 151 119C146 101 136 87 127 76C125 64 128 54 134 46C140 35 136 22 126 16C123 14 119 13 116 13Z"/>
+      <path id="stage-4-beak" d="M133 26L158 32C164 35 163 40 157 43L134 43Z"/>
+      <path id="stage-4-cape" d="M94 69L47 153L84 145L102 174L127 143L148 151L133 74L115 88Z"/>
+      <path id="stage-4-wing-raised" d="M139 110C158 95 169 74 171 51L169 17C169 7 175 3 180 11C186 23 185 40 183 52C193 39 201 42 199 52C195 76 181 102 157 124Z"/>
+      <path id="stage-4-wing-left" d="M80 105C62 105 48 116 43 133C58 130 70 133 81 142Z"/>
+      <path id="stage-4-foot-left" d="M93 174L87 193H108L112 180Z"/>
+      <path id="stage-4-foot-right" d="M126 178L132 193H154L141 172Z"/>
+      <path id="stage-4-crown-feather" d="M105 15C101 6 105 0 111 4L116 12C120 3 127 2 129 7L124 16Z"/>
+    </g>
+    <line x1="808" y1="378" x2="1004" y2="378" class="rule"/>
+    <text x="808" y="406" class="sans note">披肩三角 · 举翅高姿</text>
+    <text x="808" y="430" class="sans" fill="#918879" font-size="12">披肩落成尖角，举翅拉高视线</text>
+  </g>
+
+  <!-- 05 风雅期 -->
+  <g id="stage-card-5">
+    <rect x="1040" y="96" width="236" height="364" rx="18" class="card"/>
+    <text x="1060" y="124" class="sans index">05</text>
+    <text x="1092" y="128" class="serif label">风雅期</text>
+    <text x="1060" y="151" class="sans level">L9–10 · 羽卷相宜</text>
+    <g id="stage-5-silhouette" class="silhouette" transform="translate(1048 155)">
+      <!-- S 形曲颈、三枚分离尾羽和侧持卷轴共同构成横向轮廓 -->
+      <path id="stage-5-body-neck" d="M91 17C76 18 66 30 69 43C71 53 80 58 90 57C103 56 111 62 111 72C111 84 99 88 87 91C65 96 53 115 55 139C57 165 76 180 103 181C129 182 146 168 148 145C150 125 141 108 127 98C118 91 119 83 126 75C137 62 132 45 119 39C116 25 105 16 91 17Z"/>
+      <path id="stage-5-beak" d="M71 30L48 36C42 39 43 44 49 46L72 46Z"/>
+      <path id="stage-5-tail-feather-top" d="M137 123C151 100 169 79 192 67C199 64 202 69 197 75C179 95 163 115 151 137Z"/>
+      <path id="stage-5-tail-feather-mid" d="M142 135C163 119 183 109 207 106C214 106 216 112 209 116C186 127 169 139 150 153Z"/>
+      <path id="stage-5-tail-feather-low" d="M139 148C161 144 182 146 201 155C207 159 205 165 198 164C177 159 159 160 141 164Z"/>
+      <path id="stage-5-scroll" d="M51 120C40 116 29 121 28 131C27 139 33 144 41 145L36 169C47 175 63 175 74 168L77 137C72 126 63 121 51 120Z"/>
+      <path id="stage-5-scroll-hole" class="negative" d="M39 128C45 124 56 125 61 131C55 136 44 137 38 133Z"/>
+      <path id="stage-5-wing" d="M91 105C77 110 72 126 80 139C89 151 106 150 119 137C106 139 98 132 98 121C98 114 96 109 91 105Z"/>
+      <path id="stage-5-foot-left" d="M80 174L72 189H96L101 179Z"/>
+      <path id="stage-5-foot-right" d="M116 178L122 189H146L132 173Z"/>
+      <path id="stage-5-head-feather" d="M87 18C83 9 88 3 93 8L97 16C102 8 109 8 111 13L105 21Z"/>
+    </g>
+    <line x1="1060" y1="378" x2="1256" y2="378" class="rule"/>
+    <text x="1060" y="406" class="sans note">三枚尾羽 · 曲颈卷轴</text>
+    <text x="1060" y="430" class="sans" fill="#918879" font-size="12">尾羽三道分叉，颈项回转持卷</text>
+  </g>
+
+  <!-- 06 自在期 -->
+  <g id="stage-card-6">
+    <rect x="1292" y="96" width="236" height="364" rx="18" class="card"/>
+    <text x="1312" y="124" class="sans index">06</text>
+    <text x="1344" y="128" class="serif label">自在期</text>
+    <text x="1312" y="151" class="sans level">L11–12 · 从容舒展</text>
+    <g id="stage-6-silhouette" class="silhouette" transform="translate(1300 158)">
+      <!-- 六阶段中最宽的横展外轮廓，双翅羽端与开立的脚掌均独立成形 -->
+      <path id="stage-6-body" d="M108 18C93 16 81 26 81 40C80 50 85 58 93 63C85 77 80 91 79 110C76 137 84 162 102 175C116 185 137 180 146 165C157 146 155 120 147 98C142 83 134 72 127 63C135 56 138 45 134 35C130 24 120 18 108 18Z"/>
+      <path id="stage-6-beak" d="M132 33L156 40C161 43 160 48 154 50L133 49Z"/>
+      <path id="stage-6-wing-left" d="M87 91C68 82 50 66 35 47L16 24C10 17 3 21 7 30L22 57L8 45C1 39 -4 46 2 54L24 80L9 73C1 69 -2 78 5 83C28 102 52 116 81 124Z"/>
+      <path id="stage-6-wing-right" d="M143 91C162 76 176 57 186 36L198 10C202 1 210 4 208 14L202 42L214 25C220 17 227 23 222 32L207 60L220 50C228 44 232 53 225 60C205 84 183 106 151 124Z"/>
+      <path id="stage-6-tail" d="M92 157L67 172L91 173L102 184L112 176Z"/>
+      <path id="stage-6-foot-left" d="M96 171L79 189C87 193 102 192 111 187L116 178Z"/>
+      <path id="stage-6-foot-right" d="M132 174L143 188C153 192 168 189 173 184L147 164Z"/>
+      <path id="stage-6-crown" d="M96 20C91 10 96 3 102 8L108 17C112 7 120 5 123 11L117 21Z"/>
+    </g>
+    <line x1="1312" y1="378" x2="1508" y2="378" class="rule"/>
+    <text x="1312" y="406" class="sans note">开翅宽幅 · 舒展重心</text>
+    <text x="1312" y="430" class="sans" fill="#918879" font-size="12">左右翅端展开，双掌分立支撑</text>
+  </g>
+
+  <g class="sans" fill="#7F776A" font-size="11" letter-spacing="1.2">
+    <text x="32" y="493">识别原则：先看头颈与重心，再看翅膀和持物；去除文字后，六张卡仍保持独立剪影。</text>
+    <text x="1528" y="493" text-anchor="end">纸墨角色设定 · 外轮廓基准</text>
+  </g>
+</svg>
