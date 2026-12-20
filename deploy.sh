@@ -27,7 +27,7 @@ echo "==> 校验诗库"
 npm run validate
 
 echo "==> 构建 (base=/)"
-# 根路径部署：取消 GITHUB_ACTIONS，避免 vite 把 base 设成 /poem-study/
+# 根路径部署：取消 GITHUB_ACTIONS，避免 vite 把 base 设成 /poem/
 env -u GITHUB_ACTIONS npm run build
 
 echo "==> 发布到 ${WEBROOT}"
