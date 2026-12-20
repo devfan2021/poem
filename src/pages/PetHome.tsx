@@ -48,6 +48,9 @@ import {
   type HideSeekRound,
 } from '../lib/petHideSeek';
 import { PetAvatar } from '../components/pet/PetAvatar';
+import { PetCommemoration, PetRewardSummary } from '../components/pet/PetRewardSummary';
+import { petStageOfLevel, unseenBondChanges } from '../lib/pet';
+import type { PetMotionKind } from '../lib/petMotion';
 import '../components/pet/pet.css';
 
 /* 陈设独立 SVG 资产（vite 资源 URL；按文件名映射 id） */
@@ -496,6 +499,30 @@ export default function PetHome() {
       dismissed: reminderDismissed,
     });
 
+  // —— T13 升级反馈：进入小院合并展示未查看的等级变化（可跳过 / 可重看，跨级不连播）——
+  // （hooks 必须在 settings 空值守卫之前，避免条件 hooks）
+  const [summaryLevels, setSummaryLevels] = useState<number[]>([]);
+  const [commemOpen, setCommemOpen] = useState(false);
+  const summaryDoneRef = useRef(false);
+  const playRef = useRef<(kind: PetMotionKind, targetStage?: never) => boolean>(() => false);
+  playRef.current = play;
+  useEffect(() => {
+    if (!settings || summaryDoneRef.current) return;
+    summaryDoneRef.current = true;
+    const level = getPetProgress(days).level;
+    const changes = unseenBondChanges(settings.petLastSeenBondLevel ?? null, level);
+    setSummaryLevels(changes);
+    if (changes.length === 0) return;
+    // 进入时一次 ≤1.6s 的进化 / 解锁动作（减动效：只出静态摘要卡，不播）
+    if (reducedMotion) return;
+    const lastSeen = settings.petLastSeenBondLevel ?? level;
+    const stageChanged =
+      lastSeen < level &&
+      petStageOfLevel(lastSeen).id !== getPetProgress(days).stage.id;
+    playRef.current(stageChanged ? 'evolve' : 'bloom');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings, days, reducedMotion]);
+
   if (!settings) return <div className="page">加载中…</div>;
 
   async function saveCustom(draft: {
@@ -593,6 +620,20 @@ export default function PetHome() {
     });
   };
 
+  const confirmSummary = async () => {
+    if (summaryLevels.length === 0) return;
+    const level = getPetProgress(days).level;
+    const latest = (await db.settings.get('app')) ?? settings;
+    const next = { ...latest, petLastSeenBondLevel: level };
+    await db.settings.put(next);
+    setSettings(next);
+    setSummaryLevels([]);
+  };
+
+  const palette = (settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor;
+  const pattern = settings.petAccessoryPattern || null;
+  const maxed = getPetProgress(days).maxed;
+
   return (
     <div className="page pet-home" data-testid="pet-home">
       <header className="pet-home-header">
@@ -632,6 +673,51 @@ export default function PetHome() {
           </button>
         ))}
       </nav>
+
+      {summaryLevels.length > 0 && (
+        <PetRewardSummary
+          levels={summaryLevels}
+          personality={personality}
+          palette={palette}
+          pattern={pattern}
+          onSkip={() => void confirmSummary()}
+          onReplay={() => play('evolve')}
+        />
+      )}
+
+      {commemOpen && (
+        <>
+          <PetCommemoration
+            days={days}
+            personality={personality}
+            palette={palette}
+            pattern={pattern}
+          />
+          <div className="pet-sign-actions">
+            <button
+              type="button"
+              className="btn"
+              data-testid="commem-close"
+              onClick={() => setCommemOpen(false)}
+            >
+              回小院
+            </button>
+          </div>
+        </>
+      )}
+
+      {maxed && !commemOpen && (
+        <div className="pet-sign-actions">
+          <button
+            type="button"
+            className="btn"
+            data-testid="commemorate-btn"
+            onClick={() => setCommemOpen(true)}
+          >
+            成长纪念（L12）
+          </button>
+        </div>
+      )}
 
       {tab === 'growth' && (
         <div className="pet-growth-layout">

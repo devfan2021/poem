@@ -159,6 +159,23 @@ export function getPetProgress(days: number): PetProgress {
 }
 
 /**
+ * T13 升级反馈：尚未查看的等级变化（§14.3）。
+ * - lastSeen 为 null（首次建档）→ 不追溯补播，返回 []；
+ * - 跨级只返回一个待合并列表（[lastSeen+1 .. level]），展示时合并为一张卡；
+ * - 同级 / 降级（天数回退）→ 无变化。
+ */
+export function unseenBondChanges(
+  lastSeen: number | null,
+  level: number,
+): number[] {
+  const from = lastSeen ?? level;
+  if (level <= from) return [];
+  const out: number[] = [];
+  for (let l = from + 1; l <= level; l += 1) out.push(l);
+  return out;
+}
+
+/**
  * §9.3 首页 / 小院“下一奖励”文案的唯一来源：
  * 0 天 → L2 还差 1 天；12 天 → L5 还差 2 天；14 天 → L6 还差 14 天；250/251 天 → 满级无下一奖励。
  */

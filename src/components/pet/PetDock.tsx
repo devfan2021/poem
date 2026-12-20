@@ -64,6 +64,10 @@ export default function PetDock() {
 
   const palette = (settings?.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor;
 
+  // T13 学习完成页的可忽略提示：有未查看的等级变化时，Dock 上一个小圆点（非模态）
+  const hasUnseen =
+    days != null && progress.level > (settings?.petLastSeenBondLevel ?? progress.level);
+
   return (
     <div className="pet-dock" data-testid="pet-dock" data-ready={settings ? 'true' : 'false'}>
       <button
@@ -72,8 +76,9 @@ export default function PetDock() {
         data-testid="pet-dock-btn"
         onClick={onTap}
         aria-label={`进入小诗鹅小院（Lv${progress.level} ${progress.stage.name}）`}
-        title="小诗鹅小院"
+        title={hasUnseen ? '小诗鹅长大了一点，点它看看' : '小诗鹅小院'}
       >
+        {hasUnseen && <span className="pet-dock-dot" data-testid="pet-dock-dot" aria-hidden />}
         <PetAvatar
           personality={personality}
           stage={progress.stage.id}
