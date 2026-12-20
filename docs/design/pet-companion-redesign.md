@@ -1,6 +1,6 @@
 # 小诗鹅宠物陪伴系统重设计
 
-> 状态：R1–R7 已整改，实施任务已细化，供复审；尚未实施
+> 状态：R1–R7 已整改；手绘三性格与六阶段基准已补齐，画风经用户确认；G0 待复审；尚未实施
 > 日期：2026-12-20  
 > 数据决策：**旧宠物档案、等级、装扮和 `petDays` 可以一次性清理，不做兼容；背诗、复习、录音等学习数据必须完整保留。**  
 > 关联实现：[PenguinPet.tsx](../../src/components/PenguinPet.tsx)、[PetPanel.tsx](../../src/components/PetPanel.tsx)、[pet.ts](../../src/lib/pet.ts)、[Today.tsx](../../src/pages/Today.tsx)
@@ -211,6 +211,12 @@
 
 源文件：[pet-six-stage-silhouettes.svg](assets/pet-six-stage-silhouettes.svg)。该图锁定六阶段的外轮廓、姿态、重心、阶段名称和等级区间。
 
+**六阶段手绘风形态（已按确认画风重绘）：**
+
+![小诗鹅六阶段手绘风形态参考图](assets/pet-six-stage-handdrawn.svg)
+
+源文件：[pet-six-stage-handdrawn.svg](assets/pet-six-stage-handdrawn.svg)。该图在保留上述轮廓差的前提下，落地线条、明暗、五官与投影画法，作为 T05 的直接制作基准。
+
 **三性格站姿与五官：**
 
 ![小诗鹅三性格站姿与五官参考图](assets/pet-personality-sheet.svg)
@@ -307,9 +313,9 @@
 
 源文件：[01 情绪](assets/reference/penguin-reference-01-emotion.png)、[02 道具](assets/reference/penguin-reference-02-props.png)、[03 日常](assets/reference/penguin-reference-03-moments.png)。
 
-#### 画风样张（待确认）
+#### 画风样张（已确认）
 
-按上述参考重画的三性格主形象样张，用于先确认画风，确认后再铺开六阶段：
+按上述参考重画的三性格主形象样张。画风已于 2026-12-20 经用户确认，六阶段已按同一画法补齐，见 §7.1：
 
 ![小诗鹅三性格手绘风主形象样张](assets/pet-personality-handdrawn.svg)
 
