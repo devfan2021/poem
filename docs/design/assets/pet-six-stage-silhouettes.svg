@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 520" role="img" aria-labelledby="title desc">
+  <title id="title">小诗鹅六阶段黑色剪影参考图</title>
+  <desc id="desc">绒绒期、好奇期、学伴期、吟诗期、风雅期、自在期六种不同外轮廓、姿态和重心。</desc>
+  <defs>
+    <style>
+      .bg{fill:#f6f2e9}.card{fill:#fffdf8;stroke:#ddd5c7;stroke-width:1.5}.ink{fill:#191a17}.muted{fill:#746f65}.label{fill:#272822;font:600 22px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;text-anchor:middle}.sub{fill:#777166;font:15px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;text-anchor:middle}.title{fill:#20211d;font:700 30px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.note{fill:#746f65;font:16px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.ground{fill:#ded7ca}.num{fill:#9a9387;font:700 14px sans-serif;letter-spacing:2px}
+    </style>
+  </defs>
+  <rect class="bg" width="1560" height="520" rx="24"/>
+  <text class="title" x="42" y="52">小诗鹅 · 六阶段剪影定稿</text>
+  <text class="note" x="42" y="82">只比较外轮廓、姿态与重心；不依赖配色、五官、内部线条或纹样。</text>
+  <text class="note" x="1518" y="58" text-anchor="end">VISUAL GATE · V1</text>
+
+  <g transform="translate(24 0)"><rect class="card" x="0" y="108" width="228" height="366" rx="20"/><text class="num" x="20" y="136">01</text>
+    <g transform="translate(114 366)"><ellipse class="ground" cx="0" cy="8" rx="67" ry="8"/>
+      <g class="ink">
+        <path d="M-47-16-61 1h26l10-17zm55 0L-3 1h26l9-17z"/>
+        <path d="M-54-28C-72-63-61-111-25-130 9-148 48-125 58-82 70-40 41-10 2-8-22-7-43-13-54-28Z"/>
+        <path d="M-42-87-70-73-55-57-72-48-42-35Z"/>
+        <path d="M-24-130C-29-151-19-174 4-179 29-184 49-165 47-140 46-119 30-104 7-106-12-108-22-115-24-130Z"/>
+        <path d="M39-157 70-145 41-133Z"/>
+        <path d="M-8-178C-15-196-3-202 4-184 6-205 20-201 15-180 27-195 37-185 21-173Z"/>
+        <path d="M-49-79C-70-74-69-45-48-41-30-38-21-56-28-72Z"/>
+      </g>
+    </g><text class="label" x="114" y="412">绒绒期</text><text class="sub" x="114" y="440">L1–L2 · 0–2 天</text><text class="sub" x="114" y="461">圆身短颈 · 低重心</text>
+  </g>
+
+  <g transform="translate(276 0)"><rect class="card" x="0" y="108" width="228" height="366" rx="20"/><text class="num" x="20" y="136">02</text>
+    <g transform="translate(108 366)"><ellipse class="ground" cx="8" cy="8" rx="72" ry="8"/>
+      <g class="ink">
+        <path d="M-43-17-55 1h26l10-18zm54 0 1 18h27L29-17z"/>
+        <path d="M-49-23C-69-63-51-126-10-147 24-164 54-134 55-83 57-38 35-8-4-6-22-5-39-11-49-23Z"/>
+        <path d="M-42-94-68-78-52-61-67-50-38-38Z"/>
+        <path d="M2-143C-2-171 6-198 24-216L50-203C36-178 35-153 41-129Z"/>
+        <g transform="rotate(-12 38 -216)"><path d="M4-220C2-244 18-261 41-260 66-259 82-240 78-216 75-195 58-182 35-185 15-188 5-201 4-220Z"/><path d="M71-239 101-225 73-213Z"/><path d="M24-259C18-275 31-280 36-264 42-281 54-274 46-256Z"/></g>
+        <path d="M38-106 76-94 71-43 39-51Z"/>
+        <path d="M13-145C39-139 57-120 58-94L49-95C45-116 34-128 12-134Z"/>
+        <path d="M-28-111C-3-111 16-100 34-82L27-69C4-81-15-83-36-78Z"/>
+        <path d="M70-82 91-72 73-59Z"/>
+      </g>
+    </g><text class="label" x="114" y="412">好奇期</text><text class="sub" x="114" y="440">L3–L4 · 3–13 天</text><text class="sub" x="114" y="461">前倾探头 · 诗囊外凸</text>
+  </g>
+
+  <g transform="translate(528 0)"><rect class="card" x="0" y="108" width="228" height="366" rx="20"/><text class="num" x="20" y="136">03</text>
+    <g transform="translate(104 366)"><ellipse class="ground" cx="14" cy="8" rx="78" ry="8"/>
+      <g class="ink">
+        <path d="M-39-18-51 1h25L-16-18zm52 0L4 1h27L24-18z"/>
+        <path d="M-47-21C-61-64-47-132-11-155 24-176 50-137 47-80 45-32 28-7-5-6-22-5-38-10-47-21Z"/>
+        <path d="M-4-151C-8-184-1-216 14-237L43-229C32-200 33-174 39-145Z"/>
+        <path d="M2-240C0-263 15-279 38-278 62-277 77-260 75-237 73-215 57-201 35-203 14-205 3-219 2-240Z"/>
+        <path d="M68-255 98-242 70-229Z"/>
+        <path d="M21-277C18-293 31-296 35-281 43-296 54-287 44-273Z"/>
+        <path d="M-34-139-50-119-31-102-45-86-24-72Z"/>
+        <path d="M-32-108C-6-116 10-105 25-85L13-65C-3-80-17-82-37-74Z"/>
+        <path d="M16-112 88-99 80-40 12-54Z"/>
+        <path d="M20-105 46-78 82-93 85-82 46-62 14-89Z"/>
+        <path d="M32-59C48-45 65-42 80-40L75-25C50-26 30-35 17-49Z"/>
+      </g>
+    </g><text class="label" x="114" y="412">学伴期</text><text class="sub" x="114" y="440">L5–L6 · 14–44 天</text><text class="sub" x="114" y="461">抱书方角 · 翅书负形</text>
+  </g>
+
+  <g transform="translate(780 0)"><rect class="card" x="0" y="108" width="228" height="366" rx="20"/><text class="num" x="20" y="136">04</text>
+    <g transform="translate(116 366)"><ellipse class="ground" cx="-4" cy="8" rx="80" ry="8"/>
+      <g class="ink">
+        <path d="M-32-18-45 1h25L-9-18zm47 0L7 1h26L27-18z"/>
+        <path d="M-39-20C-55-70-42-140-9-166 22-189 45-147 41-83 38-35 24-7-5-6-19-5-31-10-39-20Z"/>
+        <path d="M-5-163C-10-199-4-229 10-254L38-248C29-215 30-187 35-155Z"/>
+        <path d="M0-258C-1-280 13-295 35-294 58-293 73-277 71-255 69-234 54-221 33-222 13-224 1-238 0-258Z"/>
+        <path d="M65-273 94-260 67-247Z"/>
+        <path d="M18-293C15-308 27-312 32-297 39-311 49-302 40-289Z"/>
+        <path d="M-40-160 0-185 51-151 34-125 0-149-31-125Z"/>
+        <path d="M-36-136C-68-149-94-184-84-215-67-197-53-178-28-164L-8-149Z"/>
+        <path d="M-84-215-91-238-74-222-69-244-60-215Z"/>
+        <path d="M30-133C54-128 68-109 66-84L52-80C49-100 41-109 26-113Z"/>
+        <path d="M-29-103-50-70-30-48-44-28-20-18Z"/>
+      </g>
+    </g><text class="label" x="114" y="412">吟诗期</text><text class="sub" x="114" y="440">L7–L8 · 45–99 天</text><text class="sub" x="114" y="461">披肩三角 · 举翅高姿</text>
+  </g>
+
+  <g transform="translate(1032 0)"><rect class="card" x="0" y="108" width="228" height="366" rx="20"/><text class="num" x="20" y="136">05</text>
+    <g transform="translate(110 366)"><ellipse class="ground" cx="0" cy="8" rx="86" ry="8"/>
+      <g class="ink">
+        <path d="M-35-17-48 1h25L-12-17zm52 0L9 1h26L28-17z"/>
+        <path d="M-51-21C-66-66-50-137-13-163 25-189 55-148 53-86 51-37 30-6-7-6-25-5-41-10-51-21Z"/>
+        <path d="M-43-123C-70-124-87-113-100-93-78-99-65-89-48-76Z"/>
+        <path d="M-48-101C-78-96-91-79-96-57-75-70-60-59-41-49Z"/>
+        <path d="M-44-76C-67-65-75-49-73-28-57-43-43-36-28-26Z"/>
+        <path d="M1-159C-5-193 3-220 25-245L52-233C34-211 32-183 42-150Z"/>
+        <path d="M19-247C20-270 36-284 58-281 81-278 94-260 89-238 85-217 67-205 46-209 27-213 18-227 19-247Z"/>
+        <path d="M83-261 113-245 85-234Z"/>
+        <path d="M44-282C43-298 56-300 59-284 69-298 78-287 66-275Z"/>
+        <path d="M-34-151C-6-164 23-158 46-139L36-118C13-133-10-134-36-119Z"/>
+        <path d="M30-119C57-113 72-93 72-67L56-61C52-82 43-94 25-98Z"/>
+        <path d="M62-90 91-82 86-26 58-34Z"/>
+        <path d="M86-82 103-72 88-62Z"/>
+      </g>
+    </g><text class="label" x="114" y="412">风雅期</text><text class="sub" x="114" y="440">L9–L10 · 100–189 天</text><text class="sub" x="114" y="461">三枚尾羽 · 曲颈卷轴</text>
+  </g>
+
+  <g transform="translate(1284 0)"><rect class="card" x="0" y="108" width="228" height="366" rx="20"/><text class="num" x="20" y="136">06</text>
+    <g transform="translate(91 366)"><ellipse class="ground" cx="25" cy="8" rx="103" ry="8"/>
+      <g class="ink">
+        <path d="M-38-17-52 1h26L-15-17zm51 0L8 1h27L25-17z"/>
+        <path d="M-48-21C-61-68-45-137-10-161 24-185 49-145 46-83 44-35 26-6-6-6-23-5-38-10-48-21Z"/>
+        <path d="M-2-158C-5-191 5-220 24-244L50-233C34-207 34-181 40-150Z"/>
+        <path d="M16-248C16-270 31-286 54-284 77-282 91-264 88-242 85-220 68-207 46-210 27-213 16-227 16-248Z"/>
+        <path d="M81-264 111-249 83-236Z"/>
+        <path d="M39-284C36-301 49-305 54-288 62-304 74-295 63-280Z"/>
+        <path d="M-34-147C-9-157 17-151 38-132L29-111C7-126-13-127-38-113Z"/>
+        <path d="M30-132C67-163 113-166 146-139 119-139 108-123 94-105 119-116 134-109 143-96 113-96 97-77 74-60 54-46 38-51 27-67Z"/>
+        <path d="M-36-115C-66-105-76-76-60-54-47-38-28-44-20-62Z"/>
+        <path d="M-32-61-55-39-36-24-48-9-21-7Z"/>
+      </g>
+    </g><text class="label" x="114" y="412">自在期</text><text class="sub" x="114" y="440">L11–L12 · 190–250 天</text><text class="sub" x="114" y="461">开翅宽幅 · 舒展重心</text>
+  </g>
+</svg>

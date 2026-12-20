@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 900" role="img" aria-labelledby="title desc">
+  <title id="title">小诗鹅三性格站姿与五官参考图</title>
+  <desc id="desc">好奇派、沉静派、活泼派的独立外轮廓、彩色站姿、五官和动作节奏。</desc>
+  <defs>
+    <style>
+      .bg{fill:#f6f2e9}.card{fill:#fffdf8;stroke:#ddd5c7;stroke-width:1.5}.body{fill:#fff6df;stroke:#292b26;stroke-width:4;stroke-linejoin:round}.ink{fill:#292b26}.line{fill:none;stroke:#292b26;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.thin{fill:none;stroke:#292b26;stroke-width:3;stroke-linecap:round}.beak{fill:#dba15d;stroke:#292b26;stroke-width:4;stroke-linejoin:round}.cheek{fill:#efb7a4;opacity:.72}.white{fill:#fffdf8}.sil{fill:#191a17}.title{fill:#20211d;font:700 30px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.note{fill:#746f65;font:16px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.name{fill:#24251f;font:700 25px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.tag{font:600 14px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.bodytext{fill:#514e47;font:16px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.small{fill:#746f65;font:14px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.caption{fill:#292a25;font:600 15px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif}.band{fill:#f3eee4}.ground{fill:#ded7ca}
+    </style>
+  </defs>
+  <rect class="bg" width="1560" height="900" rx="24"/>
+  <text class="title" x="42" y="52">小诗鹅 · 三性格站姿 / 五官定稿</text>
+  <text class="note" x="42" y="82">共用动画接口，不共用同一外轮廓；配色可替换，姿态与五官不可互换。</text>
+  <text class="note" x="1518" y="58" text-anchor="end">CHARACTER BIBLE · V1</text>
+
+  <!-- 好奇派 -->
+  <g transform="translate(24 0)">
+    <rect class="card" width="480" height="850" y="0" rx="22" transform="translate(0 0)" opacity="0"/>
+    <rect class="card" x="0" y="108" width="480" height="742" rx="22"/>
+    <rect x="24" y="132" width="54" height="26" rx="13" fill="#dce9df"/><text class="tag" x="51" y="150" text-anchor="middle" fill="#42624c">好奇</text>
+    <text class="name" x="24" y="190">好奇派 · 向前发现</text>
+    <text class="small" x="24" y="214">前倾 10° / 头倾 12° / 单侧翅尖外伸</text>
+    <text class="small" x="420" y="148" text-anchor="end">外轮廓</text>
+    <g class="sil" transform="translate(411 180) scale(.25)">
+      <path d="M-49-23C-69-63-51-126-10-147 24-164 54-134 55-83 57-38 35-8-4-6-22-5-39-11-49-23Z"/>
+      <path d="M2-143C-2-171 6-198 24-216L50-203C36-178 35-153 41-129Z"/>
+      <path d="M4-220C2-244 18-261 41-260 66-259 82-240 78-216 75-195 58-182 35-185 15-188 5-201 4-220Z"/>
+      <path d="M71-239 101-225 73-213ZM38-106 91-72 73-59 39-51Z"/>
+    </g>
+    <g transform="translate(225 470)">
+      <ellipse class="ground" cx="8" cy="8" rx="103" ry="11"/>
+      <path class="beak" d="M-48-18-64 4h32l13-22zm61 0 4 22h34L37-18z"/>
+      <path class="body" d="M-61-28C-84-79-62-158-11-184 31-206 70-164 70-98 70-45 43-9-5-8-29-7-49-13-61-28Z"/>
+      <path class="body" d="M0-178C-5-216 7-250 30-275L64-258C46-227 45-198 53-164Z"/>
+      <g transform="rotate(-12 48 -274)">
+        <path class="body" d="M8-279C5-309 26-332 56-330 88-328 108-303 103-273 99-246 76-228 47-232 21-236 9-254 8-279Z"/>
+        <path class="beak" d="M95-301 143-281 98-262Z"/>
+        <path class="body" d="M35-329C26-352 46-359 53-337 62-361 80-349 65-326Z"/>
+        <ellipse class="ink" cx="70" cy="-285" rx="7" ry="10"/>
+        <circle class="white" cx="73" cy="-290" r="2.5"/>
+        <path class="thin" d="M55-305Q70-314 83-303"/>
+        <ellipse class="cheek" cx="69" cy="-260" rx="14" ry="7"/>
+      </g>
+      <path d="M31-180 70-161 54-139 18-157Z" fill="#6f9b7a" stroke="#292b26" stroke-width="4"/>
+      <path class="body" d="M-40-142C-4-146 25-128 48-103L31-78C4-96-20-98-52-87Z"/>
+      <circle cx="75" cy="-98" r="34" fill="#dfece1" stroke="#292b26" stroke-width="5"/>
+      <circle cx="75" cy="-98" r="23" fill="#fffdf8" stroke="#6f9b7a" stroke-width="4"/>
+      <path class="line" d="M96-74 119-48"/>
+      <path d="M62-105Q75-119 89-105Q75-87 62-105Z" fill="#6f9b7a"/>
+      <path class="body" d="M42-148 93-135 85-70 43-82Z"/>
+      <path d="M42-148 93-135 85-70 43-82Z" fill="#6f9b7a" opacity=".8"/>
+    </g>
+    <line x1="24" y1="520" x2="456" y2="520" stroke="#e2dbcf"/>
+    <text class="caption" x="24" y="550">五官参考</text>
+    <g transform="translate(108 640)">
+      <circle class="body" r="76"/>
+      <path class="beak" d="M60-5 103 10 62 27Z"/>
+      <ellipse class="ink" cx="28" cy="-15" rx="9" ry="13"/>
+      <circle class="white" cx="31" cy="-20" r="3"/>
+      <path class="thin" d="M12-38Q29-49 44-36"/>
+      <ellipse class="cheek" cx="28" cy="22" rx="17" ry="8"/>
+      <path class="body" d="M-23-72C-32-96-10-100-4-78 7-101 24-88 8-69Z"/>
+    </g>
+    <text class="bodytext" x="212" y="590">眼：偏大圆，视线先看物件</text>
+    <text class="bodytext" x="212" y="622">眉：外高内低，带疑问感</text>
+    <text class="bodytext" x="212" y="654">嘴：短弧微笑，喙尖前探</text>
+    <text class="bodytext" x="212" y="686">重心：前脚掌，随时准备靠近</text>
+    <rect class="band" x="24" y="746" width="432" height="76" rx="14"/>
+    <text class="caption" x="40" y="774">标志动作：观察 → 发现 → 两连跳</text>
+    <text class="small" x="40" y="800">4 个关键姿态 / 1.1 秒 / 配件：小叶镜</text>
+  </g>
+
+  <!-- 沉静派 -->
+  <g transform="translate(540 0)">
+    <rect class="card" x="0" y="108" width="480" height="742" rx="22"/>
+    <rect x="24" y="132" width="54" height="26" rx="13" fill="#dfe4ef"/><text class="tag" x="51" y="150" text-anchor="middle" fill="#4c5f7d">沉静</text>
+    <text class="name" x="24" y="190">沉静派 · 向内专注</text>
+    <text class="small" x="24" y="214">中轴直立 / 双翅合书 / 方形下部轮廓</text>
+    <text class="small" x="420" y="148" text-anchor="end">外轮廓</text>
+    <g class="sil" transform="translate(411 180) scale(.25)">
+      <path d="M-55-20C-69-72-52-151-12-178 26-204 58-160 55-91 53-38 32-7-6-7-27-6-45-10-55-20Z"/>
+      <path d="M-5-174C-9-211-1-244 16-270L49-262C36-229 37-199 45-165Z"/>
+      <path d="M4-274C2-301 20-320 47-319 74-317 92-296 89-269 86-244 67-228 41-231 18-234 5-250 4-274Z"/>
+      <path d="M82-294 119-277 84-259ZM-48-128 73-128 73-45-48-45Z"/>
+    </g>
+    <g transform="translate(225 470)">
+      <ellipse class="ground" cx="0" cy="8" rx="96" ry="11"/>
+      <path class="beak" d="M-43-18-56 4h29l11-22zm54 0L6 4h30L28-18z"/>
+      <path class="body" d="M-62-24C-78-81-58-169-13-199 31-229 66-178 62-102 59-43 35-8-7-8-31-7-51-12-62-24Z"/>
+      <path class="body" d="M-6-195C-11-237-2-274 18-304L55-295C40-258 41-225 50-185Z"/>
+      <path class="body" d="M4-309C2-340 23-362 53-360 84-358 105-334 101-303 98-275 76-256 47-260 20-264 5-282 4-309Z"/>
+      <path class="beak" d="M93-333 137-314 96-295Z"/>
+      <path class="body" d="M31-359C25-381 44-386 51-366 61-386 77-374 62-355Z"/>
+      <path d="M-45-197 2-215 54-185 38-157 0-179-37-156Z" fill="#637c9d" stroke="#292b26" stroke-width="4"/>
+      <path class="body" d="M-55-153C-27-166-2-153 16-126L1-98C-19-117-35-120-59-108Z"/>
+      <path class="body" d="M53-151C30-160 13-147-2-124L13-98C31-113 46-115 62-105Z"/>
+      <path d="M-50-139 4-151 65-132 60-54-1-67-52-55Z" fill="#f1e6ca" stroke="#292b26" stroke-width="4" stroke-linejoin="round"/>
+      <path class="thin" d="M4-151-1-67M-35-116-10-121M19-116 47-108M-35-96-10-101M19-96 47-88"/>
+      <g>
+        <circle cx="48" cy="-314" r="16" fill="none" stroke="#292b26" stroke-width="3"/>
+        <circle cx="79" cy="-309" r="15" fill="none" stroke="#292b26" stroke-width="3"/>
+        <path class="thin" d="M63-313 65-312M32-318 18-322"/>
+        <ellipse class="ink" cx="49" cy="-313" rx="4" ry="6"/>
+        <ellipse class="ink" cx="78" cy="-309" rx="4" ry="6"/>
+        <path class="thin" d="M37-337 55-337M69-333 86-331"/>
+        <ellipse class="cheek" cx="60" cy="-284" rx="16" ry="7"/>
+      </g>
+    </g>
+    <line x1="24" y1="520" x2="456" y2="520" stroke="#e2dbcf"/>
+    <text class="caption" x="24" y="550">五官参考</text>
+    <g transform="translate(108 640)">
+      <circle class="body" r="76"/>
+      <path class="beak" d="M59-4 99 10 61 25Z"/>
+      <circle cx="19" cy="-17" r="17" fill="none" stroke="#292b26" stroke-width="3"/>
+      <circle cx="52" cy="-14" r="16" fill="none" stroke="#292b26" stroke-width="3"/>
+      <path class="thin" d="M35-17 37-16M2-20-11-25"/>
+      <ellipse class="ink" cx="20" cy="-16" rx="4" ry="6"/>
+      <ellipse class="ink" cx="51" cy="-13" rx="4" ry="6"/>
+      <path class="thin" d="M8-42 28-42M42-39 61-37"/>
+      <ellipse class="cheek" cx="30" cy="23" rx="17" ry="8"/>
+      <path class="body" d="M-23-72C-31-94-11-100-4-78 6-99 23-88 8-69Z"/>
+    </g>
+    <text class="bodytext" x="212" y="590">眼：眼裂较窄，视线稳定</text>
+    <text class="bodytext" x="212" y="622">眉：水平短眉，表情克制</text>
+    <text class="bodytext" x="212" y="654">嘴：闭合小弧，圆框眼镜</text>
+    <text class="bodytext" x="212" y="686">重心：双脚居中，抱书成方形</text>
+    <rect class="band" x="24" y="746" width="432" height="76" rx="14"/>
+    <text class="caption" x="40" y="774">标志动作：翻页 → 合书 → 点头</text>
+    <text class="small" x="40" y="800">4 个关键姿态 / 1.4 秒 / 配件：书本</text>
+  </g>
+
+  <!-- 活泼派 -->
+  <g transform="translate(1056 0)">
+    <rect class="card" x="0" y="108" width="480" height="742" rx="22"/>
+    <rect x="24" y="132" width="54" height="26" rx="13" fill="#f3dfd7"/><text class="tag" x="51" y="150" text-anchor="middle" fill="#995d4e">活泼</text>
+    <text class="name" x="24" y="190">活泼派 · 向外表达</text>
+    <text class="small" x="24" y="214">双翅展开 / 单脚点地 / 横向宽幅轮廓</text>
+    <text class="small" x="420" y="148" text-anchor="end">外轮廓</text>
+    <g class="sil" transform="translate(411 180) scale(.25)">
+      <path d="M-53-20C-67-66-50-137-12-163 25-188 55-147 52-84 50-35 30-6-6-6-25-5-42-10-53-20Z"/>
+      <path d="M-4-159C-8-196 1-227 20-253L52-244C38-214 39-185 46-151Z"/>
+      <path d="M7-257C5-283 23-302 49-301 76-299 94-279 91-252 88-228 69-212 44-215 20-218 8-234 7-257Z"/>
+      <path d="M84-278 124-260 86-241ZM-37-137C-86-164-119-148-139-116-102-127-77-93-43-72ZM34-132C79-164 121-151 145-117 105-128 80-92 43-67Z"/>
+    </g>
+    <g transform="translate(220 470)">
+      <ellipse class="ground" cx="8" cy="8" rx="130" ry="11"/>
+      <path class="beak" d="M-37-18-52 4h28L-14-18z"/>
+      <path class="beak" d="M18-17 35-4 61-12 37-29Z" transform="rotate(-18 30 -16)"/>
+      <path class="body" d="M-61-24C-77-74-58-154-14-182 29-210 65-165 61-94 58-40 34-8-7-8-30-7-50-12-61-24Z"/>
+      <path class="body" d="M-5-178C-10-218 0-253 22-282L59-271C43-238 44-208 52-168Z"/>
+      <path class="body" d="M8-287C6-317 26-339 56-337 87-335 107-312 103-282 100-254 78-236 49-239 23-243 9-260 8-287Z"/>
+      <path class="beak" d="M95-312 141-292 98-274Z"/>
+      <path d="M98-292 132-290 99-278Z" fill="#8f4e43"/>
+      <path class="body" d="M34-337C27-360 47-366 54-344 65-367 82-353 65-333Z"/>
+      <path d="M-48-184 0-205 57-175 39-145 0-172-38-145Z" fill="#c97865" stroke="#292b26" stroke-width="4"/>
+      <path class="body" d="M-45-155C-98-187-137-168-159-128-119-141-90-105-51-79L-20-110Z"/>
+      <path class="body" d="M43-151C92-188 139-172 164-130 120-143 91-103 51-76L19-108Z"/>
+      <path d="M-145-143Q-175-177-151-201Q-132-169-106-166Z" fill="#c97865" stroke="#292b26" stroke-width="4"/>
+      <path d="M145-145Q184-166 184-135Q162-132 144-111Z" fill="#c97865" stroke="#292b26" stroke-width="4"/>
+      <path class="line" d="M32-306Q46-316 58-304M68-301Q80-309 90-297"/>
+      <path class="thin" d="M29-330 47-334M68-329 85-323"/>
+      <ellipse class="cheek" cx="60" cy="-263" rx="17" ry="8"/>
+    </g>
+    <line x1="24" y1="520" x2="456" y2="520" stroke="#e2dbcf"/>
+    <text class="caption" x="24" y="550">五官参考</text>
+    <g transform="translate(108 640)">
+      <circle class="body" r="76"/>
+      <path class="beak" d="M57-7 105 9 61 31Z"/>
+      <path d="M62 11 94 10 63 25Z" fill="#8f4e43"/>
+      <path class="line" d="M3-20Q17-34 31-19M37-17Q51-29 63-14"/>
+      <path class="thin" d="M0-46 21-50M39-47 59-39"/>
+      <ellipse class="cheek" cx="27" cy="25" rx="18" ry="8"/>
+      <path class="body" d="M-23-72C-32-97-10-101-4-78 7-102 25-88 8-69Z"/>
+    </g>
+    <text class="bodytext" x="212" y="590">眼：弯月笑眼，眉梢上挑</text>
+    <text class="bodytext" x="212" y="622">眉：开放八字，表情外放</text>
+    <text class="bodytext" x="212" y="654">嘴：张口笑，可见深色口腔</text>
+    <text class="bodytext" x="212" y="686">重心：单脚点地，双翅形成宽幅</text>
+    <rect class="band" x="24" y="746" width="432" height="76" rx="14"/>
+    <text class="caption" x="40" y="774">标志动作：蓄力 → 飘带画弧 → 落地</text>
+    <text class="small" x="40" y="800">4 个关键姿态 / 0.9 秒 / 配件：飘带</text>
+  </g>
+</svg>
