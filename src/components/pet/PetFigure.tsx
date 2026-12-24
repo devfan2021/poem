@@ -59,23 +59,31 @@ export function PetFigure({
   const { cx, cy, w } = outline.headBox;
   const faceScale = (w / 100).toFixed(3);
 
-  const accentClass = (e: { accent?: boolean; curve?: boolean }) =>
-    e.accent ? (e.curve ? 'pet-accent-stroke' : 'pet-accent-fill') : 'pet-feature pf-stroke';
+  const accentClass = (e: { kind: string; accent?: boolean; curve?: boolean }) =>
+    e.kind === 'pouch'
+      ? 'pf-body pf-stroke'
+      : e.accent
+        ? e.curve
+          ? 'pet-accent-stroke'
+          : 'pet-accent-fill'
+        : 'pet-feature pf-stroke';
+  const behindExtras = outline.extras.filter((e) => e.behind);
+  const frontExtras = outline.extras.filter((e) => !e.behind);
 
   return (
     <svg
       className={`pet-figure ${PET_PALETTES[palette].cssClass} ${className ?? ''}`}
       width={size}
-      height={(size * 250) / 260}
-      viewBox="-130 -240 260 250"
+      height={(size * 270) / 260}
+      viewBox="-130 -240 260 270"
       role="img"
       aria-label={label ?? '小诗鹅'}
       data-personality={personality}
       data-stage={stage}
       data-expression={pose?.expression ?? expression}
     >
-      {/* 地面投影（结构色，不随配饰变化） */}
-      <ellipse cx="0" cy="10" rx="86" ry="12" fill="var(--pet-shadow)" />
+      {/* 地面投影（§7.6：单个蓝色椭圆 #C9D6E8，不叠加多层阴影） */}
+      <ellipse cx="0" cy="12" rx={outline.shadowRx} ry="8" fill="var(--pet-shadow)" opacity="0.5" />
 
       {/* 进化转场光效（CSS 变量驱动的颜色） */}
       {glow && (
@@ -89,7 +97,13 @@ export function PetFigure({
       )}
 
       {/* 身体组：姿态 squash 以脚底为轴 */}
-      <g transform={`translate(${bDx} ${bDy}) scale(1 ${squashY}) rotate(${outline.tilt} 0 -40)`}>
+      <g
+        transform={`translate(${bDx} ${bDy}) scale(1 ${squashY}) rotate(${outline.tilt} ${outline.tiltOrigin[0]} ${outline.tiltOrigin[1]})`}
+      >
+        {/* 身体后方的附加结构（如好奇期诗囊） */}
+        {behindExtras.map((e, i) => (
+          <path key={`behind-${e.kind}-${i}`} d={e.d} className={accentClass(e)} />
+        ))}
         {/* 翅膀（身体后方轮廓） */}
         <g
           className="pf-anim pf-wing-l"
@@ -106,12 +120,13 @@ export function PetFigure({
 
         {/* 身体与颈 */}
         <path d={outline.body} className="pf-body pf-stroke" />
+        {outline.shade && <path d={outline.shade} className="pf-shade" />}
         {outline.neck && <path d={outline.neck} className="pf-body pf-stroke" />}
         {outline.neckCurve && <path d={outline.neckCurve} className="pf-body pf-stroke" />}
 
         {/* 附加结构（披肩 / 尾羽 / 卷轴 / 冠 / 绒层…） */}
-        {outline.extras.map((e, i) => (
-          <path key={`${e.kind}-${i}`} d={e.d} className={`${accentClass(e)} pf-stroke`} />
+        {frontExtras.map((e, i) => (
+          <path key={`${e.kind}-${i}`} d={e.d} className={accentClass(e)} />
         ))}
 
         {/* 头（姿态旋转 + 表情 + 纹样随头） */}
@@ -131,7 +146,7 @@ export function PetFigure({
               ))}
             </g>
           )}
-          <g transform={`translate(${cx} ${cy}) scale(${faceScale} ${faceScale})`}>
+          <g transform={`translate(${cx} ${cy}) scale(${faceScale} ${faceScale}) translate(0 12)`}>
             {blinking && (
               <g className="pet-ink">
                 <path d="M-30 -6 Q-22 2 -14 -6" fill="none" />
@@ -140,9 +155,9 @@ export function PetFigure({
             )}
             {face.paths.map((p, i) =>
               p.kind === 'blush' ? (
-                <path key={i} d={p.d} fill="var(--pet-blush)" />
+                <path key={i} d={p.d} className="pf-blush" fill="var(--pet-blush)" opacity={0.7} />
               ) : p.kind === 'beak' ? (
-                <path key={i} d={p.d} className="pet-accent-fill pf-stroke" stroke="var(--pet-beak-dark)" />
+                <path key={i} d={p.d} className="pet-accent-fill pf-stroke" stroke="var(--pet-outline)" />
               ) : (
                 <path key={i} d={p.d} className="pet-ink" />
               ),
@@ -165,6 +180,26 @@ export function PetFigure({
             ))}
           </g>
         )}
+      </g>
+
+      {/* 脚层：两枚小圆弧脚，不随身体倾角旋转（§7.6 / §8.2 feet 图层） */}
+      <g className="pf-feet" transform={`translate(${bDx} ${bDy})`}>
+        {outline.feet.map((f, i) => (
+          <rect
+            key={i}
+            x={f.x}
+            y={f.y}
+            width={f.w}
+            height={f.h}
+            rx={f.rx}
+            fill="var(--pet-feet)"
+            transform={
+              f.rotate
+                ? `rotate(${f.rotate} ${f.x + f.w / 2} ${f.y + f.h / 2})`
+                : undefined
+            }
+          />
+        ))}
       </g>
     </svg>
   );

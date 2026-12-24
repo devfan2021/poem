@@ -79,6 +79,43 @@ function headPath(cx: number, cy: number, w: number, h: number): string {
   return `M${r(cx - w * 0.32)} ${top} C${r(cx + w * 0.04)} ${top} ${x1} ${r(cy - h * 0.22)} ${x1} ${r(cy + h * 0.08)} C${x1} ${r(bot + h * 0.06)} ${r(cx + w * 0.16)} ${bot} ${cx} ${bot} C${r(cx - w * 0.28)} ${bot} ${x0} ${r(cy + h * 0.14)} ${x0} ${r(cy - h * 0.02)} C${x0} ${r(top + h * 0.34)} ${r(cx - w * 0.08)} ${top} ${r(cx - w * 0.32)} ${top} Z`;
 }
 
+/** 圆润手绘头（§7.6 / 参考样张）：中心 (cx, cy)，宽 w 高 h，避免旧实现的尖蛋头 */
+function roundHeadPath(cx: number, cy: number, w: number, h: number): string {
+  const top = r(cy - h / 2);
+  const bot = r(cy + h / 2);
+  const left = r(cx - w / 2);
+  const right = r(cx + w / 2);
+  return `M${r(cx)} ${top} C${r(cx + 0.32 * w)} ${top} ${right} ${r(cy - 0.27 * h)} ${right} ${r(cy + 0.02 * h)} C${right} ${r(cy + 0.31 * h)} ${r(cx + 0.28 * w)} ${bot} ${r(cx)} ${bot} C${r(cx - 0.32 * w)} ${bot} ${left} ${r(cy + 0.27 * h)} ${left} ${r(cy - 0.02 * h)} C${left} ${r(cy - 0.27 * h)} ${r(cx - 0.32 * w)} ${top} ${r(cx)} ${top} Z`;
+}
+
+/** 圆润手绘身体：底边在 floor，宽 2w 高 h（参考六阶段样张的圆墩比例） */
+function roundBodyPath(w: number, h: number, floor = 2): string {
+  return `M0 ${-h} C${r(-0.62 * w)} ${-h} ${r(-w)} ${r(-0.69 * h)} ${r(-w)} ${r(-0.375 * h)} C${r(-w)} ${r(-0.0625 * h)} ${r(-0.65 * w)} ${floor} ${r(-0.135 * w)} ${floor} L${r(0.19 * w)} ${floor} C${r(0.68 * w)} ${floor} ${r(w)} ${r(-0.125 * h)} ${r(w)} ${r(-0.375 * h)} C${r(w)} ${r(-0.708 * h)} ${r(0.62 * w)} ${-h} 0 ${-h} Z`;
+}
+
+/** 单层浅灰明暗（§7.6）：贴合身体左下，不叠加多层阴影 */
+function bodyShadePath(w: number, h: number): string {
+  return `M${r(-0.78 * w)} ${r(-0.54 * h)} C${r(-0.89 * w)} ${r(-0.31 * h)} ${r(-0.73 * w)} ${r(-0.06 * h)} ${r(-0.38 * w)} 0 L${r(-0.16 * w)} ${r(0.04 * h)} L${r(-0.19 * w)} ${r(-0.10 * h)} C${r(-0.54 * w)} ${r(-0.17 * h)} ${r(-0.68 * w)} ${r(-0.35 * h)} ${r(-0.62 * w)} ${r(-0.54 * h)} Z`;
+}
+
+/** 绒绒期小短翅（参考样张的圆润小鳍，不用尖刺） */
+function fluffWingPath(side: -1 | 1, scale = 1, lift = 0): string {
+  const s = side;
+  return `M${r(70 * s * scale)} ${r(-52 - lift)} C${r(80 * s * scale)} ${r(-44 - lift)} ${r(80 * s * scale)} ${r(-30 - lift)} ${r(70 * s * scale)} ${r(-24 - lift)} C${r(64 * s * scale)} ${r(-32 - lift)} ${r(62 * s * scale)} ${r(-44 - lift)} ${r(70 * s * scale)} ${r(-52 - lift)} Z`;
+}
+
+/** 参考样张的举翅（右侧好奇/标志动作） */
+function curiousRaiseWingPath(scale = 1): string {
+  const s = scale;
+  return `M${r(40 * s)} ${r(-92)} C${r(56 * s)} ${r(-100)} ${r(62 * s)} ${r(-116)} ${r(58 * s)} ${r(-130)} C${r(56 * s)} ${r(-138)} ${r(66 * s)} ${r(-140)} ${r(70 * s)} ${r(-132)} C${r(80 * s)} ${r(-110)} ${r(70 * s)} ${r(-90)} ${r(52 * s)} ${r(-82)} Z`;
+}
+
+/** 参考样张的抱胸小翅（沉静） */
+function calmWingPath(side: -1 | 1, scale = 1): string {
+  const s = side * scale;
+  return `M${r(72 * s)} ${r(-78)} C${r(60 * s)} ${r(-96)} ${r(40 * s)} ${r(-96)} ${r(32 * s)} ${r(-84)} L${r(34 * s)} ${r(-68)} C${r(44 * s)} ${r(-78)} ${r(58 * s)} ${r(-80)} ${r(68 * s)} ${r(-70)} Z`;
+}
+
 /** 曲颈（风雅期）：从身体右侧弯向头下 (topX, topY) */
 function curveNeckPath(topX: number, topY: number): string {
   return `M24 -100 C52 -108 66 ${r(topY + 28)} 62 ${r(topY + 18)} L84 ${r(topY + 18)} C${r(topX + 10)} ${r(topY - 14)} 74 -96 40 -84 Z`;
@@ -173,13 +210,26 @@ function mirrorPaths(scale: number, lift: number): { stick: string; ring: string
 // 身体 / 头 / 翅 / 附加结构各自独立参数化，同一路径不得跨组合复用（§7.2）。
 // ---------------------------------------------------------------------------
 
+export interface PetFoot {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rx: number;
+  /** 绕自身中心旋转（活泼派单脚踮起） */
+  rotate?: number;
+}
+
 export interface PetOutline {
   id: string;
   personality: PetTemperament;
   stage: PetStageId;
-  /** 整体倾角（°），以身体中下部为轴 */
+  /** 整体倾角（°），以 tiltOrigin 为轴 */
   tilt: number;
+  tiltOrigin: [number, number];
   body: string;
+  /** 单层浅灰明暗路径（§7.6） */
+  shade: string;
   neck: string | null;
   neckCurve: string | null;
   head: string;
@@ -188,9 +238,19 @@ export interface PetOutline {
   headTilt: number;
   wingL: string;
   wingR: string;
+  /** 两枚小圆弧脚（脚层独立于身体倾斜） */
+  feet: PetFoot[];
+  /** 椭圆投影宽度半径 */
+  shadowRx: number;
   /** 附加结构路径（诗囊 / 披肩 / 尾羽 / 冠 / 飘带 / 叶镜 / 书 / 卷轴…） */
-  extras: Array<{ kind: string; d: string; accent?: boolean; curve?: boolean }>;
+  extras: Array<{ kind: string; d: string; accent?: boolean; curve?: boolean; behind?: boolean }>;
 }
+
+/** 默认脚：两枚小圆弧脚（参考样张 #D08A45） */
+const DEFAULT_FEET: PetFoot[] = [
+  { x: -32, y: 4, w: 22, h: 8, rx: 4 },
+  { x: 10, y: 4, w: 22, h: 8, rx: 4 },
+];
 
 // 三性格的手调差异（细微，保证 18 组路径互异且剪影可辨）
 const PERSONALITY_DELTA: Record<
@@ -264,8 +324,113 @@ const PERSONALITY_HEAD_TILT: Record<PetTemperament, number> = {
   lively: 6,
 };
 
+/** 前面三级（L1–L4）的第一步形态重制：绒绒期与好奇期，严格对照 §7.1/§7.6 手绘基准。 */
+function buildFluffCombo(personality: PetTemperament): PetOutline {
+  const spec = {
+    curious: {
+      bodyW: 72, bodyH: 96, head: { cx: 2, cy: -135, w: 100, h: 94 },
+      tilt: -6, tiltOrigin: [0, -40] as [number, number], headTilt: -4,
+      wingL: fluffWingPath(-1, 0.92, 0), wingR: fluffWingPath(1, 1.02, 13),
+      feet: [{ x: -30, y: 6, w: 22, h: 8, rx: 4 }, { x: 8, y: 6, w: 22, h: 8, rx: 4 }],
+      shadowRx: 60,
+    },
+    calm: {
+      bodyW: 76, bodyH: 96, head: { cx: 0, cy: -136, w: 102, h: 96 },
+      tilt: 0, tiltOrigin: [0, -40] as [number, number], headTilt: 0,
+      wingL: fluffWingPath(-1, 1.0, 0), wingR: fluffWingPath(1, 1.0, 0),
+      feet: [{ x: -32, y: 6, w: 22, h: 8, rx: 4 }, { x: 10, y: 6, w: 22, h: 8, rx: 4 }],
+      shadowRx: 60,
+    },
+    lively: {
+      bodyW: 74, bodyH: 100, head: { cx: -2, cy: -138, w: 100, h: 96 },
+      tilt: 4, tiltOrigin: [0, -50] as [number, number], headTilt: 4,
+      wingL: fluffWingPath(-1, 1.18, 10), wingR: fluffWingPath(1, 1.22, 12),
+      feet: [{ x: -30, y: 6, w: 22, h: 8, rx: 4, rotate: -10 }, { x: 10, y: 6, w: 22, h: 8, rx: 4 }],
+      shadowRx: 62,
+    },
+  }[personality];
+  const headTop = spec.head.cy - spec.head.h / 2;
+  return {
+    id: `outline-fluff-${personality}`,
+    personality,
+    stage: 'fluff',
+    tilt: spec.tilt,
+    tiltOrigin: spec.tiltOrigin,
+    body: roundBodyPath(spec.bodyW, spec.bodyH, 4),
+    shade: bodyShadePath(spec.bodyW, spec.bodyH),
+    neck: null,
+    neckCurve: null,
+    head: roundHeadPath(spec.head.cx, spec.head.cy, spec.head.w, spec.head.h),
+    headBox: { cx: r(spec.head.cx), cy: r(spec.head.cy), w: r(spec.head.w), h: r(spec.head.h) },
+    headTilt: spec.headTilt,
+    wingL: spec.wingL,
+    wingR: spec.wingR,
+    feet: spec.feet,
+    shadowRx: spec.shadowRx,
+    // §7.3 绒绒期：圆身短翅、无大型道具（性格差异只放在轮廓/站姿/小翅膀）
+    extras: [{ kind: 'fluff-top', d: fluffPath(spec.head.cx, headTop, 1), curve: true }],
+  };
+}
+
+function buildCuriousCombo(personality: PetTemperament): PetOutline {
+  const spec = {
+    curious: {
+      bodyW: 68, bodyH: 112, floor: 2, head: { cx: 10, cy: -192, w: 84, h: 80 },
+      neck: { x: 9, w: 24, h: 42 },
+      tilt: -10, tiltOrigin: [0, -60] as [number, number], headTilt: -2,
+      wingL: fluffWingPath(-1, 0.86, 0), wingR: curiousRaiseWingPath(1),
+      pouchScale: 1,
+      feet: [{ x: -32, y: 4, w: 22, h: 8, rx: 4 }, { x: 10, y: 4, w: 22, h: 8, rx: 4 }],
+      shadowRx: 58,
+    },
+    calm: {
+      bodyW: 70, bodyH: 110, floor: 2, head: { cx: 4, cy: -190, w: 82, h: 78 },
+      neck: { x: 5, w: 24, h: 40 },
+      tilt: -10, tiltOrigin: [0, -60] as [number, number], headTilt: 0,
+      wingL: calmWingPath(-1, 1), wingR: calmWingPath(1, 1),
+      pouchScale: 1,
+      feet: [{ x: -33, y: 4, w: 22, h: 8, rx: 4 }, { x: 10, y: 4, w: 22, h: 8, rx: 4 }],
+      shadowRx: 58,
+    },
+    lively: {
+      bodyW: 66, bodyH: 112, floor: 2, head: { cx: 12, cy: -192, w: 82, h: 80 },
+      neck: { x: 10, w: 24, h: 42 },
+      tilt: -10, tiltOrigin: [0, -60] as [number, number], headTilt: 4,
+      wingL: wingOpenPath(-1, 70, 6), wingR: wingOpenPath(1, 70, 6),
+      pouchScale: 0.92,
+      feet: [{ x: -30, y: 2, w: 22, h: 8, rx: 4, rotate: -12 }, { x: 11, y: 5, w: 22, h: 8, rx: 4 }],
+      shadowRx: 60,
+    },
+  }[personality];
+  return {
+    id: `outline-curious-${personality}`,
+    personality,
+    stage: 'curious',
+    tilt: spec.tilt,
+    tiltOrigin: spec.tiltOrigin,
+    body: roundBodyPath(spec.bodyW, spec.bodyH, spec.floor),
+    shade: bodyShadePath(spec.bodyW, spec.bodyH),
+    neck: neckPath(spec.neck.x, -spec.bodyH + 2, spec.neck.w, spec.neck.h),
+    neckCurve: null,
+    head: roundHeadPath(spec.head.cx, spec.head.cy, spec.head.w, spec.head.h),
+    headBox: { cx: r(spec.head.cx), cy: r(spec.head.cy), w: r(spec.head.w), h: r(spec.head.h) },
+    headTilt: spec.headTilt,
+    wingL: spec.wingL,
+    wingR: spec.wingR,
+    feet: spec.feet,
+    shadowRx: spec.shadowRx,
+    extras: [
+      // §7.3 好奇期：诗囊在一侧形成明显外凸（画在身体后方）
+      { kind: 'pouch', d: pouchPath(spec.pouchScale), behind: true },
+      { kind: 'pouch-strap', d: 'M-52 -96 L-30 -40', accent: true, curve: true },
+    ],
+  };
+}
+
 /** 组装一组轮廓 */
 function buildCombo(personality: PetTemperament, stage: PetStageId): PetOutline {
+  if (stage === 'fluff') return buildFluffCombo(personality);
+  if (stage === 'curious') return buildCuriousCombo(personality);
   const base = STAGE_BASE[stage];
   const d = PERSONALITY_DELTA[personality];
   const bodyW = base.bodyW + d.dw;
@@ -308,7 +473,6 @@ function buildCombo(personality: PetTemperament, stage: PetStageId): PetOutline 
   const hasRibbon = stage === 'ease' || personality === 'lively';
 
   const extras: PetOutline['extras'] = [];
-  if (stage === 'curious') extras.push({ kind: 'pouch', d: pouchPath(scale) });
   if (stage === 'recite') extras.push({ kind: 'cape', d: capePath(scale) });
   if (stage === 'elegant') {
     for (const t of tailPaths(scale)) extras.push({ kind: 'tail', d: t });
@@ -324,16 +488,15 @@ function buildCombo(personality: PetTemperament, stage: PetStageId): PetOutline 
     extras.push({ kind: 'mirror-stick', d: m.stick, accent: true, curve: true });
     extras.push({ kind: 'mirror-ring', d: m.ring, accent: true });
   }
-  if (stage === 'fluff') {
-    extras.push({ kind: 'fluff-top', d: fluffPath(head.cx, head.cy - head.h / 2, scale), curve: true });
-  }
 
   return {
     id: `outline-${stage}-${personality}`,
     personality,
     stage,
     tilt: PERSONALITY_TILT[personality],
+    tiltOrigin: [0, -40],
     body: bodyPath(bodyW, bodyH),
+    shade: bodyShadePath(bodyW, bodyH),
     neck: base.neck ? neckPath(12, -bodyH + 2, base.neckW, base.neck) : null,
     neckCurve: base.curveNeck ? curveNeckPath(head.cx - 8, head.cy + head.h / 2 - 18) : null,
     head: headPath(head.cx, head.cy, head.w, head.h),
@@ -341,6 +504,8 @@ function buildCombo(personality: PetTemperament, stage: PetStageId): PetOutline 
     headTilt: PERSONALITY_HEAD_TILT[personality],
     wingL,
     wingR,
+    feet: DEFAULT_FEET,
+    shadowRx: 58,
     extras,
   };
 }

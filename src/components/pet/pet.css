@@ -2,38 +2,38 @@
    三套配色只切变量，不增加 SVG / PNG 数量（§7.4）。 */
 
 .pet-figure {
-  /* 结构色（三套配色共用，保持灰白鹅形） */
-  --pet-outline: #6b6257;
-  --pet-body: #f7f3ea;
-  --pet-shade: #e6dfd2;
-  --pet-shadow: rgba(96, 128, 160, 0.22);
-  --pet-beak: #e8a13c;
-  --pet-beak-dark: #c9822a;
+  /* 结构色（§7.6 画风色板：三套配色共用，保持灰白鹅形） */
+  --pet-line: #8E8A84;
+  --pet-outline: #8E8A84;
+  --pet-ink: #23201D;
+  --pet-body: #FBF8F2;
+  --pet-shade: #E6E2DA;
+  --pet-shadow: #C9D6E8;
+  --pet-feet: #D08A45;
+  --pet-beak: #B5462F;
+  --pet-beak-dark: #8E8A84;
 
   /* 强调色：随配饰色变量切换 */
-  --pet-accent: #b5462f;
-  --pet-accent-soft: #f0d9d2;
-  --pet-blush: rgba(210, 120, 110, 0.4);
+  --pet-accent: #B5462F;
+  --pet-accent-soft: #F0D9D2;
+  --pet-blush: #F0959B;
 
   --pet-dur: 1.6s;
 }
 
 .pet-palette-cinnabar {
-  --pet-accent: #b5462f;
-  --pet-accent-soft: #f0d9d2;
-  --pet-blush: rgba(210, 120, 110, 0.4);
+  --pet-accent: #B5462F;
+  --pet-accent-soft: #F0D9D2;
 }
 
 .pet-palette-jade {
-  --pet-accent: #3a7d5c;
-  --pet-accent-soft: #d7e8dd;
-  --pet-blush: rgba(150, 160, 130, 0.35);
+  --pet-accent: #3A7D5C;
+  --pet-accent-soft: #D7E8DD;
 }
 
 .pet-palette-indigo {
-  --pet-accent: #3d4e8c;
-  --pet-accent-soft: #d9ddec;
-  --pet-blush: rgba(130, 130, 170, 0.35);
+  --pet-accent: #3D4E8C;
+  --pet-accent-soft: #D9DDEC;
 }
 
 /* 部件基础样式 */
@@ -46,11 +46,19 @@
 .pet-figure .pf-body {
   fill: var(--pet-body);
 }
+.pet-figure .pf-shade {
+  fill: var(--pet-shade);
+  stroke: none;
+}
+.pet-figure .pf-feet rect {
+  fill: var(--pet-feet);
+  stroke: none;
+}
 .pet-feature {
   fill: none;
 }
 .pet-ink {
-  fill: var(--pet-outline);
+  fill: var(--pet-ink);
   stroke: none;
 }
 .pet-accent-fill {
@@ -60,6 +68,9 @@
 .pet-accent-stroke {
   fill: none;
   stroke: var(--pet-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* 减动效 */
@@ -279,7 +290,13 @@
 }
 .pet-action-row {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
+}
+.pet-action-row .btn,
+.pet-intro-actions .btn {
+  white-space: nowrap;
 }
 @media (max-width: 720px) {
   .pet-growth-layout {
