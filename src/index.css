@@ -234,6 +234,77 @@
   gap: 8px;
 }
 
+/* 认识流程：名字 / 性格 / 配饰色（§6.2） */
+.pet-intro-name,
+.pet-intro-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  font-size: 11px;
+  color: #8e8a84;
+}
+.pet-intro-name input {
+  width: 100%;
+  border: 1px solid #e7dfd1;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  text-align: center;
+  background: #fff;
+  color: #23201d;
+}
+.pet-intro-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* 陪伴卡片（§6.3）：静态，不闪烁、不自动说话 */
+.pet-card {
+  position: absolute;
+  right: 56px;
+  bottom: -10px;
+  width: 236px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #e7dfd1;
+  background: #fffdf8;
+  box-shadow: 0 6px 20px rgba(43, 43, 43, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  animation: pet-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pet-card-head {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: #23201d;
+}
+.pet-card-head span {
+  font-size: 11px;
+  color: #8e8a84;
+}
+.pet-card-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #23201d;
+}
+.pet-card-next {
+  margin: 0;
+  font-size: 11px;
+  color: #8e8a84;
+}
+
 @keyframes pet-pop {
   0% {
     opacity: 0;
@@ -251,7 +322,8 @@
   .flame,
   .card-glow,
   .confetti-piece,
-  .pet-intro {
+  .pet-intro,
+  .pet-card {
     animation: none;
   }
 }

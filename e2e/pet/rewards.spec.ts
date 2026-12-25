@@ -58,8 +58,30 @@ test.describe('T13 升级反馈', () => {
     // Dexie 感知不到外部连接的写入 → 重新加载让 live query 读到新值
     await page.goto('/');
 
-    // 首页 Dock：可忽略的小圆点
-    await expect(page.locator('[data-testid="pet-dock-dot"]')).toBeVisible();
+    // 首页 Dock 不再出现红点 / 角标（§6.1）
+    await expect(page.locator('[data-testid="pet-dock-dot"]')).toHaveCount(0);
+    // 今日计划完成 → 首页只开心一次：写入当日标记，刷新不重复
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              new Promise<string>((resolve) => {
+                const req = indexedDB.open('poem-study');
+                req.onsuccess = () => {
+                  const idb = req.result;
+                  const g = idb.transaction('settings').objectStore('settings').get('app');
+                  g.onsuccess = () => {
+                    const row = g.result as { petLastCelebratedDate?: string } | undefined;
+                    idb.close();
+                    resolve(row?.petLastCelebratedDate ?? '');
+                  };
+                };
+              }),
+          ),
+        { timeout: 5_000 },
+      )
+      .not.toBe('');
 
     // 进入小院：一张合并卡（L5）
     await page.goto('/#/pet');

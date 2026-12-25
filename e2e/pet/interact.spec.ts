@@ -82,14 +82,14 @@ test.describe('T09 摸头与玩一下', () => {
   test('换性格后摸头对话随性格变化', async ({ page }) => {
     await seedCompanionDays(page, 12);
     await page.goto('/#/pet');
-    await page.locator('[data-testid="tab-custom"]').click();
+    await page.locator('[data-testid="tab-decor"]').click();
     const selects = page.locator('.pet-home-tab select');
     await selects.nth(0).selectOption('lively');
     await page.locator('[data-testid="save-custom"]').click();
     await expect(page.locator('[data-testid="custom-saved"]')).toBeVisible();
     await page.waitForTimeout(600); // 落库
 
-    await page.locator('[data-testid="tab-growth"]').click();
+    await page.locator('[data-testid="tab-yard"]').click();
     await page.locator('[data-testid="pet-head-btn"]').click();
     const bubble = page.locator('[data-testid="pet-bubble"]');
     await expect(bubble).toBeVisible();

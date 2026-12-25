@@ -8,6 +8,7 @@ import { DEFAULT_SETTINGS, db } from '../db/db';
 import { formatCn, todayStr, weekdayCn } from '../lib/date';
 import { buildKnowledgeToday } from '../lib/knowledge';
 import { buildTodayPlan } from '../lib/plan';
+import { isTodayPlanComplete } from '../lib/petProgress';
 import { QUIZ_META, dailyKind } from '../lib/quiz';
 import { isMastered } from '../lib/srs';
 import { computeStreak } from '../lib/streak';
@@ -257,26 +258,66 @@ export default function Today() {
       </section>
 
       <CollectionProgress poems={poems} reviews={reviews} variant="strip" />
+      <CompanionLine />
 
       <PetDock />
       <CheckinWatcher
         learnedToday={new Set(todaySessions.filter((s) => s.mode === 'learn').map((s) => s.poemId)).size}
-        reviewedToday={todayReviewed}
+        newPerDay={activeSettings.newPerDay}
+        remainingUnseen={plan.freshTotal}
+        dueIds={plan.due.map((p) => p.id)}
+        doneIds={todaySessions.map((s) => s.poemId)}
       />
     </div>
   );
 }
 
 /**
- * 相伴日自动记录（一天一条，重复写入无副作用）。
- * 新设计（pet-companion-redesign §4）：当天至少完成一次学习或复习 = 相伴一天；
- * 不要求清空整个今日计划；额外练习不会多记一天（petDays 以日期为键）。
+ * 「今日相伴」静态文字（§6.1 / §14.1）：只在今日已记录相伴日时出现，
+ * 无红点、无角标、无闪烁、无动画，也不可点击。
  */
-function CheckinWatcher({ learnedToday, reviewedToday }: { learnedToday: number; reviewedToday: number }) {
+function CompanionLine() {
+  const row = useLiveQuery(() => db.petDays.get(todayStr()), []);
+  if (!row?.completed) return null;
+  return (
+    <p className="text-xs text-muted" data-testid="today-companion">
+      今日相伴 · 和小诗鹅一起读过了
+    </p>
+  );
+}
+
+/**
+ * 相伴日自动记录（一天一条，重复写入无副作用）。
+ * 设计 §5.2 / §9.1：完成今日计划（今日新诗额度用完或已无未学诗，且到期复习都做过）才记一天；
+ * 计划为空的休息日直接记，不做惩罚；额外练习不会多记（petDays 以日期为键）。
+ */
+function CheckinWatcher({
+  learnedToday,
+  newPerDay,
+  remainingUnseen,
+  dueIds,
+  doneIds,
+}: {
+  learnedToday: number;
+  newPerDay: number;
+  remainingUnseen: number;
+  dueIds: string[];
+  doneIds: string[];
+}) {
+  const dueKey = dueIds.join(',');
+  const doneKey = doneIds.join(',');
+
   useEffect(() => {
-    if (learnedToday + reviewedToday < 1) return;
+    const completed = isTodayPlanComplete({
+      learnedToday,
+      newPerDay,
+      remainingUnseen,
+      dueIds: dueKey ? dueKey.split(',') : [],
+      doneIds: doneKey ? doneKey.split(',') : [],
+    });
+    if (!completed) return;
     void db.petDays.put({ date: todayStr(), completed: true, source: 'auto' });
-  }, [learnedToday, reviewedToday]);
+  }, [learnedToday, newPerDay, remainingUnseen, dueKey, doneKey]);
 
   return null;
 }

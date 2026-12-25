@@ -6,6 +6,7 @@ import RatingButtons from '../components/RatingButtons';
 import RecitationCheck from '../components/RecitationCheck';
 import Recorder from '../components/Recorder';
 import { useCelebration, useMilestoneCheck } from '../components/CelebrationProvider';
+import { PetGrowthHint } from '../components/pet/PetGrowthHint';
 import { DEFAULT_SETTINGS, db } from '../db/db';
 import type { Rating, ReviewState, VerificationRecord } from '../data/types';
 import { poemImageUrl } from '../data/poemImages';
@@ -427,6 +428,7 @@ export default function Learn() {
                 再背一遍
               </button>
             </div>
+            <PetGrowthHint />
           </section>
         ) : (
           <section>

@@ -56,6 +56,23 @@ export async function ensurePetDataReset(): Promise<void> {
   });
 }
 
+/**
+ * 是否已完成今日计划（§5.2 / §9.1）：今日新诗额度用完或已无未学诗，且到期复习全部做过。
+ * 计划为空的休息日视为已完成（不惩罚）；额外练习不会改变结果。
+ */
+export function isTodayPlanComplete(args: {
+  learnedToday: number;
+  newPerDay: number;
+  remainingUnseen: number;
+  dueIds: readonly string[];
+  doneIds: readonly string[];
+}): boolean {
+  const done = new Set(args.doneIds);
+  const freshDone = args.remainingUnseen === 0 || args.learnedToday >= args.newPerDay;
+  const dueDone = args.dueIds.every((id) => done.has(id));
+  return freshDone && dueDone;
+}
+
 export function isValidPetDayDate(date: unknown): date is string {
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const [y, m, d] = date.split('-').map(Number);

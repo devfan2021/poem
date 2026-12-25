@@ -1,9 +1,10 @@
-// 小院（T08）：成长 / 个性化 / 花园陈设 三标签单页。
+// 小院（T08）：小院 / 成长 / 装扮 三标签单页（§6.4）。
 // - Settings（§12.2）是唯一配置源；decoration 表只存「槽位 + 陈设 id」。
-// - 保存个性化 = 一次动作；放置/移除陈设 = 一次动作；不可拖拽，仅固定槽位。
+// - 保存装扮 = 一次动作；放置/移除陈设 = 一次动作；不可拖拽，仅固定槽位。
+// - 陈设按奖励等级解锁（L4 坐垫 / L6 书桌 / L8 窗景 / L10 纸灯），未解锁不可放置。
 // - 不进 SEED_VERSION，不改诗词数据。
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { db, getSettings } from '../db/db';
 import type {
   Decoration,
@@ -66,11 +67,31 @@ function decorUrl(itemId: string): string | null {
 }
 
 const TABS = [
-  { id: 'growth', label: '我的成长' },
-  { id: 'custom', label: '宠物个性化' },
-  { id: 'decor', label: '花园陈设' },
+  { id: 'yard', label: '小院' },
+  { id: 'growth', label: '成长' },
+  { id: 'decor', label: '装扮' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
+
+/** 陈设 → 解锁奖励 ID（§7.5 / §9.2：陈设随成长解锁） */
+const DECOR_UNLOCK: Record<string, string> = {
+  'decor-cushion': 'cushion',
+  'decor-desk': 'desk',
+  'decor-lantern': 'lantern',
+  'decor-window': 'window',
+  'decor-window-spring': 'window',
+  'decor-window-summer': 'window',
+  'decor-window-autumn': 'window',
+  'decor-window-winter': 'window',
+};
+
+const NAME_MAX = 8;
+
+function clampPetName(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '小诗鹅';
+  return [...trimmed].slice(0, NAME_MAX).join('');
+}
 
 const SLOTS: { id: PetDecorSlot; label: string }[] = [
   { id: 'left', label: '左侧' },
@@ -233,6 +254,7 @@ function CustomTab(props: {
   settings: Settings;
   stageId: string;
   onSaved: (draft: {
+    name: string;
     personality: PetTemperament;
     palette: PetAccessoryColor;
     pattern: string;
@@ -241,6 +263,7 @@ function CustomTab(props: {
 }) {
   const { settings, stageId, onSaved } = props;
   const [draft, setDraft] = useState({
+    name: settings.petName?.trim() || '小诗鹅',
     personality: (settings.petTemperament ?? 'curious') as PetTemperament,
     palette: (settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor,
     pattern: settings.petAccessoryPattern ?? '',
@@ -255,6 +278,16 @@ function CustomTab(props: {
           小诗鹅已进入「自在期」：它已是诗园里的常驻伙伴，随时来陪读就好。
         </p>
       )}
+      <label className="field">
+        名字
+        <input
+          type="text"
+          maxLength={NAME_MAX}
+          value={draft.name}
+          data-testid="custom-name"
+          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+        />
+      </label>
       <label className="field">
         性格
         <select
@@ -318,7 +351,7 @@ function CustomTab(props: {
           setSaved(true);
         }}
       >
-        保存个性化
+        保存装扮
       </button>
       {saved && <span className="hint" data-testid="custom-saved">已保存 ✓</span>}
     </div>
@@ -329,13 +362,14 @@ function CustomTab(props: {
 function DecorTab(props: {
   settings: Settings;
   stageId: string;
+  days: number;
   decorations: Decoration[];
   motion: ReturnType<typeof usePetInteraction>['snapshot'];
   reducedMotion: boolean;
   onPlace: (slot: PetDecorSlot, item: string) => void;
   onRemove: (id: number) => void;
 }) {
-  const { settings, stageId, decorations, onPlace, onRemove } = props;
+  const { settings, stageId, days, decorations, onPlace, onRemove } = props;
   const full = decorations.length >= PET_DECOR_MAX;
   return (
     <div className="pet-home-tab" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 20 }}>
@@ -377,11 +411,19 @@ function DecorTab(props: {
                 }}
               >
                 <option value="">＋ 添加陈设…</option>
-                {PET_DECOR.map((d) => (
-                  <option key={d.id} value={d.id} disabled={items.some((x) => x.item === d.id)}>
-                    {d.label}
-                  </option>
-                ))}
+                {PET_DECOR.map((d) => {
+                  const unlockId = DECOR_UNLOCK[d.id];
+                  const unlocked = !unlockId || isPetRewardUnlocked(unlockId, days);
+                  return (
+                    <option
+                      key={d.id}
+                      value={d.id}
+                      disabled={!unlocked || decorations.some((x) => x.item === d.id)}
+                    >
+                      {unlocked ? d.label : `${d.label}（未解锁）`}
+                    </option>
+                  );
+                })}
               </select>
             </div>
           );
@@ -393,10 +435,15 @@ function DecorTab(props: {
 
 /* ---------------- 页面 ---------------- */
 export default function PetHome() {
+  const navigate = useNavigate();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [days, setDays] = useState(0);
   const [decorations, setDecorations] = useState<Decoration[]>([]);
-  const [tab, setTab] = useState<TabId>('growth');
+  const [tab, setTab] = useState<TabId>('yard');
+  /** 连续互动计数：第 3 次后回到书本旁，但互动仍可继续（§6.4 不硬锁） */
+  const [plays, setPlays] = useState(0);
+  /** 21:00 后切换安静夜读表情（§6.4） */
+  const nightScene = new Date().getHours() >= 21;
 
   async function refreshDecor() {
     setDecorations(await listDecorations());
@@ -457,6 +504,11 @@ export default function PetHome() {
       pickDialogue('greeting', (settings.petTemperament ?? 'curious') as PetTemperament),
     );
   }, [settings, days]);
+
+  // 连续互动三次 → 回到书本旁（§6.4）；互动按钮仍可用，不硬锁、不扣体力
+  useEffect(() => {
+    if (plays === 3) showBubbleRef.current('我去翻一页书，你还可以摸摸我。');
+  }, [plays]);
 
   // —— 家长可选的小院时长提醒（§12.2）：连续待满 N 分钟 → 非打断横幅，点到「知道了」当次不再提示。
   // 后台暂停：页面不可见的时间不累计（§12.3 前台计时、后台暂停）——
@@ -526,6 +578,7 @@ export default function PetHome() {
   if (!settings) return <div className="page">加载中…</div>;
 
   async function saveCustom(draft: {
+    name: string;
     personality: PetTemperament;
     palette: PetAccessoryColor;
     pattern: string;
@@ -533,6 +586,7 @@ export default function PetHome() {
   }) {
     const next = {
       ...settings!,
+      petName: clampPetName(draft.name),
       petTemperament: draft.personality,
       petAccessoryColor: draft.palette,
       petAccessoryPattern: draft.pattern,
@@ -544,6 +598,9 @@ export default function PetHome() {
   }
 
   async function place(slot: PetDecorSlot, item: string) {
+    const unlockId = DECOR_UNLOCK[item];
+    if (unlockId && !isPetRewardUnlocked(unlockId, days)) return; // 未解锁陈设不可放置（§7.5）
+    if (decorations.some((d) => d.item === item)) return; // 每件陈设只放一次（8 件 = 8 种）
     const ok = await placeDecoration(slot, item); // 库内兜底 8 件上限
     if (!ok) return;
     await refreshDecor();
@@ -568,10 +625,12 @@ export default function PetHome() {
   const onPetHead = () => {
     play('headpat'); // 连点 = 重新触发同一短动作（机器内不排队）
     showBubbleRef.current(pickDialogue('petHead', personality));
+    setPlays((n) => n + 1);
   };
   const onPlay = () => {
     if (!sigUnlocked) return;
     play(sigUnlocked);
+    setPlays((n) => n + 1);
   };
 
   // —— 诗签（§10.3，L5 解锁，严格只读）——
@@ -646,15 +705,26 @@ export default function PetHome() {
       {showReminder && (
         <div className="pet-reminder" data-testid="pet-reminder" role="status">
           <span>
-            在小院待满 {reminderMinutes} 分钟啦，休息一下，去读一首诗或伸展一下？
+            在小院待满 {reminderMinutes} 分钟啦，休息一下，回首页继续读诗吧？
           </span>
+          <button
+            type="button"
+            className="btn ghost"
+            data-testid="reminder-home"
+            onClick={() => {
+              setReminderDismissed(true);
+              navigate('/');
+            }}
+          >
+            回首页
+          </button>
           <button
             type="button"
             className="btn ghost"
             data-testid="reminder-dismiss"
             onClick={() => setReminderDismissed(true)}
           >
-            知道了
+            再玩一会儿
           </button>
         </div>
       )}
@@ -719,13 +789,13 @@ export default function PetHome() {
         </div>
       )}
 
-      {tab === 'growth' && (
-        <div className="pet-growth-layout">
+      {tab === 'yard' && (
+        <div className="pet-yard-layout">
           <div className="pet-scene-col">
             <GardenScene
               personality={personality}
               stage={stageId}
-              expression="default"
+              expression={nightScene ? 'sleepy' : 'default'}
               palette={(settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor}
               pattern={settings.petAccessoryPattern ?? ''}
               motion={snapshot}
@@ -903,35 +973,36 @@ export default function PetHome() {
               </div>
             )}
           </div>
-          <GrowthTab days={days} onReplay={() => play('bloom')} />
         </div>
       )}
-      {tab === 'custom' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 24 }}>
-          <GardenScene
-            personality={personality}
-            stage={stageId}
-            expression="default"
-            palette={(settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor}
-            pattern={settings.petAccessoryPattern ?? ''}
+      {tab === 'growth' && <GrowthTab days={days} onReplay={() => play('bloom')} />}
+      {tab === 'decor' && (
+        <div className="pet-home-tab">
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 24 }}>
+            <GardenScene
+              personality={personality}
+              stage={stageId}
+              expression={nightScene ? 'sleepy' : 'default'}
+              palette={(settings.petAccessoryColor ?? 'cinnabar') as PetAccessoryColor}
+              pattern={settings.petAccessoryPattern ?? ''}
+              motion={snapshot}
+              reducedMotion={reducedMotion}
+              decorations={decorations}
+              size={260}
+            />
+            <CustomTab settings={settings} stageId={stageId} onSaved={saveCustom} />
+          </div>
+          <DecorTab
+            settings={settings}
+            stageId={stageId}
+            days={days}
+            decorations={decorations}
             motion={snapshot}
             reducedMotion={reducedMotion}
-            decorations={decorations}
-            size={260}
+            onPlace={place}
+            onRemove={remove}
           />
-          <CustomTab settings={settings} stageId={stageId} onSaved={saveCustom} />
         </div>
-      )}
-      {tab === 'decor' && (
-        <DecorTab
-          settings={settings}
-          stageId={stageId}
-          decorations={decorations}
-          motion={snapshot}
-          reducedMotion={reducedMotion}
-          onPlace={place}
-          onRemove={remove}
-        />
       )}
     </div>
   );

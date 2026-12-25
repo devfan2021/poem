@@ -27,8 +27,8 @@ test('小院全部互动零第三方请求', async ({ page }) => {
   await head.click();
   await page.waitForTimeout(1500);
 
-  // 切 tab（性格 → 配色）
-  await page.locator('[data-testid="tab-custom"]').click();
+  // 切 tab（小院 → 装扮 → 成长）
+  await page.locator('[data-testid="tab-decor"]').click();
   await page.waitForTimeout(500);
   await page.locator('[data-testid="tab-growth"]').click();
 
